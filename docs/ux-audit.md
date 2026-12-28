@@ -99,3 +99,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Collection metadata can now be edited in-place from collection detail. The form preloads current values, validates through the existing API limits/unique-name rule, refreshes the local collection list after saving, and exposes an inline status message.
+
+- Collection exports now expose independent include/exclude controls for reading notes, source excerpts, and tags. The same selections apply to Markdown and PDF, and the PDF endpoint defaults to including all three for backwards compatibility.
