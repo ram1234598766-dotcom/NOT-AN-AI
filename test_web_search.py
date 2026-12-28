@@ -7,8 +7,8 @@ class WebSearchTests(unittest.TestCase):
     def test_parse_and_unwrap(self):
         parser=Results()
         parser.feed('<a class="result__a" href="//example.com/a">Example</a><div class="result__snippet">Useful text</div>')
-        # Protocol-relative direct URLs are deliberately rejected.
-        self.assertEqual(parser.finish(),[])
+        # Protocol-relative direct URLs are normalized to HTTPS.
+        self.assertEqual(parser.finish()[0]['url'],'https://example.com/a')
         parser=Results()
         parser.feed('<a class="result__a" href="https://example.com/a">Example</a><div class="result__snippet">Useful text</div>')
         self.assertEqual(parser.finish()[0]['text'],'Useful text')
