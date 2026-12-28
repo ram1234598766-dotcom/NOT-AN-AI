@@ -110,7 +110,7 @@ class BrowserResearchTests(unittest.TestCase):
 
     def test_excerpt_normalizes_and_bounds_text(self):
         title = "Gravity basics"
-        snippet = "Gravity attracts objects. " * 80
+        snippet = "Gravity attracts objects. " * 60
         result = browser_research.choose_excerpt([title + '\n' + snippet], title)
         self.assertEqual(len(result), 1000)
         self.assertNotIn('\n', result)
