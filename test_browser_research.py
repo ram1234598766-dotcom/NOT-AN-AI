@@ -294,6 +294,15 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertIn("https://example.com/a", result)
         self.assertIn("https://research.edu/paper", result)
 
+    def test_www_subdomain_is_normalized_for_corroboration(self):
+        sentence = "Quantum computing uses quantum mechanical principles."
+        rows = [
+            {"url": "https://www.example.com/a", "snippet": sentence},
+            {"url": "https://example.com/b", "snippet": sentence},
+        ]
+        result = summarize(rows, "quantum computing")
+        self.assertNotIn("seen on 2 distinct domains", result)
+
     def test_same_domain_does_not_count_as_independent_corroboration(self):
         sentence = "Quantum computing uses quantum mechanical principles."
         rows = [
