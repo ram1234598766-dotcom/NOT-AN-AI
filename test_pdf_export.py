@@ -97,6 +97,7 @@ class PdfExportTests(unittest.TestCase):
         for number, line in enumerate(lines[3:3 + count - 1], 1):
             offset = int(line[:10])
             self.assertTrue(pdf[offset:].startswith(("%d 0 obj" % number).encode("ascii")))
+
     def test_rejects_malformed_citation_trail_metadata(self):
         invalid_signals = (
             {"explicit_citation_references": "not-a-list"},
