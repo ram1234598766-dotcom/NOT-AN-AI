@@ -62,7 +62,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
             {"title": "Relevant", "url": "https://relevant.example/a",
              "snippet": "Quantum computing uses quantum mechanical principles in modern research, enabling new approaches to complex scientific problems."},
             {"title": "Weak", "url": "https://weak.example/a",
-             "snippet": "This long excerpt describes unrelated gardening methods and seasonal planting."},
+             "snippet": "This longer excerpt describes unrelated gardening methods, seasonal planting schedules, soil preparation, and ordinary backyard maintenance throughout the year."},
         ]
         result = run("quantum computing", lambda *a, **k: rows)
         assessments = {row["url"]: row["excerpt_assessment"] for row in result["source_signals"]}
