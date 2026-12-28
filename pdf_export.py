@@ -279,30 +279,27 @@ def render(title, description="", sources=None):
     for page_index, page_commands in enumerate(pages):
         page_number = len(objects) + 1
         stream_number = page_number + 1
-        annotations = []
-        for target, left, bottom, right, top in page_links[page_index]:
-            annotation_number = len(objects) + 2
-            annotations.append("%d 0 R" % annotation_number)
-            objects.append(
-                ("<< /Type /Annot /Subtype /Link /Rect [%.2f %.2f %.2f %.2f] "
-                 "/Border [0 0 0] /A << /S /URI /URI %s >> >>"
-                 % (left, bottom, right, top, _literal(target))).encode("latin-1")
-            )
+        annotations = page_links[page_index]
+        annotation_refs = ["%d 0 R" % (page_number + 2 + index)
+                           for index in range(len(annotations))]
+        annots_entry = " /Annots [%s]" % " ".join(annotation_refs) if annotation_refs else ""
+        objects.append((
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
+            "/Contents %d 0 R%s >>" % (stream_number, annots_entry)
+        ).encode("ascii"))
         page_refs.append("%d 0 R" % page_number)
-        annots_entry = " /Annots [%s]" % " ".join(annotations) if annotations else ""
-        objects.insert(
-            len(objects) - len(annotations),
-            (
-                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-                "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
-                "/Contents %d 0 R%s >>" % (stream_number, annots_entry)
-            ).encode("ascii")
-        )
         objects.append(
             b"<< /Length %d >>\nstream\n" % len(page_commands)
             + page_commands
             + b"\nendstream"
         )
+        for target, left, bottom, right, top in annotations:
+            objects.append((
+                "<< /Type /Annot /Subtype /Link /Rect [%.2f %.2f %.2f %.2f] "
+                "/Border [0 0 0] /A << /S /URI /URI %s >> >>"
+                % (left, bottom, right, top, _literal(target))
+            ).encode("latin-1"))
     objects[1] = (
         "<< /Type /Pages /Kids [%s] /Count %d >>"
         % (" ".join(page_refs), len(page_refs))
