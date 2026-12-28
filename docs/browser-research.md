@@ -22,3 +22,6 @@ Structured source signals also report cross-domain exact-excerpt overlap and sim
 
 
 Original-record locator hints identify recognizable DOI, arXiv, PubMed, clinical-trial, and dataset/record URL patterns, or identifiers mentioned in excerpts. They are intended to help a researcher locate a potentially relevant underlying record. They do not confirm that the record is the original work, supports a secondary report, or is authoritative or accurate. The tool does not automatically claim a secondary report's cited document is its source unless that relationship is directly visible.
+
+
+Citation-trail hints list only HTTPS URLs and DOI identifiers explicitly visible in a search excerpt. When a visible reference also appears among the current search results, the metadata records that match. These are direct textual observations, not verified bibliographic links: they do not prove that the target supports the report, is the original work, or was consulted by the author. The tool does not infer citations from similar titles or shared topics.
