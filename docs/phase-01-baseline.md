@@ -174,3 +174,12 @@ Reproducible release verification commands are documented in README.md. The base
 - GET and POST handlers now share the same route normalization helper.
 - Existing unversioned routes remain unchanged; `/api/v1/*` aliases map to existing implementations.
 - Added unit tests for versioned, unversioned, unrelated and nested paths.
+
+
+## Capability discovery manifest
+
+- Added `capabilities.py` as an explicit, dependency-free list of currently implemented capability areas.
+- Added `GET /api/capabilities` and its versioned alias through the existing route normalizer.
+- Manifest entries expose stable IDs, categories, descriptions, offline/online mode and network requirements.
+- Added API regression coverage for response shape, unique IDs and network metadata consistency.
+- The manifest is documentation/discovery metadata, not a plugin loader or claim of pretrained generative reasoning.
