@@ -18,7 +18,10 @@ def calculate(expr):
  if not math.isfinite(result): raise ValueError('Non-finite result')
  return result
 STOP=set('what who when where why how is are was were the a an of in on for to and does do did tell me about explain'.split())
-def terms(s): return set(re.findall(r'[^\W_]+',s.casefold()))-STOP
+def normalize_text(text):
+ if not isinstance(text,str): raise TypeError('Text must be a string')
+ return ' '.join(unicodedata.normalize('NFKC',text).casefold().split())
+def terms(s): return set(re.findall(r'[^\W_]+',normalize_text(s)))-STOP
 def rank(q,pages):
  words=terms(q); out=[]
  for p in pages:
