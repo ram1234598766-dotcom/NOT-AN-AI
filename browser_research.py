@@ -139,12 +139,12 @@ def context_qualifiers(sentence):
     """Extract visible qualifiers that can change how two claims compare."""
     text = sentence.casefold()
     values = set(re.findall(
-        r"\\b(?:19|20)\\d{2}\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:%|percent|°c|°f|celsius|fahrenheit|kg|g|mg|km|m|cm|mm|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\\b",
+        r"\b(?:19|20)\d{2}\b|\b\d+(?:\.\d+)?\s*(?:%|percent|°c|°f|celsius|fahrenheit|kg|g|mg|km|m|cm|mm|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b",
         text))
     for label, pattern in (
-        ("conditional", r"\\b(?:if|when|under|during|without|with|only|unless)\\b"),
-        ("population", r"\\b(?:adults?|children|infants?|students?|patients?|men|women|older adults?|young people)\\b"),
-        ("setting", r"\\b(?:in vitro|in vivo|laboratory|clinical|field study|simulation)\\b"),
+        ("conditional", r"\b(?:if|when|under|during|without|with|only|unless)\b"),
+        ("population", r"\b(?:adults?|children|infants?|students?|patients?|men|women|older adults?|young people)\b"),
+        ("setting", r"\b(?:in vitro|in vivo|laboratory|clinical|field study|simulation)\b"),
     ):
         if re.search(pattern, text):
             values.add(label)
