@@ -27,3 +27,24 @@ Use `/summarize`, `/keywords`, or `/outline` followed by pasted text (up to 20,0
 
 ## Local conversation search
 Search saved user and assistant messages from the sidebar. Matching is a case-insensitive literal substring for ordinary ASCII text, capped at 30 recent messages. Search runs against the local SQLite database and does not call Wikipedia.
+
+## Release verification
+
+Run from the repository root before publishing:
+
+```sh
+python -m compileall -q .
+python -m unittest discover -v
+```
+
+For browser integration checks, install Playwright and Chromium, start the static server for the mocked UI tests, and run the browser suite in another terminal:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m http.server 8765 --bind 127.0.0.1
+# Separate terminal:
+python -m unittest -v test_browser
+```
+
+The live-backend browser test starts its own Python server with a temporary SQLite database. Confirm all GitHub Actions checks pass on the exact release commit, and back up existing local data before upgrading. These checks do not replace manual review.
