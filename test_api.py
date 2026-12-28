@@ -27,6 +27,23 @@ class ApiTests(unittest.TestCase):
   deleted=self.call('/api/saved-sources',{'action':'delete','id':rows[0]['id']})
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/saved-sources'),[])
+ def test_saved_source_provenance_survives_updates_and_collections(self):
+  provenance={'query':'quantum computing','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain'}
+  created=self.call('/api/saved-sources',{'title':'Provenance source','url':'https://research.example.org/paper','text':'Evidence excerpt','provenance':provenance})
+  self.assertEqual(created['source']['provenance'],provenance)
+  source_id=created['source']['id']
+  self.call('/api/saved-sources',{'title':'Updated title','url':'https://research.example.org/paper','text':'Updated excerpt'})
+  listed=self.call('/api/saved-sources')[0]
+  self.assertEqual(listed['provenance'],provenance)
+  collection_id=self.call('/api/collections',{'name':'Provenance collection'})['id']
+  self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source_id})
+  self.assertEqual(self.call('/api/collections')[0]['sources'][0]['provenance'],provenance)
+  for invalid in ('not an object',{'unexpected':'value'},{'snippet_origin':'browser'},{'source_category':'trusted'},{'query':'x'*301},{'published_at':'x'*81}):
+   with self.subTest(invalid=invalid):
+    with self.assertRaises(urllib.error.HTTPError) as caught:
+     self.call('/api/saved-sources',{'title':'Invalid provenance','url':'https://example.org/invalid-'+str(len(str(invalid))),'provenance':invalid})
+    self.assertEqual(caught.exception.code,400)
+
  def test_saved_source_reader_notes_and_progress(self):
   created=self.call('/api/saved-sources',{'title':'Reader test','url':'https://example.org/reader','text':'Source excerpt'})
   source_id=created['source']['id']
