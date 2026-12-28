@@ -5,6 +5,13 @@ from pdf_export import _safe_link_url, render, safe_filename
 
 
 class PdfExportTests(unittest.TestCase):
+    def test_rejects_malformed_percent_escapes(self):
+        for url in ("https://example.org/%", "https://example.org/%2",
+                    "https://example.org/%GG"):
+            self.assertEqual(_safe_link_url(url), "")
+        self.assertEqual(_safe_link_url("https://example.org/a%20b"),
+                         "https://example.org/a%20b")
+
     def test_generates_valid_pdf_structure_and_selectable_content(self):
         pdf = render(
             "Physics revision",
