@@ -70,6 +70,16 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.locator("#search").input_value(), "")
         self.assertFalse(self.errors)
 
+    def test_new_conversation_and_toolbar(self):
+        p = self.page
+        p.locator("#new").click()
+        p.get_by_role("button", name="Second chat").wait_for()
+        p.wait_for_function("localStorage.getItem('activeChat') === '2'")
+        p.locator('[data-tool="/summarize "]').click()
+        self.assertEqual(p.locator("#input").input_value(), "/summarize ")
+        self.assertEqual(p.locator("#chats button").nth(1).get_attribute("aria-current"), "true")
+        self.assertFalse(self.errors)
+
     def test_settings_and_command_guide(self):
         p = self.page
         p.locator("#settings").click()
