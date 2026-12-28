@@ -337,6 +337,7 @@ class BrowserResearchTests(unittest.TestCase):
         ]
         result = summarize(rows, "quantum computing")
         self.assertIn("identical excerpt found on 2 distinct domains", result)
+        self.assertIn("not independent corroboration", result)
         self.assertIn("https://example.com/a", result)
         self.assertIn("https://research.edu/paper", result)
 
