@@ -78,3 +78,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Research answers now render a collapsible evidence panel with validated links, hostnames, and short source excerpts. The UI explicitly avoids implying that provider excerpts are independently verified.
 
 - Evidence panels now support client-side filtering by title/hostname and sorting by original order, title, or hostname, with a live visible-source count.
+
+- Added a persistent saved-source library: research cards expose Save source; the toolbar opens a local library dialog with safe external links and removal controls. Saved entries use a versioned SQLite migration and validated HTTP(S) URLs.
