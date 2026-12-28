@@ -30,7 +30,7 @@ Inspected repository root, README.md and beginning of agent.py on main. This is 
 - [x] Add browser interaction smoke tests.
 - [x] Define typed response and tool contracts.
 - [x] Extract database initialization with migration tests.
-- [ ] Add configuration validation and structured errors.
+- [ ] Add configuration validation and structured errors (port validation and regression tests implemented).
 - [ ] Verify existing database migration and rollback behavior.
 - [ ] Document reproducible test and release commands.
 
@@ -78,3 +78,9 @@ The first browser interaction run exposed a strict locator error: the mock retur
 ## Live backend integration
 
 Added a Chromium test that starts the actual Python HTTP server with an isolated temporary SQLite database, submits an offline calculation, reloads the page and verifies that the response persists. Unlike the earlier smoke tests, this test does not mock the API. CI validation is pending for the new test.
+
+## Server configuration validation
+
+- The HTTP port is now validated before opening the database or starting the server.
+- Valid ports are 0 through 65535; 0 requests an operating-system-selected port.
+- Regression tests cover boundary values and invalid inputs. CI confirmation is pending.
