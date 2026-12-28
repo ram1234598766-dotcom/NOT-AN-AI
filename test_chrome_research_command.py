@@ -349,6 +349,34 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(reference["matched_search_result_url"], publisher_result["url"])
         self.assertEqual(reference["match_basis"], "visible-identifier")
 
+    def test_doi_match_rejects_identifier_substrings(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://news.example/report",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        unrelated = {
+            "url": "https://publisher.example/article/longer-id",
+            "title": "Different article",
+            "text": "DOI 10.9999/underlying.20240 identifies this other record.",
+        }
+        trail = explicit_citation_trail(source, [unrelated])
+        reference = trail["explicit_citation_references"][0]
+        self.assertFalse(reference["matched_search_result"])
+        self.assertEqual(reference["match_basis"], "")
+        self.assertEqual(reference["matched_search_result_url"], "")
+
+    def test_doi_match_accepts_identifier_followed_by_punctuation(self):
+        from chrome_research_command import citation_identifier_visible
+        candidate = {
+            "url": "https://publisher.example/article",
+            "title": "Research article (10.9999/underlying.2024).",
+            "text": "",
+        }
+        self.assertTrue(
+            citation_identifier_visible("10.9999/underlying.2024", candidate)
+        )
+
     def test_explicit_citation_trail_is_attached_to_source_evidence(self):
         rows = [{
             "title": "Report",
