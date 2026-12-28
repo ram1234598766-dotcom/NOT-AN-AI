@@ -216,6 +216,41 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(signals["https://three.example/c"]["near_duplicate_excerpt_domains"], 0)
         self.assertIn("heuristic", signals["https://one.example/a"]["similarity_note"])
 
+    def test_original_record_locator_hints_are_cautious(self):
+        module = __import__("chrome_research_command")
+        direct = module.original_record_locator_hint(
+            "Study record", "https://pubmed.ncbi.nlm.nih.gov/12345/",
+            "A study record.")
+        self.assertEqual(direct["original_record_locator_hint"],
+                         "direct-record-url-candidate")
+        doi = module.original_record_locator_hint(
+            "Research summary", "https://example.org/article",
+            "The report cites DOI 10.1234/Example.2026.")
+        self.assertEqual(doi["original_record_locator_hint"],
+                         "identifier-mentioned-in-excerpt")
+        self.assertIn("10.1234/Example.2026",
+                      doi["original_record_identifiers"])
+        unclear = module.original_record_locator_hint(
+            "General article", "https://example.org/article",
+            "A general discussion without a recognized identifier.")
+        self.assertEqual(unclear["original_record_locator_hint"],
+                         "no-recognized-record-locator")
+        self.assertIn("do not confirm", direct["original_record_locator_note"])
+
+    def test_original_record_locator_metadata_is_attached_to_sources(self):
+        result = run("study record", lambda *a, **k: [{
+            "title": "Study record",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/12345/",
+            "snippet": "A study record.",
+        }])
+        signal = result["source_signals"][0]
+        attached = result["sources"][0]["evidence_signal"]
+        self.assertEqual(signal["original_record_locator_hint"],
+                         "direct-record-url-candidate")
+        self.assertEqual(attached["original_record_locator_hint"],
+                         "direct-record-url-candidate")
+        self.assertIn("original work", attached["original_record_locator_note"])
+
     def test_cross_domain_overlap_signals_describe_titles_and_exact_excerpts(self):
         rows = [
             {"title": "Quantum computing overview and methods",
