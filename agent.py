@@ -168,7 +168,13 @@ class Handler(BaseHTTPRequestHandler):
   elif route=='/api/saved-sources':
    with db() as c:
     rows=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
-    sources=[{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i)} for i,t,u,e,created,note,read_at in rows]
+    memberships={}
+    if rows:
+     source_ids=[row[0] for row in rows]
+     placeholders=','.join('?' for _ in source_ids)
+     for source_id,name in c.execute(f'SELECT cs.source_id,rc.name FROM collection_sources cs JOIN research_collections rc ON rc.id=cs.collection_id WHERE cs.source_id IN ({placeholders}) ORDER BY rc.name COLLATE NOCASE',source_ids).fetchall():
+      memberships.setdefault(source_id,[]).append(name)
+    sources=[{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i),'collections':memberships.get(i,[])} for i,t,u,e,created,note,read_at in rows]
    return self.json(sources)
   elif route=='/api/collections':
    with db() as c:
