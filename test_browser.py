@@ -504,6 +504,40 @@ class WorkspaceBrowserTests(unittest.TestCase):
 
 @unittest.skipIf(sync_playwright is None, "Install Playwright to run browser tests")
 class LiveBackendBrowserTests(unittest.TestCase):
+    def test_conversation_rename_persists_and_cancel_preserves_title(self):
+        import agent
+        with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "DB", Path(tmp) / "browser.db"):
+            server = agent.BoundedThreadingHTTPServer(("127.0.0.1", 0), agent.Handler, agent.CONFIG.max_concurrent_requests)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as playwright:
+                    browser = playwright.chromium.launch()
+                    try:
+                        page = browser.new_page()
+                        page.goto("http://127.0.0.1:" + str(server.server_port))
+                        page.locator("#chats button").first.wait_for()
+                        rename = page.get_by_role("button", name="Rename current conversation")
+                        rename.click()
+                        field = page.get_by_role("textbox", name="Conversation title")
+                        field.fill("Physics notes")
+                        page.get_by_role("button", name="Save title").click()
+                        page.get_by_text("Conversation renamed.").wait_for()
+                        self.assertTrue(rename.evaluate("(el) => el === document.activeElement"))
+                        page.reload()
+                        page.get_by_role("button", name="Physics notes").wait_for()
+                        rename.click()
+                        field.fill("Discarded title")
+                        page.get_by_role("button", name="Cancel").click()
+                        self.assertTrue(page.get_by_role("button", name="Physics notes").is_visible())
+                        self.assertEqual(page.get_by_role("button", name="Discarded title").count(), 0)
+                    finally:
+                        browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+
     def test_calculation_persists_after_reload(self):
         import agent
         with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "DB", Path(tmp) / "browser.db"):
