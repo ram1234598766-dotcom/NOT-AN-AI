@@ -55,7 +55,9 @@ def _validated_source_provenance(value):
   if any(not isinstance(item,str) or len(item)>500 for item in evidence.values()):raise ValueError('Evidence signal fields must be short text values')
   if evidence.get('claim_type') not in ('recommendation-or-opinion','requires-verification','explanatory-or-supporting-detail','factual-sounding-claim','unclassified'):raise ValueError('Evidence claim type is invalid')
   evidence={key:evidence[key] for key in ('claim_type','classification_basis','note','publication_date_assessment','publication_date_note','excerpt_assessment') if key in evidence}
- return json.dumps({'query':query,'retrieved_at':retrieved,'published_at':published,'snippet_origin':origin,'source_category':category,'evidence_signal':evidence},separators=(',',':'))
+ result={'query':query,'retrieved_at':retrieved,'published_at':published,'snippet_origin':origin,'source_category':category}
+ if evidence is not None:result['evidence_signal']=evidence
+ return json.dumps(result,separators=(',',':'))
 
 def search_history(c,q):
  q=q.strip()
