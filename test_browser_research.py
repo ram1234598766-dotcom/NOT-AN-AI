@@ -172,6 +172,13 @@ class BrowserResearchTests(unittest.TestCase):
         with self.assertRaises(StopResearch):
             asyncio.run(browser_research.gather_searches(None, ["stop"]))
 
+    def test_batch_filter_skips_ordinary_errors_but_propagates_cancellation(self):
+        import asyncio
+        good = [{"url": "https://example.com/a"}]
+        self.assertEqual(browser_research.successful_batches([RuntimeError("failed"), good]), [good])
+        with self.assertRaises(asyncio.CancelledError):
+            browser_research.successful_batches([good, asyncio.CancelledError()])
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
