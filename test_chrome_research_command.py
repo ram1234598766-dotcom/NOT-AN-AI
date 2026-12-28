@@ -17,6 +17,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
         result = run("  quantum computing  ", search)
         self.assertEqual(calls, [("quantum computing", {"limit": 3, "read_pages": False})])
         self.assertEqual(len(result["sources"]), 1)
+        self.assertEqual(result["sources"][0]["source_category"], "general")
         self.assertIn("https://example.com/a", result["answer"])
         self.assertTrue(result["evidence"])
         self.assertIn("not independently verified", result["mode"])
