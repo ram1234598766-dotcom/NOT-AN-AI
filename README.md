@@ -182,4 +182,4 @@ On narrow screens, the conversation list opens as a slide-in drawer with a dimme
 
 ### Research evidence cards
 
-Research replies group validated HTTP(S) references in a collapsible Sources panel. Each entry shows its title, host, and a short excerpt when supplied by the research provider. Links open in a separate tab with `noopener noreferrer`; malformed URLs and unsupported schemes are omitted. The UI displays provider-supplied excerpts as evidence context, not as independently verified claims.
+Research replies group validated HTTP(S) references in a collapsible Sources panel. Each entry shows its title, host, and a short excerpt when supplied by the research provider. Users can filter the list by title or hostname and sort by original order, title, or website. Links open in a separate tab with `noopener noreferrer`; malformed URLs and unsupported schemes are omitted. The UI displays provider-supplied excerpts as evidence context, not as independently verified claims.
