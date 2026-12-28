@@ -61,6 +61,7 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Improved mobile wrapping, sidebar overlay, horizontal tool scrolling and touch sizing.
 - Added skip navigation, focus rings and reduced-motion support.
 - Added a searchable keyboard command palette (Ctrl+K / Cmd+K) with command selection and Escape dismissal.
+- Added separate local-service readiness and browser network indicators; the network label explicitly avoids claiming public internet reachability.
 - Preserved command semantics, content, limits, local storage and API behavior.
 
 ### Structural refactors
