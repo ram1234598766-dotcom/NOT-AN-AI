@@ -125,7 +125,7 @@ def answer(q):
  try:
   from chrome_research_command import run as chrome_research
   result=chrome_research(q)
-  if result.get('sources'):return result
+  if result.get('sources') and result.get('evidence') is True:return result
  except Exception:
   logging.info('Chrome research unavailable; trying encyclopedia fallback')
  try:return TOOL_REGISTRY.run('wikipedia-research',q,offline)
