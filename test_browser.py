@@ -220,7 +220,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertIn("match basis: visible identifier", panel.locator(".source-citation-trail").first.inner_text().lower())
         self.assertIn("visible in 2 distinct returned results", panel.locator(".source-citation-trail").first.inner_text().lower())
         self.assertIn("publisher.example, mirror.example", panel.locator(".source-citation-trail").first.inner_text().lower())
-        self.assertIn("also found: underlying study mirror (visible identifier)", panel.locator(".source-citation-trail").first.inner_text().lower())
+        self.assertIn("underlying study mirror", [link.inner_text().lower() for link in panel.locator(".source-citation-trail a").all()])
         self.assertIn("https://mirror.example/record/42", [link.get_attribute("href") for link in panel.locator(".source-citation-trail a").all()])
         self.assertIn("excerpt context: the report cites doi 10.1234/example.2026", panel.locator(".source-citation-trail").first.inner_text().lower())
         self.assertIn("do not prove", panel.locator(".source-citation-trail-note").first.inner_text().lower())
