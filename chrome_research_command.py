@@ -21,9 +21,11 @@ def run(question, search=None):
                         "text": " ".join(item.get("snippet", "").split())[:1000]})
         if len(sources) == 10:
             break
-    return {"answer": browser_research.summarize(
-        [{"url": s["url"], "snippet": s["text"]} for s in sources], question),
-        "sources": sources, "mode": "explicit Chrome research"}
+    answer = browser_research.summarize(
+        [{"url": s["url"], "snippet": s["text"]} for s in sources], question)
+    evidence = answer != browser_research.NO_EVIDENCE
+    return {"answer": answer, "sources": sources, "evidence": evidence,
+            "mode": "Chrome search excerpts (not independently verified)"}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
