@@ -1,5 +1,6 @@
 import unittest
 import inspect
+import browser_research
 from browser_research import research
 from unittest.mock import patch
 from browser_research import queries, source_url, safe_host, summarize
@@ -7,6 +8,31 @@ from browser_research import queries, source_url, safe_host, summarize
 class BrowserResearchTests(unittest.TestCase):
     def test_page_visits_default_off(self):
         self.assertFalse(inspect.signature(research).parameters["read_pages"].default)
+
+    @patch("browser_research._research", return_value=[])
+    def test_invalid_input_never_launches(self, launch):
+        with self.assertRaises(ValueError):
+            research("   ")
+        launch.assert_not_called()
+
+    @patch("browser_research._research", return_value=[])
+    def test_concurrent_research_is_rejected(self, launch):
+        self.assertTrue(browser_research._RESEARCH_LOCK.acquire(blocking=False))
+        try:
+            with self.assertRaises(RuntimeError):
+                research("gravity")
+            launch.assert_not_called()
+        finally:
+            browser_research._RESEARCH_LOCK.release()
+        self.assertEqual(research("gravity"), [])
+        launch.assert_called_once()
+
+    @patch("browser_research._research", side_effect=RuntimeError("blocked"))
+    def test_failure_releases_lock(self, launch):
+        for _ in range(2):
+            with self.assertRaisesRegex(RuntimeError, "blocked"):
+                research("gravity")
+        self.assertEqual(launch.call_count, 2)
 
     def test_empty_summary(self):
         self.assertIn("No relevant", summarize([], "question"))
