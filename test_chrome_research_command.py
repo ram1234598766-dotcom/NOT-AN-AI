@@ -349,6 +349,18 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(reference["matched_search_result_url"], publisher_result["url"])
         self.assertEqual(reference["match_basis"], "visible-identifier")
 
+    def test_citing_source_does_not_match_its_own_doi_reference(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://report.example/story",
+            "title": "Report mentioning its reference",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        trail = explicit_citation_trail(source, [source])
+        reference = trail["explicit_citation_references"][0]
+        self.assertFalse(reference["matched_search_result"])
+        self.assertEqual(reference["match_basis"], "")
+
     def test_doi_match_rejects_identifier_substrings(self):
         from chrome_research_command import explicit_citation_trail
         source = {
