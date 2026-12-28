@@ -87,3 +87,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Added a local Research collections dialog: create named collections, add/remove saved-source membership, inspect collection contents, delete collections, and export Markdown. The dialog uses the existing local API and SQLite store; browser-generated Markdown exports stay on the device.
+
+
+- Collection detail now includes instant local filtering across source title, URL, notes, excerpts and tags, with a live match count. Filtering operates on the already-loaded collection and does not change membership or issue extra requests. The reader-close flow refreshes the saved-source list before reopening it so tag edits are reflected in the visible search index.
