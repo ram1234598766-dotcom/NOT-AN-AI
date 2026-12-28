@@ -117,6 +117,13 @@ def render(title, description="", sources=None):
                    for key in ("explicit_citation_reference_count", "explicit_citation_references_omitted")
                    for value in ([evidence[key]] if key in evidence else [])):
                 raise ValueError("Citation reference counts must be non-negative integers")
+            total_references = evidence.get("explicit_citation_reference_count")
+            omitted_references = evidence.get("explicit_citation_references_omitted")
+            if (total_references is not None and omitted_references is not None
+                    and len(references) + omitted_references != total_references):
+                raise ValueError("Citation reference counts are inconsistent")
+            if total_references is not None and total_references < len(references):
+                raise ValueError("Citation reference total is smaller than the visible list")
             for reference in references:
                 allowed_reference = {
                     "url", "identifier", "relationship", "reference_context",
