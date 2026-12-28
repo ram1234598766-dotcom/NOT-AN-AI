@@ -1,5 +1,6 @@
 import argparse,json,sqlite3,time,urllib.parse,urllib.request
 from schema import initialize
+from contracts import ToolRegistry
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from engine import respond,rank
