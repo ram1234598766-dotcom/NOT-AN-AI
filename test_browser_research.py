@@ -63,6 +63,14 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(source_url("/search?q=gravity"), "")
         self.assertEqual(source_url("https://example.com/article"), "https://example.com/article")
 
+    def test_malformed_and_nonstandard_port_urls_are_ignored(self):
+        for url in ("https://[invalid/path", "https://example.com:bad/path",
+                    "https://example.com:8443/path", "/url?q=https%3A%2F%2F%5Binvalid"):
+            with self.subTest(url=url):
+                self.assertEqual(source_url(url), "")
+        self.assertEqual(source_url("https://example.com:443/path"),
+                         "https://example.com:443/path")
+
     def test_google_redirect(self):
         self.assertEqual(source_url("/url?q=https%3A%2F%2Fexample.com"), "https://example.com")
         self.assertEqual(source_url("http://example.com"), "")
