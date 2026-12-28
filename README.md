@@ -234,3 +234,8 @@ When a request fails, the workspace preserves the original draft and exposes a *
 
 
 Conversation history now shows a helpful empty state when there are no conversations, a retry action if the local history request fails, and a more descriptive no-match message for history search. These states are rendered locally and do not alter stored conversations.
+
+
+## Conversation draft protection
+
+Composer text is saved locally to the current conversation when switching conversations, then that conversation's saved draft is restored when returning. A successful request clears that conversation's saved draft; a failed request keeps the text available for retry or editing. Drafts remain in this browser's local storage and are not synchronized.
