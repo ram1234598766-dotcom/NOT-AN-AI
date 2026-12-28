@@ -248,7 +248,7 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Add compact-screen layout rules for 320–420 CSS-pixel viewports.
 - [x] Add Windows forced-colors focus and boundary styling.
 - [x] Add browser regression checks for 320px page-level overflow and forced-colors keyboard focus.
-- [x] Verify the narrow-screen, forced-colors, request-retry and core browser workflows on commit `afa864b6f19bbf6e5f8d88606428519761205f9a` (all three CI workflows passed).\n- [ ] Verify the conversation-history empty/error-state improvements on the latest implementation commit.
+- [x] Verify the narrow-screen, forced-colors, request-retry and core browser workflows on commit `afa864b6f19bbf6e5f8d88606428519761205f9a` (all three CI workflows passed).\n- [x] Verify conversation-history empty/error-state improvements on commit `452b1833901c39d3d45f3e9ff8dd683437f02e07` (all three CI workflows passed).\n- [ ] Verify per-conversation draft protection on the latest implementation commit.
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
@@ -831,3 +831,11 @@ Before adding more individual commands, the highest-value next steps are:
 - If the conversation-list request fails, the sidebar displays a recovery message and a working **Retry loading history** action.
 - Search with no matches now explains how to recover by changing or clearing the query.
 - Added browser regression coverage for the no-match search state; final CI verification is pending.
+
+
+### Per-conversation composer draft protection — 28 December 2026
+
+- Switching conversations saves non-empty composer text under the outgoing conversation ID and restores the destination conversation's local draft.
+- A successful submission clears the saved draft for that conversation; request failures preserve the draft and the existing retry flow.
+- Added a browser regression test that switches between two conversations and verifies both drafts survive.
+- The history-state and draft-protection implementation commits have passed all three CI workflows through commit `452b1833901c39d3d45f3e9ff8dd683437f02e07`; the new draft-protection change is awaiting its own CI gate.
