@@ -82,3 +82,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Added a persistent saved-source library: research cards expose Save source; the toolbar opens a local library dialog with safe external links and removal controls. Saved entries use a versioned SQLite migration and validated HTTP(S) URLs.
 
 - Saved-source reader: focused excerpt view, safe original-source link, editable local notes (4,000-character limit), and persisted read/unread progress. Reading status and notes are editable without fetching or scraping external pages.
+
+
+- Added a local Research collections dialog: create named collections, add/remove saved-source membership, inspect collection contents, delete collections, and export Markdown. The dialog uses the existing local API and SQLite store; browser-generated Markdown exports stay on the device.
