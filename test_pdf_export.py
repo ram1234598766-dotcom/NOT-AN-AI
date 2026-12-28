@@ -53,7 +53,10 @@ class PdfExportTests(unittest.TestCase):
                         "match_basis": "visible-identifier",
                         "matched_title": "Underlying method",
                         "matched_search_result_url": "https://journal.example/article",
-                    }],
+                    }] + [
+                        {"url": "https://example.org/reference-%d" % index}
+                        for index in range(7)
+                    ],
                     "explicit_citation_reference_count": 10,
                     "explicit_citation_references_omitted": 2,
                     "explicit_citation_trail_note": "Visible references do not prove that the target supports the report.",
