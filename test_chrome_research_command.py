@@ -216,6 +216,30 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(signals["https://three.example/c"]["near_duplicate_excerpt_domains"], 0)
         self.assertIn("heuristic", signals["https://one.example/a"]["similarity_note"])
 
+    def test_cross_domain_overlap_signals_describe_titles_and_exact_excerpts(self):
+        rows = [
+            {"title": "Quantum computing overview and methods",
+             "url": "https://one.example/a",
+             "snippet": "Quantum computing systems rely on quantum bits and quantum gates for information processing."},
+            {"title": "Quantum computing overview methods",
+             "url": "https://two.example/b",
+             "snippet": "Quantum computing systems rely on quantum bits and quantum gates for information processing. Additional distinct context appears here."},
+            {"title": "Marine biology field guide",
+             "url": "https://three.example/c",
+             "snippet": "Marine ecosystems contain diverse organisms and complex food webs across coastal environments."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        signals = {item["url"]: item for item in result["source_signals"]}
+        first = signals["https://one.example/a"]
+        self.assertEqual(first["exact_excerpt_match_domains"], ["two.example"])
+        self.assertEqual(first["exact_excerpt_match_domain_count"], 1)
+        self.assertEqual(first["similar_title_domains"], ["two.example"])
+        self.assertEqual(first["similar_title_domain_count"], 1)
+        self.assertIn("do not establish copying", first["relationship_note"])
+        unrelated = signals["https://three.example/c"]
+        self.assertEqual(unrelated["exact_excerpt_match_domain_count"], 0)
+        self.assertEqual(unrelated["similar_title_domain_count"], 0)
+
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
             self.fail("Invalid input must not start Chrome")
