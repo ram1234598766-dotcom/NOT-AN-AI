@@ -75,19 +75,40 @@ def classify_excerpt(text):
     if not isinstance(text, str) or not text.strip():
         return {"claim_type": "unclassified", "classification_basis": "No excerpt text is available."}
     value = " ".join(text.casefold().split())
-    opinion = ("i recommend", "i think", "in my opinion", "we recommend", "should ", "ought to ", "the best ", "must ", "need to ", "is preferable", "are preferable")
-    explanatory = ("because ", "therefore", "as a result", "due to ", "which means", "this means", "leads to ", "results in ", "caused by", "consequently")
-    verification = ("always", "never", "guaranteed", "proves", "cures", "eliminates", "will definitely", "100%", "everyone", "no one", "impossible")
-    if any(marker in value for marker in opinion):
+
+    def contains_marker(markers):
+        # Whole-word matching avoids treating "never-ending" as an absolute claim.
+        return any(
+            browser_research.re.search(
+                r"(?<![a-z0-9])" + browser_research.re.escape(marker) + r"(?![a-z0-9])",
+                value,
+            )
+            for marker in markers
+        )
+
+    opinion = (
+        "i recommend", "i think", "in my opinion", "we recommend",
+        "should", "ought to", "the best", "must", "need to",
+        "is preferable", "are preferable",
+    )
+    explanatory = (
+        "because", "therefore", "as a result", "due to", "which means",
+        "this means", "leads to", "results in", "caused by", "consequently",
+    )
+    verification = (
+        "always", "never", "guaranteed", "proves", "cures", "eliminates",
+        "will definitely", "will", "100%", "100 percent", "everyone",
+        "no one", "impossible", "certainly", "risk-free", "cannot fail",
+    )
+    if contains_marker(opinion):
         kind, basis = "recommendation-or-opinion", "Opinion or prescriptive wording was detected."
-    elif any(marker in value for marker in verification):
+    elif contains_marker(verification):
         kind, basis = "requires-verification", "Absolute, predictive, or unusually strong wording was detected."
-    elif any(marker in value for marker in explanatory):
+    elif contains_marker(explanatory):
         kind, basis = "explanatory-or-supporting-detail", "A causal or explanatory connector was detected."
     else:
         kind, basis = "factual-sounding-claim", "The excerpt reads as a descriptive statement; this is not verification."
     return {"claim_type": kind, "classification_basis": basis}
-
 def source_signals(sources, question):
     """Expose observable research signals; deliberately do not score trustworthiness."""
     terms = browser_research.topic_terms(question)
