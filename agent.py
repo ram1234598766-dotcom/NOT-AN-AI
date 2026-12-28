@@ -157,8 +157,8 @@ class Handler(BaseHTTPRequestHandler):
    raw=(ROOT/'index.html').read_bytes()
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'");self.end_headers();self.wfile.write(raw)
   elif route=='/api/conversations':
-   with db() as c:rows=c.execute('SELECT id,title FROM conversations ORDER BY id DESC').fetchall()
-   self.json([{'id':i,'title':t} for i,t in rows])
+   with db() as c:c.execute('CREATE TABLE IF NOT EXISTS conversation_pins (conversation INTEGER PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE)');rows=c.execute('SELECT c.id,c.title,p.conversation IS NOT NULL FROM conversations c LEFT JOIN conversation_pins p ON p.conversation=c.id ORDER BY p.conversation IS NOT NULL DESC,c.id DESC').fetchall()
+   self.json([{'id':i,'title':t,'pinned':bool(p)} for i,t,p in rows])
   elif route=='/api/search':
    q=urllib.parse.parse_qs(path.query).get('q',[''])[0]
    try:
@@ -224,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
   else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=normalize_api_path(urllib.parse.urlsplit(self.path).path)
-  if path not in ('/api/ask','/api/conversations','/api/delete','/api/conversations/rename','/api/update/apply','/api/saved-sources','/api/collections'):return self.error('not_found','Not found',404)
+  if path not in ('/api/ask','/api/conversations','/api/delete','/api/conversations/rename','/api/conversations/pin','/api/update/apply','/api/saved-sources','/api/collections'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
    try:
@@ -379,6 +379,14 @@ class Handler(BaseHTTPRequestHandler):
       c.execute('UPDATE conversations SET title=? WHERE id=1',('New conversation',))
      else:c.execute('DELETE FROM conversations WHERE id=?',(cid,))
      return self.json({'ok':True})
+   if path=='/api/conversations/pin':
+    pinned=data.get('pinned')
+    if type(pinned) is not bool:raise ValueError('Pinned must be true or false')
+    with db() as c:
+     c.execute('CREATE TABLE IF NOT EXISTS conversation_pins (conversation INTEGER PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE)')
+     if pinned:c.execute('INSERT OR IGNORE INTO conversation_pins VALUES(?)',(cid,))
+     else:c.execute('DELETE FROM conversation_pins WHERE conversation=?',(cid,))
+    return self.json({'ok':True,'pinned':pinned})
    if path=='/api/conversations/rename':
     title=data.get('title')
     if not isinstance(title,str) or not title.strip() or len(title.strip())>100:raise ValueError('Enter a title of 1 to 100 characters')
