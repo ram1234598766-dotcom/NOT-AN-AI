@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import AsyncMock, MagicMock
 import inspect
 import re
 import browser_research
@@ -48,6 +49,15 @@ class BrowserResearchTests(unittest.TestCase):
                 self.assertIsNotNone(re.search(browser_research.CHALLENGE_TEXT, message, re.I))
         self.assertIsNone(re.search(browser_research.CHALLENGE_TEXT,
                                     "Quantum computing research results", re.I))
+
+    def test_challenge_helper_returns_boolean(self):
+        import asyncio
+        page = MagicMock()
+        locator = page.locator.return_value
+        locator.count = AsyncMock(return_value=1)
+        self.assertTrue(asyncio.run(browser_research.has_challenge(page)))
+        locator.count = AsyncMock(return_value=0)
+        self.assertFalse(asyncio.run(browser_research.has_challenge(page)))
 
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
