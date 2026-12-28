@@ -42,19 +42,37 @@ def research(q):
   c.execute('DELETE FROM cache_v2 WHERE saved<?',(time.time()-86400,))
   c.execute('INSERT OR REPLACE INTO cache_v2 VALUES(?,?,?)',(q,json.dumps(out),time.time()))
  return out,False
+def research_report(passages):
+ unique=[]; seen=set()
+ for p in passages:
+  text=' '.join(p.get('text','').split())
+  if not text or text.casefold() in seen:continue
+  seen.add(text.casefold()); unique.append(p)
+  if len(unique)==5:break
+ if not unique:return {'answer':'No relevant passage found. Try more specific terms.','sources':[]}
+ lines=['Relevant encyclopedia passages (not independently verified):']
+ for p in unique:lines.append(p.get('title','Source')+': '+p['text'])
+ return {'answer':'\n\n'.join(lines),'sources':unique}
 def answer(q):
  q=q.strip()
  offline=q.casefold().startswith('/offline ')
  if offline:q=q[9:].strip()
  if not q:raise ValueError('Enter a question')
+ force_research=q.casefold().startswith('/research ')
+ if force_research:q=q[10:].strip()
+ if not q:raise ValueError('Enter a research question')
+ if offline and force_research:return {'answer':'Online research is disabled by /offline.','sources':[],'mode':'offline only'}
  with db() as c:
-  if q.casefold().startswith(('/learn ','/forget ','/find ')) or q.casefold()=='/knowledge':result=knowledge_handle(c,q)
+  if force_research:result=None
+  elif q.casefold().startswith(('/learn ','/forget ','/find ')) or q.casefold()=='/knowledge':result=knowledge_handle(c,q)
   else:result=text_handle(q) or respond(q) or knowledge_handle(c,q)
  if result is not None:return result
  if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
  try:
   sources,cached=research(q)
-  return {'answer':sources[0]['text'] if sources else 'No relevant passage found. Try more specific terms.','sources':sources,'mode':'Wikipedia cache' if cached else 'Wikipedia research'}
+  report=research_report(sources)
+  report['mode']='Wikipedia cache' if cached else 'Wikipedia research'
+  return report
  except Exception:return {'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
 class Handler(BaseHTTPRequestHandler):
  def json(self,data,status=200):
