@@ -119,6 +119,40 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertNotIn("trust_score", first)
 
 
+    def test_source_material_hints_are_cautious_and_attached_to_sources(self):
+        cases = [
+            ("Original research paper", "https://example.org/paper",
+             "Quantum computing research paper describes methods and results.",
+             "research-publication-candidate"),
+            ("Systematic review", "https://example.org/review",
+             "A systematic review of quantum computing evidence.",
+             "review-or-synthesis-candidate"),
+            ("Latest news", "https://example.com/news/quantum",
+             "Quantum computing breakthrough announced today.",
+             "news-or-commentary-candidate"),
+            ("Open dataset", "https://example.gov.in/datasets/quantum",
+             "Quantum computing benchmark dataset.",
+             "dataset-or-record-candidate"),
+            ("Quantum computing", "https://example.com/page",
+             "Quantum computing uses quantum mechanical principles.",
+             "unclear"),
+        ]
+        for title, url, excerpt, expected in cases:
+            with self.subTest(title=title):
+                hint = __import__("chrome_research_command").source_material_hint(title, url, excerpt)
+                self.assertEqual(hint["source_material_hint"], expected)
+                self.assertIn("does not confirm", hint["source_material_note"])
+        result = run("quantum computing", lambda *a, **k: [{
+            "title": "Original research paper",
+            "url": "https://example.org/paper",
+            "snippet": "Quantum computing research paper describes methods and results.",
+        }])
+        signal = result["source_signals"][0]
+        self.assertEqual(signal["source_material_hint"], "research-publication-candidate")
+        attached = result["sources"][0]["evidence_signal"]
+        self.assertEqual(attached["source_material_hint"], "research-publication-candidate")
+        self.assertIn("primary-source status", attached["source_material_note"])
+
     def test_source_diversity_counts_distinct_hosts_and_domain_hints(self):
         rows = [
             {"title": "A", "url": "https://www.research.edu/a",
