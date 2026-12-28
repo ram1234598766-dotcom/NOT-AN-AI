@@ -1,5 +1,6 @@
 """Optional visible Chrome search. Requires Playwright and installed Chrome."""
 import argparse
+import asyncio
 import json
 from urllib.parse import quote, urlsplit, parse_qs, urljoin
 import re
@@ -71,51 +72,82 @@ def queries(question, limit=3):
         raise ValueError("Search limit must be between 1 and 5")
     return [question, question + " official sources", question + " explanation"][:limit]
 
-def read_sources(browser, results, max_pages=3):
+async def read_sources(browser, results, max_pages=3):
+    async def route_request(route):
+        url = route.request.url
+        allowed = urlsplit(url).scheme == "https" and await asyncio.to_thread(safe_host, url)
+        await (route.continue_() if allowed else route.abort())
+
     for result in results[:max_pages]:
-        if not safe_host(result["url"]):
+        if not await asyncio.to_thread(safe_host, result["url"]):
             continue
-        page = browser.new_page()
+        page = await browser.new_page()
         try:
-            page.route("**/*", lambda route: route.continue_() if urlsplit(route.request.url).scheme == "https" and safe_host(route.request.url) else route.abort())
-            page.goto(result["url"], wait_until="domcontentloaded", timeout=15000)
-            page.locator("body").wait_for(timeout=5000)
-            text = page.locator("body").inner_text(timeout=5000)
+            await page.route("**/*", route_request)
+            await page.goto(result["url"], wait_until="domcontentloaded", timeout=15000)
+            text = await page.locator("body").inner_text(timeout=5000)
             if text.strip():
                 result["snippet"] = text[:12000]
         except Exception:
             pass
         finally:
-            page.close()
+            await page.close()
+
+async def search_tab(context, query):
+    """Search one visible tab; a failed or challenged tab contributes no results."""
+    from playwright.async_api import Error
+    page = await context.new_page()
+    try:
+        await page.goto("https://www.google.com/search?q=" + quote(query),
+                        wait_until="domcontentloaded", timeout=20000)
+        try:
+            await page.locator("a:has(h3)").first.wait_for(timeout=8000)
+        except Error:
+            return []
+        if await page.locator("text=/unusual traffic|not a robot/i").count():
+            return []
+        results = []
+        for link in (await page.locator("a:has(h3)").all())[:5]:
+            try:
+                url = source_url(await link.get_attribute("href") or "")
+                title = (await link.locator("h3").inner_text()).strip()
+                if url and title:
+                    snippet = (await link.locator("xpath=ancestor::div[.//h3][1]").inner_text()).strip()[:1000]
+                    results.append({"title": title, "url": url, "query": query, "snippet": snippet})
+            except Error:
+                continue
+        return results
+    except Error:
+        return []
+    finally:
+        await page.close()
+
+def merge_results(batches):
+    """Deduplicate in query order, regardless of tab completion order."""
+    seen, results = set(), []
+    for batch in batches:
+        for result in batch:
+            if result["url"] not in seen:
+                seen.add(result["url"])
+                results.append(result)
+    return results
+
+async def _research_async(question, limit=3, read_pages=False):
+    from playwright.async_api import async_playwright
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(channel="chrome", headless=False)
+        try:
+            context = await browser.new_context(service_workers="block")
+            batches = await asyncio.gather(*(search_tab(context, q) for q in queries(question, limit)))
+            results = merge_results(batches)
+            if read_pages:
+                await read_sources(context, results)
+            return results
+        finally:
+            await browser.close()
 
 def _research(question, limit=3, read_pages=False):
-    from playwright.sync_api import sync_playwright
-    results, seen = [], set()
-    with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome", headless=False)
-        context = browser.new_context(service_workers="block")
-        try:
-            for query in queries(question, limit):
-                page = context.new_page()
-                try:
-                    page.goto("https://www.google.com/search?q=" + quote(query), wait_until="domcontentloaded", timeout=20000)
-                    page.wait_for_timeout(1500)
-                    if page.locator("text=/unusual traffic|not a robot/i").count():
-                        break
-                    for link in page.locator("a:has(h3)").all()[:5]:
-                        url = source_url(link.get_attribute("href") or "")
-                        title = link.locator("h3").inner_text().strip()
-                        if url and title and url not in seen:
-                            seen.add(url)
-                            snippet = link.locator("xpath=ancestor::div[.//h3][1]").inner_text().strip()[:1000]
-                            results.append({"title": title, "url": url, "query": query, "snippet": snippet})
-                finally:
-                    page.close()
-            if read_pages:
-                read_sources(context, results)
-        finally:
-            browser.close()
-    return results
+    return asyncio.run(_research_async(question, limit, read_pages))
 
 def research(question, limit=3, read_pages=False):
     """Validate first and allow at most one visible Chrome session per process."""
