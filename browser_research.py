@@ -101,6 +101,10 @@ async def read_sources(browser, results, max_pages=3):
         finally:
             await page.close()
 
+async def has_challenge(page):
+    """Detect known verification pages without attempting to bypass them."""
+    return bool(await page.locator(f"text=/{CHALLENGE_TEXT}/i").count())
+
 async def search_tab(context, query):
     """Search one visible tab; a failed or challenged tab contributes no results."""
     from playwright.async_api import Error
@@ -109,7 +113,7 @@ async def search_tab(context, query):
         await page.goto("https://www.google.com/search?q=" + quote(query),
                         wait_until="domcontentloaded", timeout=20000)
         # Check before waiting so a verification page is not mistaken for a slow search.
-        if await page.locator(f"text=/{CHALLENGE_TEXT}/i").count():
+        if await has_challenge(page):
             return []
         try:
             await page.locator("a:has(h3)").first.wait_for(timeout=8000)
