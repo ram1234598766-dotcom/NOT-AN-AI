@@ -279,6 +279,19 @@ class BrowserResearchTests(unittest.TestCase):
         rows[0]["snippet"] = "Quantum computing uses quantum mechanical principles."
         self.assertIn("Quantum computing", summarize(rows, "quantum computing"))
 
+    def test_summary_prefers_informative_excerpts_when_topic_overlap_ties(self):
+        rows = [
+            {"url": "https://brief.example/a",
+             "snippet": "Quantum computing is important."},
+            {"url": "https://detailed.example/b",
+             "snippet": ("Quantum computing uses quantum mechanical principles to represent "
+                         "information with quantum states, enabling algorithms for selected "
+                         "problems in chemistry, optimisation, and scientific simulation.")},
+        ]
+        result = summarize(rows, "quantum computing")
+        self.assertLess(result.index("Quantum computing uses quantum mechanical"),
+                        result.index("Quantum computing is important."))
+
     def test_single_topic_term_remains_supported(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another."}]
         self.assertIn("Gravity", summarize(rows, "gravity"))
