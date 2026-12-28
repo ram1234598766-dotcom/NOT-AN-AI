@@ -70,6 +70,24 @@ def publication_date_signal(value, today=None):
     return {"publication_age_days": age, "publication_date_assessment": assessment}
 
 
+def classify_excerpt(text):
+    """Conservatively label excerpt language, never its truth."""
+    if not isinstance(text, str) or not text.strip():
+        return {"claim_type": "unclassified", "classification_basis": "No excerpt text is available."}
+    value = " ".join(text.casefold().split())
+    opinion = ("i recommend", "i think", "in my opinion", "we recommend", "should ", "ought to ", "the best ", "must ", "need to ", "is preferable", "are preferable")
+    explanatory = ("because ", "therefore", "as a result", "due to ", "which means", "this means", "leads to ", "results in ", "caused by", "consequently")
+    verification = ("always", "never", "guaranteed", "proves", "cures", "eliminates", "will definitely", "100%", "everyone", "no one", "impossible")
+    if any(marker in value for marker in opinion):
+        kind, basis = "recommendation-or-opinion", "Opinion or prescriptive wording was detected."
+    elif any(marker in value for marker in verification):
+        kind, basis = "requires-verification", "Absolute, predictive, or unusually strong wording was detected."
+    elif any(marker in value for marker in explanatory):
+        kind, basis = "explanatory-or-supporting-detail", "A causal or explanatory connector was detected."
+    else:
+        kind, basis = "factual-sounding-claim", "The excerpt reads as a descriptive statement; this is not verification."
+    return {"claim_type": kind, "classification_basis": basis}
+
 def source_signals(sources, question):
     """Expose observable research signals; deliberately do not score trustworthiness."""
     terms = browser_research.topic_terms(question)
@@ -101,6 +119,8 @@ def source_signals(sources, question):
             "matched_topic_terms": matched,
             "topic_term_count": len(matched),
             "excerpt_characters": len(source.get("text", "")),
+            **classify_excerpt(source.get("text", "")),
+            "claim_type_note": "Language-pattern classification only; it does not establish truth, reliability, completeness, or independent corroboration.",
             "excerpt_assessment": (
                 "empty" if not source.get("text", "").strip() else
                 "short" if len(source.get("text", "").strip()) < 80 else
