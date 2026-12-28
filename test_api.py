@@ -14,6 +14,26 @@ class ApiTests(unittest.TestCase):
  def call(self,path,data=None):
   req=urllib.request.Request(self.base+path,data=json.dumps(data).encode() if data is not None else None,headers={'Content-Type':'application/json'})
   with urllib.request.urlopen(req,timeout=5) as r:return json.load(r)
+ def test_saved_sources_create_deduplicate_list_and_delete(self):
+  source={'title':'Example research','url':'https://example.org/article','text':'  Useful   excerpt  '}
+  created=self.call('/api/saved-sources',source)
+  self.assertTrue(created['ok'])
+  self.assertEqual(created['source']['text'],'Useful excerpt')
+  same=self.call('/api/saved-sources',{'title':'Updated title','url':source['url'],'text':'Updated excerpt'})
+  self.assertEqual(same['source']['id'],created['source']['id'])
+  rows=self.call('/api/saved-sources')
+  self.assertEqual(len(rows),1)
+  self.assertEqual(rows[0]['title'],'Updated title')
+  deleted=self.call('/api/saved-sources',{'action':'delete','id':rows[0]['id']})
+  self.assertEqual(deleted,{'ok':True,'deleted':True})
+  self.assertEqual(self.call('/api/saved-sources'),[])
+ def test_saved_sources_reject_unsafe_or_invalid_urls(self):
+  for url in ('javascript:alert(1)','file:///etc/passwd','https://user:pass@example.org/','not a url',''):
+   with self.subTest(url=url):
+    req=urllib.request.Request(self.base+'/api/saved-sources',data=json.dumps({'title':'Unsafe','url':url}).encode(),headers={'Content-Type':'application/json'})
+    with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
+    self.assertEqual(caught.exception.code,400)
+    self.assertEqual(json.load(caught.exception)['code'],'invalid_request')
  def test_capabilities_endpoint_returns_stable_manifest(self):
   result=self.call('/api/capabilities')
   self.assertEqual(result['count'],len(result['capabilities']))
