@@ -195,7 +195,7 @@ async def gather_searches(context, search_queries):
     )
     # Cancellation is control flow, not an ordinary failed search tab.
     for batch in batches:
-        if isinstance(batch, asyncio.CancelledError):
+        if isinstance(batch, BaseException) and not isinstance(batch, Exception):
             raise batch
     return successful_batches(batches)
 
