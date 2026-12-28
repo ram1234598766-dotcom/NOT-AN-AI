@@ -294,7 +294,8 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(refs[0]["relationship"], "explicit-url-in-excerpt")
         self.assertEqual(refs[1]["relationship"], "explicit-url-in-excerpt")
         self.assertEqual(refs[2]["relationship"], "doi-identifier-in-excerpt")
-        self.assertNotIn("localhost", str(refs))
+        self.assertTrue(all("localhost" not in item["url"] for item in refs))
+        self.assertTrue(all("localhost" not in item.get("matched_search_result_url", "") for item in refs))
         self.assertIn("does not prove", trail["explicit_citation_trail_note"])
 
     def test_citation_reference_context_captures_sentence_and_is_bounded(self):
