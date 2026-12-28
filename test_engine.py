@@ -71,11 +71,8 @@ class Tests(unittest.TestCase):
  def test_registry_offline_blocks_network(self):
   from agent import TOOL_REGISTRY
   with patch('agent.web_report',side_effect=AssertionError('network called')):
-   result=answer('/offline calculate 2+2')
-   self.assertEqual(result['answer'],'4')
-  with patch.object(TOOL_REGISTRY,'run',wraps=TOOL_REGISTRY.run) as dispatch:
-   result=answer('/offline explain a distant galaxy')
-   self.assertEqual(result['mode'],'offline only')
-   self.assertEqual(dispatch.call_count,1)
+   self.assertEqual(answer('/offline calculate 2+2')['answer'],'4')
+   with self.assertRaises(PermissionError):
+    TOOL_REGISTRY.run('web-search','blocked query',True)
 
 if __name__=='__main__':unittest.main()
