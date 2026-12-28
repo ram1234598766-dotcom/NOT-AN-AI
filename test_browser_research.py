@@ -123,6 +123,19 @@ class BrowserResearchTests(unittest.TestCase):
                          'Gravity attracts all objects.')
         link.evaluate.assert_awaited_once()
 
+    @patch("browser_research.search_tab", new_callable=AsyncMock)
+    def test_concurrent_search_survives_one_failed_tab(self, search):
+        import asyncio
+        async def fake(context, query):
+            if query == "bad":
+                raise RuntimeError("tab failed")
+            return [{"url": "https://example.com/" + query}]
+        search.side_effect = fake
+        batches = asyncio.run(browser_research.gather_searches(None, ["first", "bad", "last"]))
+        self.assertEqual([row["url"] for row in browser_research.merge_results(batches)],
+                         ["https://example.com/first", "https://example.com/last"])
+        self.assertEqual(search.await_count, 3)
+
     def test_parallel_merge_preserves_successful_batches(self):
         good = [{"url": "https://example.com/a"}]
         batches = [RuntimeError("tab failed"), good, []]
