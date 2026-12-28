@@ -53,3 +53,20 @@ Browser tests require a real browser runtime and a temporary database.
 - Confirm latest Python CI run passes before marking Phase 1 complete.
 - Real browser interaction tests remain pending; syntax checks are not interaction tests.
 - The registry is a static internal registry, not a third-party plugin loader.
+
+## Browser interaction baseline
+
+- Added Chromium smoke tests for offline submission, message reuse, draft persistence, history search, settings and command guide.
+- Tests use a static HTTP server and mocked API responses; they do not verify backend/browser integration.
+- CI installs Playwright and Chromium separately from the standard-library Python workflow.
+- Verified previous Python and browser syntax checks passed on commit 008a219.
+- Browser interaction CI must pass before marking this item complete.
+
+Local browser test commands:
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m http.server 8765 --bind 127.0.0.1
+# In another terminal:
+python -m unittest -v test_browser
+```
