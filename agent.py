@@ -31,12 +31,28 @@ def research(q):
   if row:return json.loads(row[0]),True
  url='https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','generator':'search','gsrsearch':q,'gsrlimit':5,'prop':'extracts|info','exintro':1,'explaintext':1,'inprop':'url','format':'json','formatversion':2})
  req=urllib.request.Request(url,headers={'User-Agent':'NOT-AN-AI/12.0 local research client'})
- with urllib.request.urlopen(req,timeout=10) as r:data=json.loads(r.read(2000001))
+ with urllib.request.urlopen(req,timeout=10) as r:
+  raw=r.read(2000001)
+  if len(raw)>2000000:raise ValueError('Research response too large')
+  data=json.loads(raw)
+ if 'error' in data:raise ValueError('Research provider returned an error')
  out=rank(q,data.get('query',{}).get('pages',[]))
  with db() as c:
   c.execute('DELETE FROM cache_v2 WHERE saved<?',(time.time()-86400,))
   c.execute('INSERT OR REPLACE INTO cache_v2 VALUES(?,?,?)',(q,json.dumps(out),time.time()))
  return out,False
+def answer(q):
+ q=q.strip()
+ offline=q.casefold().startswith('/offline ')
+ if offline:q=q[9:].strip()
+ if not q:raise ValueError('Enter a question')
+ result=text_handle(q) or respond(q)
+ if result is not None:return result
+ if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
+ try:
+  sources,cached=research(q)
+  return {'answer':sources[0]['text'] if sources else 'No relevant passage found. Try more specific terms.','sources':sources,'mode':'Wikipedia cache' if cached else 'Wikipedia research'}
+ except Exception:return {'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
 class Handler(BaseHTTPRequestHandler):
  def json(self,data,status=200):
   raw=json.dumps(data).encode()
@@ -93,12 +109,7 @@ class Handler(BaseHTTPRequestHandler):
      return self.json({'ok':True})
    q=data.get('q','')
    if not isinstance(q,str) or not q.strip() or len(q)>20000:raise ValueError('Enter a question of up to 20,000 characters')
-   q=q.strip();result=text_handle(q) or respond(q)
-   if result is None:
-    try:
-     sources,cached=research(q)
-     result={'answer':sources[0]['text'] if sources else 'No relevant passage found. Try more specific terms.','sources':sources,'mode':'Wikipedia cache' if cached else 'Wikipedia research'}
-    except Exception:result={'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
+   result=answer(q)
    with db() as c:
     c.executemany('INSERT INTO chat_messages(conversation,role,content,mode,sources,created) VALUES(?,?,?,?,?,?)',[(cid,'user',q,None,None,time.time()),(cid,'assistant',result['answer'],result['mode'],json.dumps(result['sources']),time.time())])
     c.execute("UPDATE conversations SET title=? WHERE id=? AND title='New conversation'",(q[:60],cid))
