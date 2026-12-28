@@ -14,6 +14,12 @@ class ApiTests(unittest.TestCase):
  def call(self,path,data=None):
   req=urllib.request.Request(self.base+path,data=json.dumps(data).encode() if data is not None else None,headers={'Content-Type':'application/json'})
   with urllib.request.urlopen(req,timeout=5) as r:return json.load(r)
+ def test_port_configuration(self):
+  for value,expected in [('0',0),('8080',8080),('65535',65535)]:
+   with self.subTest(value=value):self.assertEqual(agent.valid_port(value),expected)
+  for value in ('-1','65536','abc','1.5',''):
+   with self.subTest(value=value):
+    with self.assertRaises(agent.argparse.ArgumentTypeError):agent.valid_port(value)
  def test_ui(self):
   with urllib.request.urlopen(self.base,timeout=5) as r:self.assertIn(b'NOT-AN-AI',r.read())
  def test_conversation_isolation_and_persistence(self):
