@@ -214,3 +214,11 @@ Reproducible release verification commands are documented in README.md. The base
 - Added API tests for response shape, offline/online policy and handler non-disclosure.
 - Documented the distinction between descriptive capability areas and registered executable tools.
 - CI status is pending for this addition.
+
+## Runtime registry hardening — 2026-12-28
+
+- Tightened response validation so each registered handler must return exactly `answer`, `sources` and `mode`; unexpected top-level fields are rejected instead of silently passing through.
+- Added a regression case for unexpected response fields.
+- Expanded API discovery coverage to assert the complete registered tool order and the exact three online tools. The endpoint continues to omit callable handlers.
+- The registry remains a static internal allow-list; the capability manifest is descriptive and is not treated as an executable plugin inventory.
+- Validation status for this batch is pending GitHub Actions.
