@@ -312,6 +312,34 @@ class BrowserResearchTests(unittest.TestCase):
         result = summarize(rows, "quantum computing")
         self.assertNotIn("seen on 2 distinct domains", result)
 
+    def test_possible_disagreement_flags_opposing_direction_terms(self):
+        rows = [
+            {"url": "https://one.example/a",
+             "snippet": "Quantum computing performance increases with improved error correction."},
+            {"url": "https://two.example/b",
+             "snippet": "Quantum computing performance decreases with improved error correction."},
+        ]
+        hints = browser_research.possible_disagreements(rows, "quantum computing")
+        self.assertEqual(len(hints), 1)
+        self.assertEqual(hints[0]["type"], "possible-disagreement")
+        self.assertIn("increase", hints[0]["signal"])
+        self.assertEqual(len(hints[0]["statements"]), 2)
+        self.assertIn("Lexical heuristic", hints[0]["caveat"])
+
+    def test_possible_disagreement_ignores_same_domain_and_unrelated_pairs(self):
+        sentence_a = "Quantum computing performance increases with improved error correction."
+        sentence_b = "Quantum computing performance decreases with improved error correction."
+        same_domain = [
+            {"url": "https://www.example.com/a", "snippet": sentence_a},
+            {"url": "https://example.com/b", "snippet": sentence_b},
+        ]
+        self.assertEqual(browser_research.possible_disagreements(same_domain, "quantum computing"), [])
+        unrelated = [
+            {"url": "https://one.example/a", "snippet": "Quantum computing uses quantum mechanical principles."},
+            {"url": "https://two.example/b", "snippet": "Quantum computing uses quantum mechanical principles."},
+        ]
+        self.assertEqual(browser_research.possible_disagreements(unrelated, "quantum computing"), [])
+
     def test_summary(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another. Gravity attracts objects toward one another."}]
         self.assertEqual(summarize(rows,"gravity").count("https://example.com"), 1)
