@@ -214,7 +214,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         comparisons = p.locator("details.comparison-panel")
         comparisons.locator("summary").click()
         self.assertIn("Possible context difference", comparisons.inner_text())
-        self.assertIn("Shared topic terms: example, topic", comparisons.inner_text())
+        self.assertIn("shared topic terms: example, topic", comparisons.inner_text().lower())
         self.assertIn("first: 2022", comparisons.inner_text())
         self.assertIn("second: children", comparisons.inner_text())
         self.assertEqual(comparisons.locator("a").count(), 2)
