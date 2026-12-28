@@ -163,6 +163,18 @@ class Handler(BaseHTTPRequestHandler):
   elif route=='/api/saved-sources':
    with db() as c:rows=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
    return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at} for i,t,u,e,created,note,read_at in rows])
+  elif route=='/api/collections':
+   with db() as c:
+    rows=c.execute('SELECT id,name,description,created,updated FROM research_collections ORDER BY updated DESC,id DESC').fetchall()
+    collections=[]
+    for collection_id,name,description,created,updated in rows:
+     sources=c.execute('''SELECT s.id,s.title,s.url,s.excerpt,s.created,s.note,s.read_at
+       FROM collection_sources cs JOIN saved_sources s ON s.id=cs.source_id
+       WHERE cs.collection_id=? ORDER BY cs.added DESC,s.id DESC''',(collection_id,)).fetchall()
+     collections.append({'id':collection_id,'name':name,'description':description,'created':created,'updated':updated,
+       'sources':[{'id':i,'title':t,'url':u,'text':e,'created':created_at,'note':note,'read_at':read_at}
+        for i,t,u,e,created_at,note,read_at in sources]})
+   return self.json(collections)
   elif route=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
    except ValueError:return self.error('invalid_conversation','Invalid conversation')
@@ -173,7 +185,7 @@ class Handler(BaseHTTPRequestHandler):
   else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=normalize_api_path(urllib.parse.urlsplit(self.path).path)
-  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply','/api/saved-sources'):return self.error('not_found','Not found',404)
+  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply','/api/saved-sources','/api/collections'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
    try:
@@ -219,6 +231,49 @@ class Handler(BaseHTTPRequestHandler):
      c.execute('INSERT INTO saved_sources(title,url,excerpt,created) VALUES(?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt',(title.strip(),parsed.geturl(),excerpt,time.time()))
      row=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources WHERE url=?',(parsed.geturl(),)).fetchone()
     return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6]}})
+   if path=='/api/collections':
+    action=data.get('action','create')
+    if action=='create':
+     name=data.get('name','')
+     description=data.get('description','')
+     if not isinstance(name,str) or not name.strip() or len(name.strip())>100:raise ValueError('Collection name must contain 1 to 100 characters')
+     if not isinstance(description,str) or len(description)>500:raise ValueError('Collection description must be up to 500 characters')
+     now=time.time()
+     with db() as c:
+      cursor=c.execute('INSERT INTO research_collections(name,description,created,updated) VALUES(?,?,?,?)',(name.strip(),description.strip(),now,now))
+      collection_id=cursor.lastrowid
+     return self.json({'ok':True,'id':collection_id})
+    collection_id=data.get('collection_id')
+    if type(collection_id) is not int or collection_id<1:raise ValueError('Invalid collection ID')
+    if action=='update':
+     name=data.get('name','')
+     description=data.get('description','')
+     if not isinstance(name,str) or not name.strip() or len(name.strip())>100:raise ValueError('Collection name must contain 1 to 100 characters')
+     if not isinstance(description,str) or len(description)>500:raise ValueError('Collection description must be up to 500 characters')
+     with db() as c:
+      cursor=c.execute('UPDATE research_collections SET name=?,description=?,updated=? WHERE id=?',(name.strip(),description.strip(),time.time(),collection_id))
+      if cursor.rowcount!=1:return self.error('collection_not_found','Collection not found',404)
+     return self.json({'ok':True})
+    if action=='delete':
+     with db() as c:
+      cursor=c.execute('DELETE FROM research_collections WHERE id=?',(collection_id,))
+      if cursor.rowcount!=1:return self.error('collection_not_found','Collection not found',404)
+     return self.json({'ok':True,'deleted':True})
+    if action in ('add','remove'):
+     source_id=data.get('source_id')
+     if type(source_id) is not int or source_id<1:raise ValueError('Invalid saved source ID')
+     with db() as c:
+      if not c.execute('SELECT 1 FROM research_collections WHERE id=?',(collection_id,)).fetchone():
+       return self.error('collection_not_found','Collection not found',404)
+      if not c.execute('SELECT 1 FROM saved_sources WHERE id=?',(source_id,)).fetchone():
+       return self.error('saved_source_not_found','Saved source not found',404)
+      if action=='add':
+       c.execute('INSERT OR IGNORE INTO collection_sources(collection_id,source_id,added) VALUES(?,?,?)',(collection_id,source_id,time.time()))
+      else:
+       c.execute('DELETE FROM collection_sources WHERE collection_id=? AND source_id=?',(collection_id,source_id))
+      c.execute('UPDATE research_collections SET updated=? WHERE id=?',(time.time(),collection_id))
+     return self.json({'ok':True,'action':action})
+    raise ValueError('Unsupported collection action')
    if path=='/api/conversations':
     with db() as c:cid=c.execute('INSERT INTO conversations(title,created) VALUES(?,?)',('New conversation',time.time())).lastrowid
     return self.json({'id':cid,'title':'New conversation'})
