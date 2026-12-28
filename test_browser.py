@@ -63,7 +63,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
         elif "/api/collections/" in url and url.endswith("/export.pdf"):
-            route.fulfill(status=200, headers={"Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Physics-revision.pdf"'}, body=b"%PDF-1.4\\n%%EOF\\n")
+            route.fulfill(status=200, headers={"Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Physics-revision.pdf"'}, body=b"%PDF-1.4\n%%EOF\n")
             return
         elif "/api/collections" in url:
             if request.method == "GET":
