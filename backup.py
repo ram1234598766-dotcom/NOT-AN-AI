@@ -42,3 +42,20 @@ def backup_database(source_path, destination_path):
         if source_connection is not None:
             source_connection.close()
         temporary.unlink(missing_ok=True)
+
+
+def main(argv=None):
+    """Create a local backup from the configured database."""
+    import argparse
+    from config import load_config
+
+    parser = argparse.ArgumentParser(description="Create and verify a local NOT-AN-AI SQLite backup.")
+    parser.add_argument("destination", help="destination SQLite file")
+    arguments = parser.parse_args(argv)
+    result = backup_database(load_config().database_path, arguments.destination)
+    print("Verified backup created:", result)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
