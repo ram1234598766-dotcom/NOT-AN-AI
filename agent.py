@@ -196,6 +196,14 @@ class Handler(BaseHTTPRequestHandler):
       JOIN saved_sources s ON s.id=cs.source_id
       WHERE cs.collection_id=? ORDER BY cs.added,s.id''',(collection_id,)).fetchall()
     sources=[{'title':title,'url':url,'note':note,'text':excerpt,'tags':_saved_source_tags(c,source_id)} for source_id,title,url,note,excerpt in rows]
+   options=urllib.parse.parse_qs(path.query)
+   include_notes=options.get('notes',['1'])[-1]!='0'
+   include_excerpts=options.get('excerpts',['1'])[-1]!='0'
+   include_tags=options.get('tags',['1'])[-1]!='0'
+   for source in sources:
+    if not include_notes:source['note']=''
+    if not include_excerpts:source['text']=''
+    if not include_tags:source['tags']=[]
    try:raw=render_pdf(collection[0],collection[1],sources)
    except ValueError as error:return self.error('pdf_export_invalid',str(error))
    filename=pdf_safe_filename(collection[0])
