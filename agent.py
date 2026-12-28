@@ -91,6 +91,9 @@ class Handler(BaseHTTPRequestHandler):
  def json(self,data,status=200):
   raw=json.dumps(data).encode()
   self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
+ def error(self,code,message,status=400):
+  """Return a stable machine-readable code and backward-compatible message."""
+  return self.json({'error':message,'code':code},status)
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path)
   if path.path=='/api/update':
@@ -105,27 +108,27 @@ class Handler(BaseHTTPRequestHandler):
    q=urllib.parse.parse_qs(path.query).get('q',[''])[0]
    try:
     with db() as c: results=search_history(c,q)
-   except ValueError as e:return self.json({'error':str(e)},400)
+   except ValueError as e:return self.error('invalid_request',str(e))
    return self.json(results)
   elif path.path=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
-   except ValueError:return self.json({'error':'Invalid conversation'},400)
+   except ValueError:return self.error('invalid_conversation','Invalid conversation')
    with db() as c:
-    if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.json({'error':'Conversation not found'},404)
+    if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.error('conversation_not_found','Conversation not found',404)
     rows=c.execute('SELECT role,content,mode,sources FROM chat_messages WHERE conversation=? ORDER BY id',(cid,)).fetchall()
    self.json([{'role':r,'content':t,'mode':m,'sources':json.loads(s or '[]')} for r,t,m,s in rows])
-  else:self.json({'error':'Not found'},404)
+  else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=urllib.parse.urlsplit(self.path).path
-  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.json({'error':'Not found'},404)
-  if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.json({'error':'Origin rejected'},403)
+  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.error('not_found','Not found',404)
+  if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
    n=int(self.headers.get('Content-Length','0'))
    if not 0<n<=100000:raise ValueError('Invalid request size')
    data=json.loads(self.rfile.read(n))
    if not isinstance(data,dict):raise ValueError('Expected a JSON object')
    if path=='/api/update/apply':
-    if self.headers.get('Origin')!='http://'+self.headers.get('Host',''):return self.json({'error':'Browser origin required'},403)
+    if self.headers.get('Origin')!='http://'+self.headers.get('Host',''):return self.error('browser_origin_required','Browser origin required',403)
     result=update_api.apply(data.get('sha'))
     return self.json(result,200 if result['ok'] else 409)
    if path=='/api/conversations':
@@ -134,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
    cid=data.get('conversation',1)
    if type(cid) is not int or cid<1:raise ValueError('Invalid conversation')
    with db() as c:
-    if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.json({'error':'Conversation not found'},404)
+    if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.error('conversation_not_found','Conversation not found',404)
     if path=='/api/delete':
      if cid==1:
       c.execute('DELETE FROM chat_messages WHERE conversation=1')
@@ -148,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
     c.executemany('INSERT INTO chat_messages(conversation,role,content,mode,sources,created) VALUES(?,?,?,?,?,?)',[(cid,'user',q,None,None,time.time()),(cid,'assistant',result['answer'],result['mode'],json.dumps(result['sources']),time.time())])
     c.execute("UPDATE conversations SET title=? WHERE id=? AND title='New conversation'",(q[:60],cid))
    self.json(result)
-  except (ValueError,TypeError,json.JSONDecodeError) as e:self.json({'error':str(e)},400)
+  except (ValueError,TypeError,json.JSONDecodeError) as e:self.error('invalid_request',str(e))
 def valid_port(value):
  try: port=int(value)
  except ValueError: raise argparse.ArgumentTypeError('port must be an integer between 0 and 65535') from None
