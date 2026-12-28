@@ -350,6 +350,31 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(len(hints[0]["statements"]), 2)
         self.assertIn("Lexical heuristic", hints[0]["caveat"])
 
+    def test_opposing_claims_with_different_context_are_labelled_contextual(self):
+        rows = [
+            {"url": "https://one.example/a",
+             "snippet": "Quantum computing performance increases in 2022 for adults at 20 percent."},
+            {"url": "https://two.example/b",
+             "snippet": "Quantum computing performance decreases in 2025 for children at 10 percent."},
+        ]
+        hints = browser_research.possible_disagreements(rows, "quantum computing")
+        self.assertEqual(len(hints), 1)
+        self.assertEqual(hints[0]["type"], "possible-contextual-difference")
+        self.assertTrue(hints[0]["context_signals"]["differs"])
+        self.assertIn("may not be directly comparable", hints[0]["caveat"])
+
+    def test_matching_context_keeps_possible_disagreement_label(self):
+        rows = [
+            {"url": "https://one.example/a",
+             "snippet": "Quantum computing performance increases for adults at 20 percent."},
+            {"url": "https://two.example/b",
+             "snippet": "Quantum computing performance decreases for adults at 20 percent."},
+        ]
+        hints = browser_research.possible_disagreements(rows, "quantum computing")
+        self.assertEqual(len(hints), 1)
+        self.assertEqual(hints[0]["type"], "possible-disagreement")
+        self.assertFalse(hints[0]["context_signals"]["differs"])
+
     def test_possible_disagreement_ignores_same_domain_and_unrelated_pairs(self):
         sentence_a = "Quantum computing performance increases with improved error correction."
         sentence_b = "Quantum computing performance decreases with improved error correction."
