@@ -292,6 +292,9 @@ def run(question, search=None):
             "source_material_hint": signal["source_material_hint"],
             "source_material_basis": signal["source_material_basis"],
             "source_material_note": signal["source_material_note"],
+            "exact_excerpt_match_domains": signal["exact_excerpt_match_domains"],
+            "similar_title_domains": signal["similar_title_domains"],
+            "relationship_note": signal["relationship_note"],
         }
         source["provenance"]["evidence_signal"] = source["evidence_signal"]
     distinct_hosts = set()
