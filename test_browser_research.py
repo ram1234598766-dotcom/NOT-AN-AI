@@ -293,19 +293,15 @@ class BrowserResearchTests(unittest.TestCase):
                         result.index("Quantum computing is important."))
 
     def test_summary_uses_distinct_hosts_as_a_late_tiebreaker(self):
+        shared = "Quantum computing studies quantum states and useful algorithms."
+        unique = "Quantum computing studies quantum states and useful systems."
         rows = [
-            {"url": "https://one.example/a",
-             "snippet": "Quantum computing uses quantum states."},
-            {"url": "https://two.example/b",
-             "snippet": "Quantum computing uses quantum states."},
-            {"url": "https://single.example/c",
-             "snippet": ("Quantum computing uses quantum states for algorithms, "
-                         "simulation, optimisation, and research across several "
-                         "scientific fields and engineering applications.")},
+            {"url": "https://one.example/a", "snippet": shared},
+            {"url": "https://two.example/b", "snippet": shared},
+            {"url": "https://single.example/c", "snippet": unique},
         ]
         result = summarize(rows, "quantum computing")
-        self.assertLess(result.index("Quantum computing uses quantum states."),
-                        result.index("Quantum computing uses quantum states for algorithms"))
+        self.assertLess(result.index(shared), result.index(unique))
 
     def test_single_topic_term_remains_supported(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another."}]
