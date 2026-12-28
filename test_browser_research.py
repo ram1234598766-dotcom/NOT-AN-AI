@@ -156,6 +156,13 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(asyncio.run(browser_research.gather_searches(None, [])), [])
         search.assert_not_awaited()
 
+    @patch("browser_research.search_tab", new_callable=AsyncMock)
+    def test_cancelled_search_is_not_silently_discarded(self, search):
+        import asyncio
+        search.side_effect = asyncio.CancelledError()
+        with self.assertRaises(asyncio.CancelledError):
+            asyncio.run(browser_research.gather_searches(None, ["cancelled"]))
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
