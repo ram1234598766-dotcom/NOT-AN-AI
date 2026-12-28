@@ -2,6 +2,7 @@ import argparse,json,sqlite3,time,urllib.parse,urllib.request
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from engine import respond,rank
+from knowledge import handle as knowledge_handle
 import update_api
 from text_tools import handle as text_handle
 ROOT=Path(__file__).resolve().parent
@@ -46,7 +47,8 @@ def answer(q):
  offline=q.casefold().startswith('/offline ')
  if offline:q=q[9:].strip()
  if not q:raise ValueError('Enter a question')
- result=text_handle(q) or respond(q)
+ with db() as c:
+  result=knowledge_handle(c,q) or text_handle(q) or respond(q)
  if result is not None:return result
  if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
  try:
