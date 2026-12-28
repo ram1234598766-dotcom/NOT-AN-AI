@@ -74,3 +74,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 **Verification note:** this audit is based on source inspection. No live screenshot, screen-reader run, contrast measurement or formal WCAG audit was performed.
 - Added a mobile conversation drawer with a backdrop, Escape dismissal, focus transfer/return and keyboard containment, background scroll lock, and desktop-resize cleanup.
+
+- Research answers now render a collapsible evidence panel with validated links, hostnames, and short source excerpts. The UI explicitly avoids implying that provider excerpts are independently verified.
