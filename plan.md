@@ -290,6 +290,20 @@ Conceptual interface mockup, not the current deployed design.
 - Related-document suggestions
 - Storage usage dashboard
 
+### Phase 2 manual acceptance protocol
+
+Run against a clean local installation and record browser, viewport, date and pass/fail evidence.
+
+| Audit | Procedure | Acceptance |
+| --- | --- | --- |
+| Keyboard | Tab through sidebar, composer, dialogs and recovery controls; use Escape to dismiss dialogs | Focus remains visible, follows a logical order and is not trapped |
+| Screen reader | Navigate landmarks, conversation messages and status updates with a screen reader | Controls have meaningful names and request status is announced without duplicate chatter |
+| Zoom | Test 200% zoom and a 320 CSS-pixel viewport | No page-level horizontal scrolling or clipped essential controls |
+| Contrast | Check normal text, muted labels and focus indicators in both themes | Meet WCAG 2.2 AA contrast targets; record measured ratios |
+| Service recovery | Stop the local service, submit a request, restart and retry | Draft survives, error is understandable and retry restores operation |
+
+Automated CI is not a substitute for these manual checks. Do not mark Phase 2 complete until results are recorded.
+
 ### **GUI quality standards**
 
 - Responsive mobile and desktop layouts
