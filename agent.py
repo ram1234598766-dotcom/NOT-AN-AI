@@ -3,7 +3,8 @@ from config import load_config
 from storage import open_database
 from http_validation import RequestValidationError,read_json_object
 from contracts import ToolRegistry
-from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler
+from bounded_server import BoundedThreadingHTTPServer
 from pathlib import Path
 from engine import respond,rank
 from knowledge import handle as knowledge_handle
@@ -184,7 +185,7 @@ def main():
  log_handler.setFormatter(JsonLogFormatter())
  logging.basicConfig(level=getattr(logging,CONFIG.log_level),handlers=[log_handler],force=True)
  with db():pass
- with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
+ with BoundedThreadingHTTPServer(('127.0.0.1',args.port),Handler,CONFIG.max_concurrent_requests) as server:
   server.daemon_threads=False
   print('Open http://127.0.0.1:'+str(server.server_port),flush=True)
   try:server.serve_forever()
