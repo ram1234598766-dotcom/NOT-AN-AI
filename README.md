@@ -188,3 +188,8 @@ Research replies group validated HTTP(S) references in a collapsible Sources pan
 ## Saved research sources
 
 Use **Save source** on a research result to keep its title, validated HTTP(S) URL, and excerpt in the local SQLite database. Open **Saved sources** in the workspace toolbar to revisit or remove saved entries. Duplicate URLs update the existing entry; the library is local to this installation and is not synchronized to a cloud service.
+
+
+### Saved-source reading mode
+
+The Saved sources library includes a focused reader for stored excerpts. Each saved item can hold a private local note (up to 4,000 characters) and a read/unread state. The reader links to the original HTTP(S) page for full content; it does not scrape pages, bypass site access controls, or claim that a provider excerpt is a complete document. Notes and reading progress are stored in the local SQLite database.
