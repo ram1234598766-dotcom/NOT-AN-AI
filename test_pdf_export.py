@@ -119,21 +119,21 @@ class PdfExportTests(unittest.TestCase):
              "text": "research " * 110}
             for index, url in enumerate(urls)
         ])
-        xref = pdf[pdf.index(b"xref\\n"):].splitlines()
+        xref = pdf[pdf.index(b"xref\n"):].splitlines()
         count = int(xref[1].split()[1])
         offsets = [int(line[:10]) for line in xref[3:3 + count - 1]]
-        objects = {number: pdf[offset:(offsets[number] if number < len(offsets) else pdf.index(b"xref\\n"))]
+        objects = {number: pdf[offset:(offsets[number] if number < len(offsets) else pdf.index(b"xref\n"))]
                    for number, offset in enumerate(offsets, 1)}
         pages = [body for body in objects.values()
                  if b"/Type /Page " in body]
         self.assertGreater(len(pages), 1)
         assigned = set()
         for page in pages:
-            refs = re.findall(rb"(\\d+) 0 R", page.split(b"/Annots [")[-1].split(b"]")[0])
+            refs = re.findall(rb"(\d+) 0 R", page.split(b"/Annots [")[-1].split(b"]")[0])
             for ref in refs:
                 annotation = objects[int(ref)]
                 self.assertIn(b"/Subtype /Link", annotation)
-                match = re.search(rb"/URI \\(([^)]+)\\)", annotation)
+                match = re.search(rb"/URI \(([^)]+)\)", annotation)
                 self.assertIsNotNone(match)
                 self.assertNotIn(match.group(1), assigned)
                 assigned.add(match.group(1))
