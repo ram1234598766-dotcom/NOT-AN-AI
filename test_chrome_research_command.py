@@ -1,8 +1,29 @@
 import unittest
 from datetime import date
-from chrome_research_command import publication_date_signal, run
+from chrome_research_command import classify_excerpt, publication_date_signal, run
 
 class ChromeResearchCommandTests(unittest.TestCase):
+    def test_excerpt_language_classification_is_conservative(self):
+        cases = {
+            "The device should be inspected before use.": "recommendation-or-opinion",
+            "The result changes because temperature increases.": "explanatory-or-supporting-detail",
+            "Quantum computing uses quantum mechanical principles.": "factual-sounding-claim",
+            "This method is guaranteed to work for everyone.": "requires-verification",
+            "": "unclassified",
+        }
+        for excerpt, expected in cases.items():
+            with self.subTest(excerpt=excerpt):
+                self.assertEqual(classify_excerpt(excerpt)["claim_type"], expected)
+        self.assertIn("not verification", classify_excerpt("A descriptive statement.")["classification_basis"])
+
+    def test_source_signals_include_claim_type_and_limitations(self):
+        result = run("quantum computing", lambda *a, **k: [{
+            "title": "Example", "url": "https://example.com/a",
+            "snippet": "Quantum computing uses quantum mechanical principles because quantum states encode information.",
+        }])
+        signal = result["source_signals"][0]
+        self.assertEqual(signal["claim_type"], "explanatory-or-supporting-detail")
+        self.assertIn("does not establish truth", signal["claim_type_note"])
     def test_source_signals_include_publication_date_assessment(self):
         today = date.today()
         result = run("quantum computing", lambda *args, **kwargs: [{
