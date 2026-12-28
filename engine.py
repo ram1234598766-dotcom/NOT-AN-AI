@@ -22,6 +22,11 @@ def normalize_text(text):
  if not isinstance(text,str): raise TypeError('Text must be a string')
  return ' '.join(unicodedata.normalize('NFKC',text).casefold().split())
 def terms(s): return set(re.findall(r'[^\W_]+',normalize_text(s)))-STOP
+def classify_local_intent(text):
+ normalized=normalize_text(text).strip(' ?!.')
+ if normalized in {'hello','hi','help','what can you do'}: return 'help'
+ if re.fullmatch(r'(?:calculate\\s+|=\\s*)?[\\d\\s.+*/%()\\-]+',normalized) and any(c.isdigit() for c in normalized): return 'calculator'
+ return None
 def rank(q,pages):
  words=terms(q); out=[]
  for p in pages:
