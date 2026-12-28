@@ -96,3 +96,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Added a direct collection PDF download backed by a dependency-free local PDF generator. It paginates selectable text, includes collection metadata and source URLs/tags/notes/excerpts, returns a real `application/pdf` attachment, and imposes explicit input/source limits. Built-in Helvetica uses WinAnsi; unsupported Unicode is replaced, and the Markdown export remains available for full-text preservation.
+
+
+- Collection metadata can now be edited in-place from collection detail. The form preloads current values, validates through the existing API limits/unique-name rule, refreshes the local collection list after saving, and exposes an inline status message.
