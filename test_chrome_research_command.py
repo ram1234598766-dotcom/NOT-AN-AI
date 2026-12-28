@@ -299,6 +299,20 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertTrue(all("localhost" not in item.get("matched_search_result_url", "") for item in refs))
         self.assertIn("does not prove", trail["explicit_citation_trail_note"])
 
+    def test_citation_trail_reports_total_and_omitted_reference_counts(self):
+        from chrome_research_command import explicit_citation_trail
+        links = " ".join(
+            "See https://references.example/item/" + str(index) + "."
+            for index in range(10)
+        )
+        trail = explicit_citation_trail({
+            "url": "https://report.example/story", "text": links,
+        }, [])
+        self.assertEqual(len(trail["explicit_citation_references"]), 8)
+        self.assertEqual(trail["explicit_citation_reference_count"], 10)
+        self.assertEqual(trail["explicit_citation_references_omitted"], 2)
+        self.assertIn("at most eight are displayed", trail["explicit_citation_trail_note"])
+
     def test_citation_reference_context_captures_sentence_and_is_bounded(self):
         from chrome_research_command import explicit_citation_trail
         sentence = ("The authors describe the protocol in detail and cite "
