@@ -1,5 +1,5 @@
 # NOT-AN-AI 12
-A local, model-free research workspace. Python 3.10+, no third-party packages.
+A local, model-free research workspace. Python 3.10+. Core features use the standard library; optional Chrome research requires Playwright and installed Google Chrome.
 ## Run
 ```sh
 python agent.py
@@ -12,14 +12,25 @@ Open http://127.0.0.1:8080. Use python3 if needed.
 - Multiple local conversations, automatically titled from their first question.
 - V11 messages are copied into the default conversation on first migration; original table retained. Back up agent.db before upgrading. Older repository history.sqlite3 is not automatically migrated.
 - Responsive sidebar, dark/light mode, keyboard submission, source links and restored conversation history.
-- Only localhost binding. Questions sent for research go to Wikipedia; calculations and help stay offline.
+- Only localhost binding. Unanswered ordinary questions automatically try visible Chrome/Google when available, then Wikipedia; local answers and explicit offline mode stay local.
+
+## Automatic Chrome research
+
+Unanswered ordinary questions try Google in visible Chrome automatically, without a command. Install the optional dependency:
+
+```sh
+python -m pip install playwright
+```
+
+Install Google Chrome separately. The adapter uses the installed Chrome channel; Chromium alone is not sufficient. If Chrome is missing, blocked, or yields no sources, the agent tries Wikipedia. Search snippets are unverified excerpts, not generated answers. The question is sent to external providers; use `/offline` to prevent network research. Third-party page visits are disabled by default. Browser launch and search may delay responses; headless environments may need to use the fallback.
+
 ## GitHub updates
 The UI checks the configured GitHub main branch on startup and offers an Updates dialog. Review the candidate SHA and diff summary before explicitly approving. The updater requires a clean checkout, exact candidate SHA, expected origin, fast-forward history and Python syntax checks. It does not execute the full test suite before applying. Restart the server after applying. A ZIP download without Git metadata cannot use the updater; clone the repository instead. Manual commands:
 ```sh
 python updater.py --help
 ```
 ## Limitations
-Research is Wikipedia-only; no original generative reasoning, image OCR, document ingestion, contextual follow-up resolution, or autonomous self-improvement. Search depends on internet availability and retrieved passages can be inaccurate or incomplete. Delete endpoint exists but no delete button is exposed yet. The updater performs syntax checks, not a full test suite. GitHub Actions runs unit tests and compilation on pushes and pull requests; check the Actions tab for actual results.
+Research uses optional Chrome search with Wikipedia fallback; no original generative reasoning or autonomous self-improvement. Search depends on internet availability and retrieved passages can be inaccurate or incomplete. Delete endpoint exists but no delete button is exposed yet. The updater performs syntax checks, not a full test suite. GitHub Actions runs unit tests and compilation on pushes and pull requests; check the Actions tab for actual results.
 
 
 ## Offline text tools
