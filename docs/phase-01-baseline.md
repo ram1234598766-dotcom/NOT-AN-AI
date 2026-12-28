@@ -183,3 +183,14 @@ Reproducible release verification commands are documented in README.md. The base
 - Manifest entries expose stable IDs, categories, descriptions, offline/online mode and network requirements.
 - Added API regression coverage for response shape, unique IDs and network metadata consistency.
 - The manifest is documentation/discovery metadata, not a plugin loader or claim of pretrained generative reasoning.
+
+
+## Validated tool execution contracts
+
+- Strengthened `contracts.py` with strict tool ID, handler and network-policy validation.
+- Registry stores a copy of each registration to prevent caller-side mutation of offline/network policy.
+- Added bounded nonempty request validation and explicit unknown-tool errors.
+- Offline policy is checked before a network handler can run.
+- Structured tool results are validated for answer, sources, mode and source field types.
+- Expanded `test_contracts.py` to cover malformed registrations, policy mutation, offline enforcement, request limits, unknown tools and invalid handler results.
+- Registry remains an explicit internal execution primitive; capability discovery metadata is not automatically executable.
