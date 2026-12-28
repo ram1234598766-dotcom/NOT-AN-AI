@@ -117,3 +117,12 @@ Reproducible release verification commands are documented in README.md. The base
 - `agent.py` now uses this boundary for request and research database access.
 - Added `test_storage.py` for close, persistence and rollback behavior.
 - CI status for the newest changes must be checked before calling this verified.
+
+
+## API readiness and versioned routes
+
+- Added database-backed `/api/health` and `/api/v1/health` readiness endpoints.
+- Health responses disclose only service and database readiness; database failures return sanitized HTTP 503.
+- Added `/api/v1/*` aliases while retaining existing `/api/*` routes.
+- Added API tests for readiness, versioned conversation creation, requests and history retrieval.
+- CI status must be checked on the latest commit before treating these tests as verified.
