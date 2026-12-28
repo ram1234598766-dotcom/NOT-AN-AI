@@ -31,14 +31,20 @@ def safe_host(url):
         return False
 
 def source_url(raw):
-    url = urljoin("https://www.google.com", raw)
-    p = urlsplit(url)
-    if p.hostname in ("www.google.com", "google.com") and p.path == "/url":
-        url = parse_qs(p.query).get("q", [""])[0]
+    """Accept only valid external HTTPS result URLs; malformed links are ignored."""
+    try:
+        url = urljoin("https://www.google.com", raw)
         p = urlsplit(url)
-    if p.scheme != "https" or p.username or p.password or not p.hostname or p.hostname == "google.com" or p.hostname.endswith(".google.com"):
+        if p.hostname in ("www.google.com", "google.com") and p.path == "/url":
+            url = parse_qs(p.query).get("q", [""])[0]
+            p = urlsplit(url)
+        if (p.scheme != "https" or p.username or p.password or not p.hostname
+                or p.port not in (None, 443) or p.hostname == "google.com"
+                or p.hostname.endswith(".google.com")):
+            return ""
+        return url
+    except (ValueError, UnicodeError):
         return ""
-    return url
 
 def summarize(results, question):
     words = topic_terms(question)
