@@ -230,6 +230,28 @@ class PdfExportTests(unittest.TestCase):
             self.assertLess(bottom, top)
             self.assertLessEqual(top, 792)
 
+    def test_startxref_and_content_stream_lengths_are_byte_accurate(self):
+        pdf = render("Stream offsets", sources=[
+            {"title": "Source %d" % index, "text": "evidence " * 150}
+            for index in range(8)
+        ])
+        lines = pdf.splitlines()
+        xref_offset = int(lines[-2])
+        self.assertEqual(lines[-3], b"startxref")
+        self.assertTrue(pdf[xref_offset:].startswith(b"xref" + bytes([10])))
+        stream_start = b"stream" + bytes([10])
+        stream_end = bytes([10]) + b"endstream"
+        streams = re.findall(rb"/Length (\d+) >>" + bytes([10]) + stream_start,
+                             pdf)
+        self.assertGreater(len(streams), 1)
+        cursor = 0
+        for raw_length in streams:
+            marker = b"/Length " + raw_length + b" >>" + bytes([10]) + stream_start
+            start = pdf.index(marker, cursor) + len(marker)
+            end = pdf.index(stream_end, start)
+            self.assertEqual(end - start, int(raw_length))
+            cursor = end + len(stream_end)
+
     def test_filename_is_safe(self):
         self.assertEqual(safe_filename("../../Physics: revision"), "Physics-revision.pdf")
         self.assertEqual(safe_filename("!!!"), "research-collection.pdf")
