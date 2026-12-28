@@ -1,9 +1,12 @@
+import json
+import logging
 import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import config
+from agent import JsonLogFormatter
 
 
 class ConfigTests(unittest.TestCase):
@@ -31,6 +34,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(settings.request_max_bytes, 50000)
         self.assertEqual(settings.research_timeout_seconds, 5)
         self.assertEqual(settings.log_level, "DEBUG")
+
+    def test_json_log_formatter_emits_structured_fields(self):
+        record = logging.LogRecord("agent.http", logging.WARNING, "", 0, "request failed: %s", ("timeout",), None)
+        payload = json.loads(JsonLogFormatter().format(record))
+        self.assertEqual(payload["level"], "WARNING")
+        self.assertEqual(payload["logger"], "agent.http")
+        self.assertEqual(payload["message"], "request failed: timeout")
+        self.assertIn("timestamp", payload)
 
     def test_rejects_invalid_settings(self):
         cases = (
