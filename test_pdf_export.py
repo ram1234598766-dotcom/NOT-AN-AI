@@ -30,6 +30,61 @@ class PdfExportTests(unittest.TestCase):
         self.assertIn(b"Domain category: academic-domain", pdf)
         self.assertIn(b"\\(action\\)", pdf)
 
+    def test_includes_visible_citation_trail_and_omission_notice(self):
+        pdf = render("Citation collection", sources=[{
+            "title": "Research overview",
+            "url": "https://overview.example/report",
+            "provenance": {
+                "evidence_signal": {
+                    "explicit_citation_references": [{
+                        "url": "https://doi.org/10.1234/original",
+                        "identifier": "10.1234/original",
+                        "relationship": "doi-identifier-in-excerpt",
+                        "reference_context": "The report cites DOI 10.1234/original for the underlying method.",
+                        "matched_search_result_count": 2,
+                        "matched_search_result_domains": ["journal.example", "archive.example"],
+                        "matched_search_results": [{
+                            "title": "Underlying method",
+                            "url": "https://journal.example/article",
+                            "domain": "journal.example",
+                            "match_basis": "visible-identifier",
+                        }],
+                        "matched_search_result": True,
+                        "match_basis": "visible-identifier",
+                        "matched_title": "Underlying method",
+                        "matched_search_result_url": "https://journal.example/article",
+                    }],
+                    "explicit_citation_reference_count": 10,
+                    "explicit_citation_references_omitted": 2,
+                    "explicit_citation_trail_note": "Visible references do not prove that the target supports the report.",
+                },
+            },
+        }])
+        self.assertIn(b"Explicit references visible in excerpt", pdf)
+        self.assertIn(b"https://doi.org/10.1234/original", pdf)
+        self.assertIn(b"Excerpt context:", pdf)
+        self.assertIn(b"Underlying method", pdf)
+        self.assertIn(b"matched by visible-identifier", pdf)
+        self.assertIn(b"2 additional visible reference(s) omitted", pdf)
+        self.assertIn(b"10 detected", pdf)
+        self.assertIn(b"do not prove", pdf)
+
+    def test_rejects_malformed_citation_trail_metadata(self):
+        invalid_signals = (
+            {"explicit_citation_references": "not-a-list"},
+            {"explicit_citation_references": [{"url": "https://example.org", "unexpected": "field"}]},
+            {"explicit_citation_references": [{"url": "https://example.org", "matched_search_results": [{"url": "https://example.org", "unexpected": "field"}]}]},
+            {"explicit_citation_references_omitted": -1},
+            {"explicit_citation_reference_count": True},
+        )
+        for signal in invalid_signals:
+            with self.subTest(signal=signal):
+                with self.assertRaises(ValueError):
+                    render("Citation validation", sources=[{
+                        "title": "Source",
+                        "provenance": {"evidence_signal": signal},
+                    }])
+
     def test_page_breaks_and_xref_offsets(self):
         pdf = render("Long collection", sources=[
             {
