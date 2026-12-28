@@ -67,7 +67,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": [], "collections": []}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
-        elif "/api/collections/" in url and url.endswith("/export.pdf"):
+        elif "/api/collections/" in url and url.split("?")[0].endswith("/export.pdf"):
             route.fulfill(status=200, headers={"Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="physics-revision.pdf"'}, body=b"%PDF-1.4\n%%EOF\n")
             return
         elif "/api/collections" in url:
