@@ -110,6 +110,39 @@ def citation_target_match(reference_url, identifier, sources):
             return candidate
     return None
 
+def citation_reference_context(text, start, end, max_chars=280):
+    """Return bounded sentence context around a visible citation token."""
+    if not isinstance(text, str) or not text:
+        return ""
+    start = max(0, min(len(text), start))
+    end = max(start, min(len(text), end))
+    left_boundaries = list(browser_research.re.finditer(
+        r"(?<=[.!?])\\s+", text[:start]))
+    left = left_boundaries[-1].end() if left_boundaries else 0
+    right_match = browser_research.re.search(
+        r"(?<=[.!?])\\s+", text[end:])
+    right = end + right_match.start() if right_match else len(text)
+    context = " ".join(text[left:right].split()).strip()
+    if len(context) <= max_chars:
+        return context
+    # Keep the citation itself in view, with a balanced bounded window.
+    token_start = max(0, start - left)
+    token_end = max(token_start, end - left)
+    before = max(0, token_start - max_chars // 2)
+    after = min(len(context), token_end + max_chars // 2)
+    if after - before > max_chars:
+        after = before + max_chars
+    if token_end > after:
+        after = token_end
+        before = max(0, after - max_chars)
+    excerpt = context[before:after].strip()
+    if before:
+        excerpt = "…" + excerpt
+    if after < len(context):
+        excerpt += "…"
+    return excerpt[:max_chars]
+
+
 def explicit_citation_trail(source, sources):
     """Extract only URLs/identifiers explicitly visible in an excerpt."""
     text = source.get("text", "") if isinstance(source.get("text", ""), str) else ""
@@ -132,12 +165,17 @@ def explicit_citation_trail(source, sources):
         matched = citation_target_match(safe_url, "", sources)
         references.append({
             "url": safe_url,
+            "reference_context": citation_reference_context(
+                text, match.start(), match.start() + len(cleaned)),
             "relationship": "explicit-url-in-excerpt",
             "matched_search_result": bool(matched),
             "matched_title": matched.get("title", "") if matched else "",
             "matched_search_result_url": matched.get("url", "") if matched else "",
         })
-    for raw in doi_candidates:
+    for match in browser_research.re.finditer(
+            r"\\b10\\.\\d{4,9}/[-._;()/:A-Z0-9]+\\b", text,
+            flags=browser_research.re.I):
+        raw = match.group(0)
         identifier = raw.rstrip(".,;:)")
         safe_url = "https://doi.org/" + identifier
         key = source_key(safe_url)
@@ -147,6 +185,8 @@ def explicit_citation_trail(source, sources):
         matched = citation_target_match(safe_url, identifier, sources)
         references.append({
             "url": safe_url,
+            "reference_context": citation_reference_context(
+                text, match.start(), match.start() + len(identifier)),
             "relationship": "doi-identifier-in-excerpt",
             "identifier": identifier,
             "matched_search_result": bool(matched),
