@@ -166,3 +166,7 @@ The assistant dispatches through a static, explicit allow-list in `agent.py`. Th
 ## UI/UX audit
 
 The responsive research workspace uses a calm technical-research visual system with dark/light tokens, a prioritized composer, active conversation styling, a scrollable tool strip, mobile navigation, visible keyboard focus, skip navigation and reduced-motion support. The design rationale, ranked friction points, component state matrix, WCAG 2.2 checklist and follow-up implementation plan are documented in [docs/ux-audit.md](docs/ux-audit.md). The checklist distinguishes source-level affordances from checks that still require rendered contrast, keyboard and screen-reader verification.
+
+## Keyboard command palette
+
+Press **Ctrl+K** (or **⌘K** on macOS) anywhere in the workspace to open the searchable Quick actions palette. Search for a command or workspace tool, select it to place its command prefix in the composer, and continue editing before sending. Escape closes the palette. This is a local UI interaction and does not submit a request by itself.
