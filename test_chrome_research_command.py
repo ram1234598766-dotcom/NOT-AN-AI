@@ -22,6 +22,26 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertTrue(result["evidence"])
         self.assertIn("not independently verified", result["mode"])
 
+    def test_sources_keep_query_and_retrieval_provenance(self):
+        rows = [
+            {"title": "Dated source", "url": "https://example.com/a",
+             "snippet": "Quantum computing uses quantum mechanical principles.",
+             "published_at": "2026-10-12", "snippet_origin": "page"},
+            {"title": "Search excerpt", "url": "https://example.org/b",
+             "snippet": "Quantum computing applies quantum mechanics to information."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        first, second = result["sources"]
+        self.assertEqual(first["provenance"]["query"], "quantum computing")
+        self.assertEqual(first["provenance"]["published_at"], "2026-10-12")
+        self.assertEqual(first["provenance"]["snippet_origin"], "page")
+        self.assertEqual(first["provenance"]["source_category"], "general")
+        self.assertEqual(second["provenance"]["published_at"], None)
+        self.assertEqual(second["provenance"]["snippet_origin"], "search")
+        self.assertTrue(second["provenance"]["retrieved_at"].endswith("+00:00"))
+        self.assertEqual(first["provenance"]["retrieved_at"],
+                         second["provenance"]["retrieved_at"])
+
     def test_source_signals_are_transparent_and_not_a_trust_score(self):
         rows = [
             {"title": "A", "url": "https://www.research.edu/a",
