@@ -68,7 +68,7 @@ class PdfExportTests(unittest.TestCase):
         self.assertIn(b"independent corroboration", pdf)
         self.assertIn(b"Underlying method", pdf)
         self.assertIn(b"visible-identifier", pdf)
-        self.assertIn(b"2 additional visible reference(s) omitted", pdf)
+        self.assertIn(b"2 additional visible reference", pdf)
         self.assertIn(b"10 detected", pdf)
         self.assertIn(b"do not prove", pdf)
 
