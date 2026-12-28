@@ -6,6 +6,7 @@ a visible question mark rather than corrupting the PDF byte stream.
 """
 import re
 import textwrap
+from urllib.parse import urlsplit
 
 
 def safe_filename(title):
@@ -26,6 +27,21 @@ def _literal(value):
     return "(" + "".join(parts) + ")"
 
 
+def _safe_link_url(value):
+    """Return an HTTPS URL suitable for a PDF link annotation, or empty text."""
+    if not isinstance(value, str) or len(value) > 2048:
+        return ""
+    try:
+        parsed = urlsplit(value)
+        if (parsed.scheme.lower() != "https" or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None
+                or parsed.port not in (None, 443)):
+            return ""
+        return value
+    except ValueError:
+        return ""
+
+
 def render(title, description="", sources=None):
     """Render a small, selectable-text PDF from already-loaded local records."""
     if not isinstance(title, str) or not title.strip() or len(title) > 200:
@@ -38,18 +54,45 @@ def render(title, description="", sources=None):
         raise ValueError("PDF export supports up to 200 collection sources")
 
     pages = []
+    page_links = []
     commands = []
+    links = []
     y = 744
 
     def new_page():
-        nonlocal commands, y
+        nonlocal commands, links, y
         if commands:
             pages.append("\n".join(commands).encode("latin-1"))
+            page_links.append(links)
         commands = []
+        links = []
         y = 744
 
-    def write(text, size=10, bold=False, width=None, gap=4):
+    def write(text, size=10, bold=False, width=None, gap=4, link_url=""):
         nonlocal y
+        if not isinstance(text, str):
+            text = str(text)
+        width = width or (62 if size >= 16 else 88 if size <= 10 else 76)
+        wrapped = textwrap.wrap(
+            text.replace("\r", " ").replace("\t", " "),
+            width=width,
+            break_long_words=True,
+            break_on_hyphens=False,
+        ) or [""]
+        safe_link = _safe_link_url(link_url)
+        for line in wrapped:
+            if y < 58:
+                new_page()
+            font = "/F2" if bold else "/F1"
+            commands.append(
+                "BT %s %s Tf 54 %s Td %s Tj ET"
+                % (font, size, y, _literal(line))
+            )
+            if safe_link:
+                right = min(558, 54 + len(line) * size * 0.52)
+                if right > 54:
+                    links.append((safe_link, 54, y - 2, right, y + size))
+            y -= size + gap
         if not isinstance(text, str):
             text = str(text)
         width = width or (62 if size >= 16 else 88 if size <= 10 else 76)
@@ -169,7 +212,7 @@ def render(title, description="", sources=None):
             raise ValueError("A source exceeds the supported export limits")
         write("%s. %s" % (index, source_title), 12, True, 76, 3)
         if url:
-            write("URL: " + url, 9, False, 94, 2)
+            write("URL: " + url, 9, False, 94, 2, link_url=url)
         if tags:
             write("Tags: " + ", ".join(tags), 9, False, 94, 2)
         for key, label in provenance_fields:
@@ -186,7 +229,7 @@ def render(title, description="", sources=None):
                 write("Explicit references visible in excerpt (not verified citations):", 9, True, 88, 2)
                 for reference_index, reference in enumerate(references, 1):
                     target = reference.get("url") or reference.get("identifier") or "Unspecified reference"
-                    write("Visible reference %d: %s" % (reference_index, target), 9, False, 88, 2)
+                    write("Visible reference %d: %s" % (reference_index, target), 9, False, 88, 2, link_url=reference.get("url", ""))
                     if reference.get("reference_context"):
                         write("Excerpt context: " + reference["reference_context"], 8, False, 94, 2)
                     match_count = reference.get("matched_search_result_count", 0)
@@ -205,10 +248,11 @@ def render(title, description="", sources=None):
                                 detail += " — " + match["url"]
                             if match.get("match_basis"):
                                 detail += " (matched by " + match["match_basis"] + ")"
-                            write("Candidate result: " + detail, 8, False, 94, 2)
+                            write("Candidate result: " + detail, 8, False, 94, 2, link_url=match.get("url", ""))
                     elif reference.get("matched_search_result_url"):
                         write("Candidate result: " + reference.get("matched_title", "Untitled")
-                              + " — " + reference["matched_search_result_url"], 8, False, 94, 2)
+                              + " — " + reference["matched_search_result_url"], 8, False, 94, 2,
+                              link_url=reference["matched_search_result_url"])
                 omitted = evidence.get("explicit_citation_references_omitted", 0)
                 total = evidence.get("explicit_citation_reference_count", len(references))
                 if omitted:
@@ -223,6 +267,7 @@ def render(title, description="", sources=None):
         y -= 7
     if commands:
         pages.append("\n".join(commands).encode("latin-1"))
+        page_links.append(links)
 
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
@@ -231,15 +276,26 @@ def render(title, description="", sources=None):
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
     ]
     page_refs = []
-    for page_commands in pages:
+    for page_index, page_commands in enumerate(pages):
         page_number = len(objects) + 1
         stream_number = page_number + 1
+        annotations = []
+        for target, left, bottom, right, top in page_links[page_index]:
+            annotation_number = len(objects) + 2
+            annotations.append("%d 0 R" % annotation_number)
+            objects.append(
+                ("<< /Type /Annot /Subtype /Link /Rect [%.2f %.2f %.2f %.2f] "
+                 "/Border [0 0 0] /A << /S /URI /URI %s >> >>"
+                 % (left, bottom, right, top, _literal(target))).encode("latin-1")
+            )
         page_refs.append("%d 0 R" % page_number)
-        objects.append(
+        annots_entry = " /Annots [%s]" % " ".join(annotations) if annotations else ""
+        objects.insert(
+            len(objects) - len(annotations),
             (
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
                 "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
-                "/Contents %d 0 R >>" % stream_number
+                "/Contents %d 0 R%s >>" % (stream_number, annots_entry)
             ).encode("ascii")
         )
         objects.append(
