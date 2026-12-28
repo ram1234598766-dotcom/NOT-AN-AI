@@ -188,6 +188,8 @@ class ApiTests(unittest.TestCase):
   self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
   self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
   rows=self.call('/api/collections')
+  saved=self.call('/api/saved-sources')[0]
+  self.assertEqual(saved['collections'],['Physics'])
   self.assertEqual(len(rows),1)
   self.assertEqual(rows[0]['name'],'Physics')
   self.assertEqual(rows[0]['description'],'Mechanics references')
