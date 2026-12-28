@@ -203,11 +203,20 @@ def possible_disagreements(results, question, limit=3):
                 "context_signals": {
                     "first": sorted(left_context),
                     "second": sorted(right_context),
+                    "shared": sorted(left_context & right_context),
+                    "first_only": sorted(left_context - right_context),
+                    "second_only": sorted(right_context - left_context),
                     "differs": context_differs,
                 },
+                "comparison_signals": {
+                    "shared_topic_terms": sorted(left["tokens"] & right["tokens"] & words),
+                    "shared_context_count": len(left_context & right_context),
+                    "context_difference_count": len(left_context ^ right_context),
+                    "different_hosts": [left["host"], right["host"]],
+                },
                 "statements": [
-                    {"text": left["text"], "url": left["url"]},
-                    {"text": right["text"], "url": right["url"]},
+                    {"text": left["text"], "url": left["url"], "host": left["host"]},
+                    {"text": right["text"], "url": right["url"], "host": right["host"]},
                 ],
                 "caveat": (
                     "Visible dates, units, conditions, populations, or settings differ; "
