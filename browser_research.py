@@ -184,8 +184,14 @@ def merge_results(batches):
     return results
 
 def successful_batches(batches):
-    """Keep successful tab results without hiding cancellation or process failures."""
-    return [batch for batch in batches if isinstance(batch, list)]
+    """Keep successful lists, skip ordinary failures, and propagate control exceptions."""
+    successful = []
+    for batch in batches:
+        if isinstance(batch, BaseException) and not isinstance(batch, Exception):
+            raise batch
+        if isinstance(batch, list):
+            successful.append(batch)
+    return successful
 
 async def gather_searches(context, search_queries):
     """Run independent tabs concurrently and retain successful result batches."""
@@ -193,10 +199,6 @@ async def gather_searches(context, search_queries):
         *(search_tab(context, query) for query in search_queries),
         return_exceptions=True,
     )
-    # Cancellation is control flow, not an ordinary failed search tab.
-    for batch in batches:
-        if isinstance(batch, BaseException) and not isinstance(batch, Exception):
-            raise batch
     return successful_batches(batches)
 
 async def _research_async(question, limit=3, read_pages=False):
