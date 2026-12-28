@@ -80,6 +80,9 @@ def summarize(results, question):
     may copy or syndicate the same text, and repetition does not establish truth.
     """
     words = topic_terms(question)
+    # Require both a minimum overlap and proportional coverage for longer
+    # questions; otherwise two incidental terms can admit a largely unrelated page.
+    required = min(len(words), max(2, (len(words) + 4) // 5))
     grouped = {}
     for result in results:
         text = result.get("snippet", "")
@@ -96,11 +99,11 @@ def summarize(results, question):
             if not 25 <= len(sentence) <= 500:
                 continue
             score = len(words & topic_terms(sentence))
-            required = min(2, len(words))
             if not required or score < required:
                 continue
+            coverage = score / len(words)
             key = sentence.casefold()
-            entry = grouped.setdefault(key, {"score": score, "sentence": sentence, "hosts": {}})
+            entry = grouped.setdefault(key, {"score": score, "coverage": coverage, "sentence": sentence, "hosts": {}})
             entry["hosts"].setdefault(host, url)
     def evidence_rank(item):
         # Deterministic, explainable ranking: topic coverage first, then useful
@@ -111,7 +114,7 @@ def summarize(results, question):
         length_band = min(len(item["sentence"]), 240)
         # Distinct-host recurrence is a weak diversity signal, so use it only
         # after topical coverage and detail, but before sentence length.
-        return (-item["score"], -detail, -len(item["hosts"]),
+        return (-item["coverage"], -item["score"], -detail, -len(item["hosts"]),
                 -length_band, item["sentence"].casefold())
 
     candidates = sorted(grouped.values(), key=evidence_rank)
