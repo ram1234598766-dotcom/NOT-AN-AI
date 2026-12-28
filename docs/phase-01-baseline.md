@@ -147,3 +147,12 @@ Reproducible release verification commands are documented in README.md. The base
 - Existing database remains untouched when the source backup is invalid or incompatible.
 - Restore refuses to proceed when destination WAL/SHM sidecars exist; application shutdown is required.
 - Added `test_restore.py` for successful recovery, invalid backup preservation, future schema rejection, sidecar refusal and path validation.
+
+
+## HTTP request validation extraction
+
+- Added `http_validation.py` as a focused parser for bounded JSON request objects.
+- Enforces Content-Length syntax and configured size limits before reading request data.
+- Rejects Transfer-Encoding, incomplete bodies, invalid UTF-8/JSON and non-object payloads with stable error codes.
+- Integrated the parser into the existing handler without changing public routes or response shape.
+- Added isolated unit tests for accepted and rejected request forms.
