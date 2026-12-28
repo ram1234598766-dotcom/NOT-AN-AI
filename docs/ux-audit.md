@@ -1,0 +1,72 @@
+# NOT-AN-AI — Product UX audit
+
+**Target:** NOT-AN-AI local research workspace (`index.html`). **Users:** people who need local calculations, offline text utilities, conversation history and cited Wikipedia research. **Goal:** make the next action obvious while explaining when information leaves the device. **Platform:** responsive web; dependency-free HTML/CSS/JavaScript. **Preserved:** Research workspace, conversation history/search, Summarize, Keywords, Outline, Statistics, Research, Command guide, Export chat, Settings, Updates, local text/Markdown import, saved drafts, offline-only mode, 20,000-character limit, source links and existing error/recovery behavior.
+
+## 1. Top five friction points (ranked)
+
+1. **Composer competed with utilities.** Import, draft controls and privacy options crowded the primary prompt. Fix: visually prioritize composer + Send, demote utilities, keep offline-only adjacent to submit.
+2. **Toolbar lacked hierarchy.** Equal-weight commands crowded mobile widths. Fix: horizontally scroll common tools, emphasize Research, retain advanced actions in Command guide.
+3. **History navigation lacked distinction.** New, search and active conversation needed clearer hierarchy. Fix: primary New conversation, separated search, active tint + border + existing `aria-current`.
+4. **Progress and errors were easy to miss.** Fix: reserve status height, announce progress, preserve failed draft, put detailed errors in transcript and provide retry guidance.
+5. **Mobile and keyboard affordances were weak.** Fix: responsive header/sidebar, larger targets, visible focus, skip link and reduced-motion support.
+
+## 2. Visual upgrade specification
+
+**Aesthetic:** calm technical research desk: ink-blue canvas, restrained blue action color, layered panels, source-oriented message cards. Not a generic social chat look.
+
+**Typography:** Inter/system sans-serif, 1.55 body line-height, clear editorial headings; small uppercase metadata only for role/mode.
+
+**Spacing:** 4px base scale (4, 8, 12, 16, 20, 24, 32, 40px); 980px content max; 280px sidebar; 16–18px message padding; 18px composer radius.
+
+**Palette:** dark `#0b1220` background, `#121d2d` panel, `#18263a` raised panel, `#f2f6fc` foreground, `#b7c4d6` muted, `#8bc5ff` accent, `#34465d` border. Light `#f3f6fa` background, white panel, `#172337` foreground, `#46566d` muted, `#155d96` accent, `#c7d2df` border. Focus: `#ffd166` dark, `#8a4b00` light. Pale accent buttons use dark ink `#071626`. Rendered contrast still needs measurement.
+
+## 3. Component and token state matrix
+
+| Component | Default | Hover | Focus | Active | Disabled | Empty | Loading | Error / recovery |
+|---|---|---|---|---|---|---|---|---|
+| Primary button | Accent fill, dark text, 44px+ | Raised/border emphasis | 3px ring | Brief press | Reduced opacity | N/A | Disabled during request | Transcript error + restore draft |
+| Secondary button | Panel + border | Raised panel | Visible ring | Brief press | Reduced opacity | N/A | Disabled if conflicting | Status explains recovery |
+| Conversation item | Muted text | Raised panel | Visible ring | Accent tint + `aria-current` | N/A | Welcome state | History status | History error in status |
+| Search | Panel + border | Border emphasis | Ring | Text selection | N/A | Search placeholder | “Searching…” | “No matches” / actionable error |
+| Composer | Transparent in bordered panel | N/A | Parent focus-within ring | Enter submits; Shift+Enter newline | Disabled while busy | Prompt placeholder | Send disabled, `aria-busy` | Preserve draft and explain retry |
+| Toolbar | Scrollable row | Raised panel | Visible ring | Research primary | N/A | N/A | Guarded while busy | Command validation status |
+| Import/drop zone | Dashed border | Accent on drag | File input focus | Drag tint | N/A | File picker guidance | Read locally before insertion | Explain file type/size and recovery |
+| Dialog | Raised, labelled heading | Button hover | Native modal + ring | Native open state | Approve hidden until candidate | N/A | Live progress | Explain failure and safe next step |
+| Status region | Reserved muted line | N/A | N/A | N/A | N/A | Blank | Progress text | Human-readable error |
+
+Tokens: `--bg`, `--panel`, `--panel-raised`, `--fg`, `--muted`, `--accent`, `--accent-strong`, `--line`, `--focus`, `--content`, `--space-*`.
+
+## 4. WCAG 2.2 checklist
+
+- [x] Keyboard-visible skip link.
+- [x] Semantic header, navigation, aside, main, form, labels and native dialogs retained.
+- [x] Accessible names for prompt, history search, theme and mobile sidebar toggle retained.
+- [x] Strong focus indicators on buttons, fields, links and selects.
+- [x] Reduced-motion preference respected.
+- [x] Live status and message `aria-busy` retained.
+- [x] Active conversation uses `aria-current`.
+- [ ] Measure rendered contrast for every theme/state; target 4.5:1 normal text and 3:1 large text/UI boundaries where applicable.
+- [ ] Keyboard-only walkthrough of sidebar, dialogs, toolbar, import and composer.
+- [ ] Screen-reader test (NVDA/Firefox or VoiceOver/Safari) for messages, search, errors and dialogs.
+- [ ] Verify 200% zoom, 320 CSS-pixel reflow, target sizes and forced-colors.
+
+Checked items are code-level affordances, not certification. Manual and automated verification remains required.
+
+## 5. Implementation plan
+
+### Quick wins completed
+- Added dark/light design tokens and consistent spacing.
+- Reworked header, sidebar, active history, toolbar, message cards and composer hierarchy.
+- Made Research the primary toolbar action without removing commands.
+- Improved mobile wrapping, sidebar overlay, horizontal tool scrolling and touch sizing.
+- Added skip navigation, focus rings and reduced-motion support.
+- Preserved command semantics, content, limits, local storage and API behavior.
+
+### Structural refactors
+1. Extract inline CSS and split JavaScript into navigation, rendering, composer, settings and update modules.
+2. Replace ad-hoc status strings with idle/loading/success/recoverable-error state model.
+3. Add browser tests for mobile navigation, focus order, dialogs, draft restoration, offline-only and empty states.
+4. Add screenshot regression for dark/light at desktop, tablet and 320px.
+5. Run axe-equivalent checks and manually verify contrast/screen-reader behavior.
+
+**Verification note:** this audit is based on source inspection. No live screenshot, screen-reader run, contrast measurement or formal WCAG audit was performed.
