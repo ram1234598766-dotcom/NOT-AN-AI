@@ -148,3 +148,8 @@ Versioned API aliases are normalized by the small `api_routes.py` module before 
 ## Tool execution contracts
 
 The internal `ToolRegistry` is an explicit allow-list, not an automatic plugin loader. Registration validates tool IDs, callable handlers and exact boolean network policy, and copies the policy mapping so later caller changes cannot weaken it. Execution validates nonempty bounded text input, enforces offline mode before invoking network tools, and validates structured results (`answer`, `sources`, `mode`). Unknown tool IDs and malformed inputs/results fail explicitly. The registry is wired into the assistant's ordered command dispatcher. Existing local document, text, calculator/help and knowledge handlers run through the validated registry; explicit `/web`, `/plan` and `/research` commands use separately registered network tools. `/offline` is passed into registry execution so network handlers are rejected before invocation. Tool results are normalized to the documented source shape at this boundary. The capability manifest remains descriptive metadata and is not automatically executable.
+
+
+## Runtime tool discovery API
+
+`GET /api/tools` (also `/api/v1/tools`) returns the statically registered runtime tool IDs and their offline/online network requirement. The endpoint exposes no handler objects, code, credentials or dynamic invocation surface. It complements `/api/capabilities`: the latter describes user-facing capability areas, while this endpoint reports the actual dispatcher registry.
