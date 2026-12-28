@@ -839,3 +839,11 @@ Before adding more individual commands, the highest-value next steps are:
 - A successful submission clears the saved draft for that conversation; request failures preserve the draft and the existing retry flow.
 - Added a browser regression test that switches between two conversations and verifies both drafts survive.
 - The history-state and draft-protection implementation commits have passed all three CI workflows through commit `452b1833901c39d3d45f3e9ff8dd683437f02e07`; the new draft-protection change is awaiting its own CI gate.
+
+
+## Browser regression integrity — 28 December 2026
+
+- Moved the narrow-screen and failed-request recovery tests into the browser test class, before the unittest entry point, so CI discovery can actually execute them.
+- The live calculator test now checks the HTTP status and exact JSON answer before checking rendered and persisted output. Failure diagnostics include the server response and browser errors.
+- The temporary live server now shuts down before its temporary database directory is removed.
+- These changes restore missing regression coverage and improve diagnosis; they do not establish the cause of the earlier calculator failure or certify the interface. Final CI and manual accessibility walkthroughs remain outstanding.
