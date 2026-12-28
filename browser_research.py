@@ -183,6 +183,10 @@ def merge_results(batches):
                 results.append(result)
     return results
 
+def successful_batches(batches):
+    """Keep successful tab results without hiding cancellation or process failures."""
+    return [batch for batch in batches if isinstance(batch, list)]
+
 async def _research_async(question, limit=3, read_pages=False):
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
@@ -194,7 +198,7 @@ async def _research_async(question, limit=3, read_pages=False):
                 return_exceptions=True,
             )
             # One failed tab must not discard successful independent searches.
-            batches = [batch for batch in batches if isinstance(batch, list)]
+            batches = successful_batches(batches)
             results = merge_results(batches)
             if read_pages:
                 await read_sources(context, results)
