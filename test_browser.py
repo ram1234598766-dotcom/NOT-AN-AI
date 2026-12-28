@@ -51,6 +51,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 if payload.get("action") == "delete":
                     self.saved_sources = [item for item in self.saved_sources if item["id"] != payload.get("id")]
                     data = {"ok": True, "deleted": True}
+                elif payload.get("action") == "bulk-progress":
+                    for item in self.saved_sources:
+                        if item["id"] in payload["ids"]:
+                            item["read_at"] = 2 if payload["read"] else None
+                    data = {"ok": True, "updated": len(payload["ids"]), "read": payload["read"]}
                 elif payload.get("action") == "update":
                     item = next(item for item in self.saved_sources if item["id"] == payload["id"])
                     item["note"] = payload.get("note", "")
@@ -204,6 +209,16 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertTrue(p.locator("#savedSourcesList .saved-source").is_visible())
         p.locator("#savedSourceSearch").fill("not-a-matching-site")
         self.assertFalse(p.locator("#savedSourcesList .saved-source").is_visible())
+        p.locator("#savedSourceSearch").fill("")
+        p.locator("#savedSourceSelectVisible").check()
+        self.assertFalse(p.locator("#savedSourceBulkApply").is_disabled())
+        p.locator("#savedSourceBulkAction").select_option("unread")
+        p.locator("#savedSourceBulkApply").click()
+        p.get_by_text("Updated reading progress for 1 source.").wait_for()
+        p.locator("#savedSourceSelectVisible").check()
+        p.locator("#savedSourceBulkAction").select_option("read")
+        p.locator("#savedSourceBulkApply").click()
+        p.get_by_text("Updated reading progress for 1 source.").wait_for()
         p.locator("#savedSourceSearch").fill("")
         p.get_by_role("button", name="Open reader").click()
         p.get_by_role("heading", name="Research reader").wait_for()
