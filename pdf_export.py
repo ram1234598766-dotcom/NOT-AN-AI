@@ -93,25 +93,6 @@ def render(title, description="", sources=None):
                 if right > 54:
                     links.append((safe_link, 54, y - 2, right, y + size))
             y -= size + gap
-        if not isinstance(text, str):
-            text = str(text)
-        width = width or (62 if size >= 16 else 88 if size <= 10 else 76)
-        wrapped = textwrap.wrap(
-            text.replace("\r", " ").replace("\t", " "),
-            width=width,
-            break_long_words=True,
-            break_on_hyphens=False,
-        ) or [""]
-        for line in wrapped:
-            if y < 58:
-                new_page()
-            font = "/F2" if bold else "/F1"
-            commands.append(
-                "BT %s %s Tf 54 %s Td %s Tj ET"
-                % (font, size, y, _literal(line))
-            )
-            y -= size + gap
-
     write(title.strip(), 18, True, 62, 8)
     if description.strip():
         write(description.strip(), 10, False, 88, 8)
