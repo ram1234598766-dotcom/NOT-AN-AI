@@ -1,4 +1,4 @@
-import ast, operator, re, math
+import ast, operator, re, math, unicodedata
 OPS={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,ast.Div:operator.truediv,ast.FloorDiv:operator.floordiv,ast.Mod:operator.mod,ast.Pow:operator.pow,ast.UAdd:operator.pos,ast.USub:operator.neg}
 def calculate(expr):
  if len(expr)>200: raise ValueError('Expression too long')
