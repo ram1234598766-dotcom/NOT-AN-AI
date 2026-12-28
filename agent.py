@@ -149,8 +149,14 @@ class Handler(BaseHTTPRequestHandler):
     c.execute("UPDATE conversations SET title=? WHERE id=? AND title='New conversation'",(q[:60],cid))
    self.json(result)
   except (ValueError,TypeError,json.JSONDecodeError) as e:self.json({'error':str(e)},400)
+def valid_port(value):
+ try: port=int(value)
+ except ValueError: raise argparse.ArgumentTypeError('port must be an integer between 0 and 65535') from None
+ if not 0<=port<=65535:raise argparse.ArgumentTypeError('port must be between 0 and 65535')
+ return port
+
 def main():
- p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8080);args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--port',type=valid_port,default=8080,help='local HTTP port (0 selects an available port)');args=p.parse_args()
  with db():pass
  server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
  print('Open http://127.0.0.1:'+str(server.server_port),flush=True)
