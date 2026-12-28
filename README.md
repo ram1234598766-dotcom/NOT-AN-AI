@@ -174,3 +174,7 @@ Press **Ctrl+K** (or **⌘K** on macOS) anywhere in the workspace to open the se
 ## Connection visibility
 
 The header distinguishes **Local service** readiness (checked through the local SQLite-backed /api/health endpoint) from the browser's **Network** flag. The browser flag is only the browser's online/offline hint; it does not prove that a public website is reachable. Successful local API requests also restore the local-service indicator. This status display does not send conversation content.
+
+## Mobile conversation navigation
+
+On narrow screens, the conversation list opens as a slide-in drawer with a dimmed backdrop. Opening it moves focus to history search; Escape, the backdrop, or choosing a conversation closes it. Focus returns to the menu toggle on Escape/backdrop dismissal. The page is prevented from scrolling behind the open drawer, and the drawer closes when the viewport returns to desktop width.
