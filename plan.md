@@ -248,7 +248,7 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Add compact-screen layout rules for 320–420 CSS-pixel viewports.
 - [x] Add Windows forced-colors focus and boundary styling.
 - [x] Add browser regression checks for 320px page-level overflow and forced-colors keyboard focus.
-- [ ] Verify the new browser regression and all existing CI workflows on the final Phase 2 implementation commit.
+- [x] Verify the narrow-screen, forced-colors, request-retry and core browser workflows on commit `afa864b6f19bbf6e5f8d88606428519761205f9a` (all three CI workflows passed).\n- [ ] Verify the conversation-history empty/error-state improvements on the latest implementation commit.
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
@@ -823,3 +823,11 @@ Before adding more individual commands, the highest-value next steps are:
 - [x] Provide a direct retry action that restores the original offline-only mode.
 - [x] Add a browser regression test for transient request failure, retry, and busy-state reset.
 - [ ] Verify Python, browser syntax, and browser interaction workflows on the final request-recovery commit.
+
+
+### Conversation history state clarity — 28 December 2026
+
+- The conversation list now renders a clear first-use empty state instead of a blank navigation area.
+- If the conversation-list request fails, the sidebar displays a recovery message and a working **Retry loading history** action.
+- Search with no matches now explains how to recover by changing or clearing the query.
+- Added browser regression coverage for the no-match search state; final CI verification is pending.
