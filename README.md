@@ -67,3 +67,8 @@ Settings are read from environment variables at startup and validated before the
 | `NOT_AN_AI_LOG_LEVEL` | `INFO` | DEBUG, INFO, WARNING, ERROR or CRITICAL |
 
 The server remains loopback-only. HTTP access and unexpected failures are logged locally as structured JSON records. Ctrl+C closes the listening socket and waits for active request threads before process exit. Configuration is loaded once per process; restart after changing environment variables.
+
+
+## SQLite connection lifecycle
+
+SQLite access is managed by `storage.open_database`. Connections are initialized consistently with WAL and foreign-key enforcement, committed on successful context exit, rolled back on exceptions, and always closed. This prevents request and research paths from retaining idle database connections. The schema migration layer remains responsible for atomic versioned initialization.
