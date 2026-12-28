@@ -1,5 +1,6 @@
 import argparse,json,logging,sqlite3,time,urllib.parse,urllib.request
-from config import load_config\nfrom schema import initialize
+from config import load_config
+from schema import initialize
 from contracts import ToolRegistry
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
@@ -89,6 +90,8 @@ def answer(q):
   return report
  except Exception:return {'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
 class Handler(BaseHTTPRequestHandler):
+ def log_message(self,format,*args):
+  logging.info('http %s - %s',self.address_string(),format%args)
  def json(self,data,status=200):
   raw=json.dumps(data).encode()
   self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
