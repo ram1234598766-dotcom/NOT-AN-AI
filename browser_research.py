@@ -53,6 +53,8 @@ def queries(question, limit=3):
     question = " ".join(question.split())[:300]
     if not question:
         raise ValueError("Enter a question")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 5:
+        raise ValueError("Search limit must be between 1 and 5")
     return [question, question + " official sources", question + " explanation"][:limit]
 
 def read_sources(browser, results, max_pages=3):
