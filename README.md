@@ -183,3 +183,8 @@ On narrow screens, the conversation list opens as a slide-in drawer with a dimme
 ### Research evidence cards
 
 Research replies group validated HTTP(S) references in a collapsible Sources panel. Each entry shows its title, host, and a short excerpt when supplied by the research provider. Users can filter the list by title or hostname and sort by original order, title, or website. Links open in a separate tab with `noopener noreferrer`; malformed URLs and unsupported schemes are omitted. The UI displays provider-supplied excerpts as evidence context, not as independently verified claims.
+
+
+## Saved research sources
+
+Use **Save source** on a research result to keep its title, validated HTTP(S) URL, and excerpt in the local SQLite database. Open **Saved sources** in the workspace toolbar to revisit or remove saved entries. Duplicate URLs update the existing entry; the library is local to this installation and is not synchronized to a cloud service.
