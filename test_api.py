@@ -150,4 +150,45 @@ class ApiTests(unittest.TestCase):
   history=self.call('/api/v1/history?conversation='+str(cid))
   self.assertEqual([row['content'] for row in history],['6*7','42'])
   self.assertEqual(self.call('/api/conversations')[0]['id'],cid)
+
+ def test_research_collections_create_membership_update_and_delete(self):
+  source=self.call('/api/saved-sources',{'title':'Collection source','url':'https://example.org/collection'})['source']
+  created=self.call('/api/collections',{'name':'Physics','description':'Mechanics references'})
+  collection_id=created['id']
+  self.assertGreater(collection_id,0)
+  self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
+  self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
+  rows=self.call('/api/collections')
+  self.assertEqual(len(rows),1)
+  self.assertEqual(rows[0]['name'],'Physics')
+  self.assertEqual(rows[0]['description'],'Mechanics references')
+  self.assertEqual([item['id'] for item in rows[0]['sources']],[source['id']])
+  self.call('/api/collections',{'action':'remove','collection_id':collection_id,'source_id':source['id']})
+  self.assertEqual(self.call('/api/collections')[0]['sources'],[])
+  self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
+  self.call('/api/collections',{'action':'update','collection_id':collection_id,'name':'Physics II','description':'Updated'})
+  self.assertEqual(self.call('/api/collections')[0]['name'],'Physics II')
+  deleted=self.call('/api/collections',{'action':'delete','collection_id':collection_id})
+  self.assertEqual(deleted,{'ok':True,'deleted':True})
+  self.assertEqual(self.call('/api/collections'),[])
+
+ def test_research_collections_validate_input_and_cascade_source_delete(self):
+  for payload in ({'name':''},{'name':'x'*101},{'name':'Valid','description':'x'*501}):
+   with self.subTest(payload=payload):
+    with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/collections',payload)
+    self.assertEqual(caught.exception.code,400)
+  collection_id=self.call('/api/collections',{'name':'Reading list'})['id']
+  source_id=self.call('/api/saved-sources',{'title':'Cascade','url':'https://example.org/cascade'})['source']['id']
+  for payload in (
+   {'action':'add','collection_id':True,'source_id':source_id},
+   {'action':'add','collection_id':collection_id,'source_id':'1'},
+   {'action':'add','collection_id':9999,'source_id':source_id},
+   {'action':'add','collection_id':collection_id,'source_id':9999},
+  ):
+   with self.subTest(payload=payload):
+    with self.assertRaises(urllib.error.HTTPError):self.call('/api/collections',payload)
+  self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source_id})
+  self.call('/api/saved-sources',{'action':'delete','id':source_id})
+  self.assertEqual(self.call('/api/collections')[0]['sources'],[])
+
 if __name__=='__main__':unittest.main()
