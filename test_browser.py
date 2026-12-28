@@ -251,7 +251,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p = self.page
         p.locator("#savedSourcesButton").click()
         p.get_by_role("heading", name="Saved research sources").wait_for()
-        rows = p.locator("#savedSourcesList .saved-source a")
+        rows = p.locator("#savedSourcesList .saved-source:visible a")
         self.assertEqual(rows.all_inner_texts(), ["Alpha algebra", "Middle motion", "Zebra mechanics"])
         p.locator("#savedSourceSort").select_option("oldest")
         self.assertEqual(rows.all_inner_texts(), ["Zebra mechanics", "Middle motion", "Alpha algebra"])
