@@ -240,6 +240,8 @@ class Handler(BaseHTTPRequestHandler):
      if not isinstance(description,str) or len(description)>500:raise ValueError('Collection description must be up to 500 characters')
      now=time.time()
      with db() as c:
+      if c.execute('SELECT 1 FROM research_collections WHERE name=?',(name.strip(),)).fetchone():
+       return self.error('collection_name_conflict','A collection with that name already exists',409)
       cursor=c.execute('INSERT INTO research_collections(name,description,created,updated) VALUES(?,?,?,?)',(name.strip(),description.strip(),now,now))
       collection_id=cursor.lastrowid
      return self.json({'ok':True,'id':collection_id})
@@ -251,6 +253,10 @@ class Handler(BaseHTTPRequestHandler):
      if not isinstance(name,str) or not name.strip() or len(name.strip())>100:raise ValueError('Collection name must contain 1 to 100 characters')
      if not isinstance(description,str) or len(description)>500:raise ValueError('Collection description must be up to 500 characters')
      with db() as c:
+      if not c.execute('SELECT 1 FROM research_collections WHERE id=?',(collection_id,)).fetchone():
+       return self.error('collection_not_found','Collection not found',404)
+      if c.execute('SELECT 1 FROM research_collections WHERE name=? AND id<>?',(name.strip(),collection_id)).fetchone():
+       return self.error('collection_name_conflict','A collection with that name already exists',409)
       cursor=c.execute('UPDATE research_collections SET name=?,description=?,updated=? WHERE id=?',(name.strip(),description.strip(),time.time(),collection_id))
       if cursor.rowcount!=1:return self.error('collection_not_found','Collection not found',404)
      return self.json({'ok':True})
