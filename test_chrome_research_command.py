@@ -385,6 +385,23 @@ class ChromeResearchCommandTests(unittest.TestCase):
             ["publisher-one.example", "publisher-two.example"],
         )
 
+    def test_malformed_candidate_url_does_not_break_citation_trail(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://news.example/report",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        malformed = {
+            "url": "https://publisher.example:invalid/article",
+            "title": "Underlying article",
+            "text": "DOI 10.9999/underlying.2024.",
+        }
+        trail = explicit_citation_trail(source, [malformed])
+        reference = trail["explicit_citation_references"][0]
+        self.assertEqual(reference["matched_search_result_count"], 1)
+        self.assertEqual(reference["matched_search_result_domains"], [])
+        self.assertTrue(reference["matched_search_result"])
+
     def test_unmatched_citation_has_zero_matching_results(self):
         from chrome_research_command import explicit_citation_trail
         source = {
