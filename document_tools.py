@@ -1,4 +1,5 @@
 """Deterministic analysis of user-provided documents."""
+import math
 import re
 from collections import Counter
 
@@ -10,19 +11,25 @@ def terms(text):
 def sentences(text):
     return [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+',text) if x.strip()]
 
-def extract(text, query, limit=5):
+def ranked(text, query, limit=5):
     if not text.strip() or len(text)>50000:
         raise ValueError('Enter a document of 1 to 50000 characters')
     words = set(terms(query))
     if not words:
         raise ValueError('Enter a meaningful search query')
+    parts=sentences(text)
+    tokenized=[terms(s) for s in parts]
+    df=Counter(w for tokens in tokenized for w in set(tokens))
     scored=[]
-    for i,s in enumerate(sentences(text)):
-        hits=words.intersection(terms(s))
+    for i,tokens in enumerate(tokenized):
+        hits=words.intersection(tokens)
         if hits:
-            scored.append((len(hits),i,s))
-    selected=sorted(sorted(scored,key=lambda x:(-x[0],x[1]))[:limit],key=lambda x:x[1])
-    return [s for _,_,s in selected]
+            score=sum(math.log(1+len(parts)/df[w]) for w in hits)
+            scored.append((score,i,parts[i]))
+    return sorted(scored,key=lambda x:(-x[0],x[1]))[:limit]
+
+def extract(text, query, limit=5):
+    return [s for _,_,s in sorted(ranked(text,query,limit),key=lambda x:x[1])]
 
 def compare(left,right):
     if not left.strip() or not right.strip() or len(left)+len(right)>50000:
@@ -33,12 +40,18 @@ def compare(left,right):
             'right_only':sorted(b-a), 'similarity':len(a&b)/len(union) if union else 0}
 
 def handle(command):
-    if command.lower().startswith('/extract '):
-        parts=command[9:].split('\n',1)
-        if len(parts)!=2:raise ValueError('Use /extract QUERY followed by a newline and document text')
-        passages=extract(parts[1],parts[0])
-        return {'answer':'\n\n'.join(passages) if passages else 'No matching passage found.',
-                'sources':[], 'mode':'Local document extraction'}
+    for prefix in ('/extract ', '/evidence '):
+        if command.lower().startswith(prefix):
+            parts=command[len(prefix):].split('\n',1)
+            if len(parts)!=2:raise ValueError('Use '+prefix.strip()+' QUERY followed by a newline and document text')
+            if prefix=='/evidence ':
+                matches=ranked(parts[1],parts[0])
+                answer='\n\n'.join('[Sentence {}] {}'.format(i+1,s) for _,i,s in matches)
+                mode='Local evidence ranking'
+            else:
+                answer='\n\n'.join(extract(parts[1],parts[0]))
+                mode='Local document extraction'
+            return {'answer':answer or 'No matching passage found.','sources':[], 'mode':mode}
     if command.lower().startswith('/compare '):
         parts=command[9:].split('\n---\n',1)
         if len(parts)!=2:raise ValueError('Separate two documents with a line containing ---')
