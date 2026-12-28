@@ -70,3 +70,7 @@ python -m http.server 8765 --bind 127.0.0.1
 # In another terminal:
 python -m unittest -v test_browser
 ```
+
+## Browser CI correction
+
+The first browser interaction run exposed a strict locator error: the mock returned two conversation buttons. Updated the locator to wait for the first button and registered cleanup immediately after starting Playwright and Chromium, so a setup failure cannot leave a running event loop. Added coverage for creating a conversation and inserting a toolbar command. The corrected run must pass before closing the browser-testing task.
