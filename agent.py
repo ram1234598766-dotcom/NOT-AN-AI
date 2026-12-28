@@ -1,4 +1,5 @@
 import argparse,json,sqlite3,time,urllib.parse,urllib.request
+from schema import initialize
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from engine import respond,rank
@@ -18,13 +19,11 @@ def db():
  c=sqlite3.connect(DB,timeout=10)
  c.execute('PRAGMA journal_mode=WAL')
  c.execute('PRAGMA foreign_keys=ON')
- c.execute('CREATE TABLE IF NOT EXISTS conversations(id INTEGER PRIMARY KEY,title TEXT NOT NULL,created REAL NOT NULL)')
- c.execute('CREATE TABLE IF NOT EXISTS chat_messages(id INTEGER PRIMARY KEY,conversation INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,role TEXT NOT NULL,content TEXT NOT NULL,mode TEXT,sources TEXT,created REAL NOT NULL)')
- c.execute('CREATE TABLE IF NOT EXISTS cache_v2(q TEXT PRIMARY KEY,data TEXT,saved REAL)')
- c.execute('CREATE TABLE IF NOT EXISTS messages(role TEXT,content TEXT)')
- if not c.execute('SELECT 1 FROM conversations WHERE id=1').fetchone():
-  c.execute('INSERT INTO conversations VALUES(1,?,?)',('New conversation',time.time()))
-  c.execute('INSERT INTO chat_messages(conversation,role,content,created) SELECT 1,role,content,? FROM messages ORDER BY rowid',(time.time(),))
+ try:
+  initialize(c)
+ except Exception:
+  c.close()
+  raise
  return c
 def search_history(c,q):
  q=q.strip()
