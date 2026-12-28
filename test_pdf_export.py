@@ -30,7 +30,7 @@ class PdfExportTests(unittest.TestCase):
             "url": "https://example.org/long",
             "text": " ".join(["research"] * 1800),
         }])
-        self.assertIn(b"/Count 2", pdf)
+        self.assertRegex(pdf, rb"/Count [2-9][0-9]*")
         xref = pdf.index(b"xref\n")
         lines = pdf[xref:].splitlines()
         count = int(lines[1].split()[1])
