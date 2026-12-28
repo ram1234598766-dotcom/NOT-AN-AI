@@ -385,6 +385,24 @@ class ChromeResearchCommandTests(unittest.TestCase):
             ["publisher-one.example", "publisher-two.example"],
         )
 
+        self.assertEqual(
+            reference["matched_search_results"],
+            [
+                {
+                    "title": "Underlying article",
+                    "url": "https://publisher-one.example/article/42",
+                    "domain": "publisher-one.example",
+                    "match_basis": "visible-identifier",
+                },
+                {
+                    "title": "Underlying article mirror",
+                    "url": "https://publisher-two.example/record/42",
+                    "domain": "publisher-two.example",
+                    "match_basis": "visible-identifier",
+                },
+            ],
+        )
+
     def test_malformed_candidate_url_does_not_break_citation_trail(self):
         from chrome_research_command import explicit_citation_trail
         source = {
@@ -402,6 +420,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(reference["matched_search_result_domains"], [])
         self.assertFalse(reference["matched_search_result"])
 
+        self.assertEqual(reference["matched_search_results"], [])
     def test_unmatched_citation_has_zero_matching_results(self):
         from chrome_research_command import explicit_citation_trail
         source = {
