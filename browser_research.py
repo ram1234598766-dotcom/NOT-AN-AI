@@ -122,7 +122,7 @@ def summarize(results, question):
     for item in candidates[:5]:
         urls = list(item["hosts"].values())[:3]
         citations = "; ".join(urls)
-        note = (f" (identical excerpt found on {len(item['hosts'])} distinct domains)"
+        note = (f" (identical excerpt found on {len(item['hosts'])} distinct domains; may be syndicated, not independent corroboration)"
                 if len(item["hosts"]) > 1 else "")
         output.append(f"{item['sentence']} [{len(output)+1}] {citations}{note}")
     return "\n".join(output) or NO_EVIDENCE
