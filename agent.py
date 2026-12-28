@@ -165,8 +165,10 @@ class Handler(BaseHTTPRequestHandler):
    except ValueError as e:return self.error('invalid_request',str(e))
    return self.json(results)
   elif route=='/api/saved-sources':
-   with db() as c:rows=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
-   return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i)} for i,t,u,e,created,note,read_at in rows])
+   with db() as c:
+    rows=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
+    sources=[{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i)} for i,t,u,e,created,note,read_at in rows]
+   return self.json(sources)
   elif route=='/api/collections':
    with db() as c:
     rows=c.execute('SELECT id,name,description,created,updated FROM research_collections ORDER BY updated DESC,id DESC').fetchall()
