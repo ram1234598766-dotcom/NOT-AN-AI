@@ -516,7 +516,12 @@ class LiveBackendBrowserTests(unittest.TestCase):
                     page.get_by_text("56", exact=True).wait_for()
                     self.assertEqual(errors, [])
                 finally:
-                    browser.close()
+                    try:
+                        browser.close()
+                    finally:
+                        server.shutdown()
+                        server.server_close()
+                        thread.join()
 
 
 if __name__ == "__main__":
