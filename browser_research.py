@@ -73,6 +73,38 @@ def source_category(raw_url):
         return "academic-domain"
     return "general"
 
+def coverage_report(results, question):
+    """Describe observed search coverage without scoring truth or source quality."""
+    terms = topic_terms(question)
+    found = set()
+    hosts = set()
+    origins = {"search": 0, "page": 0, "unknown": 0}
+    categories = {"government-domain": 0, "academic-domain": 0, "general": 0}
+    for result in results:
+        snippet = result.get("snippet", "")
+        if snippet:
+            found.update(terms & topic_terms(snippet))
+            origin = result.get("snippet_origin", "unknown")
+            origins[origin if origin in ("search", "page") else "unknown"] += 1
+        url = result.get("url", "")
+        try:
+            host = (urlsplit(url).hostname or "").casefold().rstrip(".")
+            host = host[4:] if host.startswith("www.") else host
+        except ValueError:
+            host = ""
+        if host:
+            hosts.add(host)
+            categories[source_category(url)] += 1
+    return {
+        "topic_terms_found": sorted(found),
+        "topic_terms_total": len(terms),
+        "result_excerpts": sum(bool(row.get("snippet")) for row in results),
+        "distinct_domains": len(hosts),
+        "excerpt_origins": origins,
+        "domain_label_counts": categories,
+    }
+
+
 def summarize(results, question):
     """Extract relevant sentences and group exact matches across distinct hosts.
 
@@ -125,7 +157,23 @@ def summarize(results, question):
         note = (f" (identical excerpt found on {len(item['hosts'])} distinct domains; may be syndicated, not independent corroboration)"
                 if len(item["hosts"]) > 1 else "")
         output.append(f"{item['sentence']} [{len(output)+1}] {citations}{note}")
-    return "\n".join(output) or NO_EVIDENCE
+    if not output:
+        return NO_EVIDENCE
+    profile = coverage_report(results, question)
+    origins = profile["excerpt_origins"]
+    labels = profile["domain_label_counts"]
+    origin_text = ", ".join(f"{key}: {value}" for key, value in origins.items() if value) or "not recorded"
+    label_text = ", ".join(f"{key}: {value}" for key, value in labels.items() if value) or "not classified"
+    found = len(profile["topic_terms_found"])
+    total = profile["topic_terms_total"]
+    output.append(
+        f"\nResearch coverage (descriptive, not a quality score): "
+        f"{found}/{total} query terms observed across {profile['result_excerpts']} excerpts "
+        f"from {profile['distinct_domains']} distinct domains. "
+        f"Excerpt origin — {origin_text}. Domain labels — {label_text}. "
+        "Primary-source status is not assessed; domain labels do not establish authority or accuracy."
+    )
+    return "\n".join(output)
 
 
 _DISAGREEMENT_PAIRS = (
