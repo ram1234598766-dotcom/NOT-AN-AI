@@ -182,6 +182,16 @@ class ApiTests(unittest.TestCase):
   self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
   self.call('/api/collections',{'action':'update','collection_id':collection_id,'name':'Physics II','description':'Updated'})
   self.assertEqual(self.call('/api/collections')[0]['name'],'Physics II')
+  updated=self.call('/api/collections')[0]
+  self.assertEqual(updated['description'],'Updated')
+  for invalid in ({'name':'','description':''},{'name':'x'*101,'description':''},{'name':'Valid','description':'x'*501}):
+   with self.subTest(invalid=invalid):
+    with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/collections',{'action':'update','collection_id':collection_id,**invalid})
+    self.assertEqual(caught.exception.code,400)
+  duplicate=self.call('/api/collections',{'name':'Existing collection'})['id']
+  with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/collections',{'action':'update','collection_id':collection_id,'name':'Existing collection','description':'Updated'})
+  self.assertEqual(caught.exception.code,409)
+  self.call('/api/collections',{'action':'delete','collection_id':duplicate})
   deleted=self.call('/api/collections',{'action':'delete','collection_id':collection_id})
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/collections'),[])
