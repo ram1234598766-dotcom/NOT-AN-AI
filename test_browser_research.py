@@ -59,6 +59,28 @@ class BrowserResearchTests(unittest.TestCase):
         locator.count = AsyncMock(return_value=0)
         self.assertFalse(asyncio.run(browser_research.has_challenge(page)))
 
+    @patch("browser_research.safe_host", return_value=True)
+    def test_parallel_page_reads_preserve_failed_excerpts(self, safe):
+        import asyncio
+        browser = MagicMock()
+        good, bad = MagicMock(), MagicMock()
+        for page in (good, bad):
+            page.route = AsyncMock()
+            page.goto = AsyncMock()
+            page.close = AsyncMock()
+        good.locator.return_value.inner_text = AsyncMock(return_value="Readable article")
+        bad.goto.side_effect = RuntimeError("unavailable")
+        browser.new_page = AsyncMock(side_effect=[good, bad])
+        rows = [{"url":"https://example.com/a","snippet":"Original A"},
+                {"url":"https://example.com/b","snippet":"Original B"}]
+        asyncio.run(browser_research.read_sources(browser, rows))
+        self.assertEqual(rows[0]["snippet"], "Readable article")
+        self.assertEqual(rows[0]["snippet_origin"], "page")
+        self.assertEqual(rows[1]["snippet"], "Original B")
+        self.assertNotIn("snippet_origin", rows[1])
+        good.close.assert_awaited_once()
+        bad.close.assert_awaited_once()
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
