@@ -217,3 +217,4 @@ Collection detail also offers a direct **Download collection PDF** action. The l
 ## Saved research library
 
 The saved-source dialog supports local text search, tag and collection filters, reading-status filtering (All / Read / Unread), and sorting by saved date, title, or recent reading activity. Filters compose; Clear filters resets them together. Bulk read/unread actions apply only to selected visible rows, and rows hidden by a filter are automatically deselected.
+The reader protects unsaved notes and tag edits: Previous/Next navigation is temporarily disabled while edits are pending, and becomes available again after a successful local save.
