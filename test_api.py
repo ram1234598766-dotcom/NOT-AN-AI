@@ -24,6 +24,11 @@ class ApiTests(unittest.TestCase):
   self.assertEqual([r['content'] for r in rows],['2+3*4','14'])
   self.assertEqual(rows[1]['mode'],'local calculator')
   self.assertEqual(self.call('/api/conversations')[0]['title'],'2+3*4')
+ def test_offline_never_calls_network_handlers(self):
+  with patch.object(agent,'web_report',side_effect=AssertionError('network called')), patch.object(agent,'plan_report',side_effect=AssertionError('network called')), patch.object(agent,'research',side_effect=AssertionError('network called')):
+   for q in ('/offline /web test','/offline /plan test','/offline /research test','/offline 2+3'):
+    result=self.call('/api/ask',{'q':q})
+    self.assertTrue(result['answer'])
  def test_migration(self):
   self.server.shutdown()
   Path(agent.DB).unlink(missing_ok=True)
