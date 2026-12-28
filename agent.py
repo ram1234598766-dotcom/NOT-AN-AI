@@ -120,6 +120,14 @@ def answer(q):
  result=TOOL_REGISTRY.run_first(LOCAL_TOOL_ORDER,q,offline)
  if result is not None:return result
  if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
+ # Default online fallback: try visible Chrome without requiring a command.
+ # Import lazily so offline use never requires Playwright.
+ try:
+  from chrome_research_command import run as chrome_research
+  result=chrome_research(q)
+  if result.get('sources'):return result
+ except Exception:
+  logging.info('Chrome research unavailable; trying encyclopedia fallback')
  try:return TOOL_REGISTRY.run('wikipedia-research',q,offline)
  except Exception:return {'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
 class JsonLogFormatter(logging.Formatter):
