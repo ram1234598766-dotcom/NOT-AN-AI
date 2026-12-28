@@ -275,6 +275,43 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(unrelated["exact_excerpt_match_domain_count"], 0)
         self.assertEqual(unrelated["similar_title_domain_count"], 0)
 
+    def test_explicit_citation_trail_only_lists_visible_safe_references(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://report.example/story",
+            "text": "The report cites https://doi.org/10.1234/example.2026 and "
+                    "https://records.example/study?id=7. It also mentions "
+                    "http://localhost/private and DOI 10.5678/record.2025.",
+        }
+        matches = [{
+            "url": "https://doi.org/10.1234/example.2026",
+            "title": "Underlying record",
+        }]
+        trail = explicit_citation_trail(source, matches)
+        refs = trail["explicit_citation_references"]
+        self.assertEqual(len(refs), 3)
+        self.assertTrue(refs[0]["matched_search_result"])
+        self.assertEqual(refs[0]["relationship"], "explicit-url-in-excerpt")
+        self.assertEqual(refs[1]["relationship"], "explicit-url-in-excerpt")
+        self.assertEqual(refs[2]["relationship"], "doi-identifier-in-excerpt")
+        self.assertNotIn("localhost", str(refs))
+        self.assertIn("does not prove", trail["explicit_citation_trail_note"])
+
+    def test_explicit_citation_trail_is_attached_to_source_evidence(self):
+        rows = [{
+            "title": "Report",
+            "url": "https://report.example/story",
+            "snippet": "The report cites https://doi.org/10.1234/example.2026.",
+        }]
+        result = run("report citation", lambda *a, **k: rows)
+        signal = result["sources"][0]["evidence_signal"]
+        self.assertEqual(signal["explicit_citation_reference_count"], 1)
+        self.assertEqual(
+            signal["explicit_citation_references"][0]["relationship"],
+            "doi-identifier-in-excerpt",
+        )
+        self.assertIn("does not prove", signal["explicit_citation_trail_note"])
+
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
             self.fail("Invalid input must not start Chrome")
