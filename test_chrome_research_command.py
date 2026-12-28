@@ -29,6 +29,17 @@ class ChromeResearchCommandTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 run(value, search)
 
+    def test_possible_disagreements_are_returned_separately(self):
+        rows = [
+            {"title": "A", "url": "https://one.example/a",
+             "snippet": "Quantum computing performance increases with improved error correction."},
+            {"title": "B", "url": "https://two.example/b",
+             "snippet": "Quantum computing performance decreases with improved error correction."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        self.assertEqual(len(result["possible_disagreements"]), 1)
+        self.assertEqual(result["possible_disagreements"][0]["type"], "possible-disagreement")
+
     def test_empty_results(self):
         result = run("example", lambda *a, **k: [])
         self.assertEqual(result["sources"], [])
