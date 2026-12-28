@@ -33,6 +33,16 @@ class ApiTests(unittest.TestCase):
     self.assertEqual(caught.exception.code,status)
     body=json.load(caught.exception)
     self.assertEqual(body,{'error':message,'code':code})
+ def test_malformed_request_bodies(self):
+  for raw,message in ((b'{','Invalid JSON'),(b'[]','Expected a JSON object'),(b'null','Expected a JSON object')):
+   with self.subTest(raw=raw):
+    req=urllib.request.Request(self.base+'/api/ask',data=raw,headers={'Content-Type':'application/json'})
+    with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
+    self.assertEqual(caught.exception.code,400)
+    body=json.load(caught.exception)
+    self.assertEqual(body['code'],'invalid_request')
+    if raw!=b'{':self.assertEqual(body['error'],message)
+  self.assertEqual(self.call('/api/history'),[])
  def test_ui(self):
   with urllib.request.urlopen(self.base,timeout=5) as r:self.assertIn(b'NOT-AN-AI',r.read())
  def test_conversation_isolation_and_persistence(self):
