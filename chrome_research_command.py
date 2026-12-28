@@ -1,6 +1,7 @@
 """Explicit, local-only Chrome research command. Never imported by HTTP server."""
 import argparse
 import json
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 import browser_research
 
@@ -102,6 +103,7 @@ def run(question, search=None):
         raise ValueError("Research question must be at most 300 characters")
     search = browser_research.research if search is None else search
     results = search(question, limit=3, read_pages=False)
+    retrieved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     sources = []
     seen_urls = set()
     for item in results:
@@ -110,9 +112,26 @@ def run(question, search=None):
         if not url or key in seen_urls:
             continue
         seen_urls.add(key)
-        sources.append({"title": item.get("title", "")[:240], "url": url,
-                        "text": " ".join(item.get("snippet", "").split())[:1000],
-                        "source_category": browser_research.source_category(url)})
+        category = browser_research.source_category(url)
+        published_at = item.get("published_at")
+        if not isinstance(published_at, str) or len(published_at) > 80:
+            published_at = None
+        snippet_origin = item.get("snippet_origin", "search")
+        if snippet_origin not in ("search", "page"):
+            snippet_origin = "search"
+        sources.append({
+            "title": item.get("title", "")[:240],
+            "url": url,
+            "text": " ".join(item.get("snippet", "").split())[:1000],
+            "source_category": category,
+            "provenance": {
+                "query": question,
+                "retrieved_at": retrieved_at,
+                "published_at": published_at,
+                "snippet_origin": snippet_origin,
+                "source_category": category,
+            },
+        })
         if len(sources) == 10:
             break
     answer = browser_research.summarize(
