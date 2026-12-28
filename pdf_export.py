@@ -140,6 +140,8 @@ def render(title, description="", sources=None):
                 if any(key in reference and not isinstance(reference[key], str)
                        for key in text_fields):
                     raise ValueError("Citation reference text is invalid")
+                if "matched_search_result" in reference and not isinstance(reference["matched_search_result"], bool):
+                    raise ValueError("Citation match indicator is invalid")
                 match_count = reference.get("matched_search_result_count", 0)
                 if not isinstance(match_count, int) or isinstance(match_count, bool) or match_count < 0:
                     raise ValueError("Citation match count is invalid")
@@ -180,6 +182,14 @@ def render(title, description="", sources=None):
                     write("Visible reference %d: %s" % (reference_index, target), 9, False, 88, 2)
                     if reference.get("reference_context"):
                         write("Excerpt context: " + reference["reference_context"], 8, False, 94, 2)
+                    match_count = reference.get("matched_search_result_count", 0)
+                    domains = reference.get("matched_search_result_domains", [])
+                    if match_count:
+                        detail = "Candidate result matches: " + str(match_count)
+                        if domains:
+                            detail += " across " + ", ".join(domains)
+                        detail += " (retrieval visibility, not independent corroboration)"
+                        write(detail, 8, False, 94, 2)
                     matches = reference.get("matched_search_results", [])
                     if matches:
                         for match in matches:
