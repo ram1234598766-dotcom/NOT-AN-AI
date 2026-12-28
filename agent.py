@@ -1,6 +1,6 @@
 import argparse,json,logging,sqlite3,sys,time,urllib.parse,urllib.request
 from config import load_config
-from schema import initialize
+from storage import open_database
 from contracts import ToolRegistry
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
@@ -19,15 +19,7 @@ ROOT=Path(__file__).resolve().parent
 CONFIG=load_config()
 DB=CONFIG.database_path
 def db():
- c=sqlite3.connect(DB,timeout=10)
- c.execute('PRAGMA journal_mode=WAL')
- c.execute('PRAGMA foreign_keys=ON')
- try:
-  initialize(c)
- except Exception:
-  c.close()
-  raise
- return c
+ return open_database(DB,timeout=10)
 def search_history(c,q):
  q=q.strip()
  if not q or len(q)>100: raise ValueError('Enter 1 to 100 search characters')
