@@ -193,3 +193,8 @@ Use **Save source** on a research result to keep its title, validated HTTP(S) UR
 ### Saved-source reading mode
 
 The Saved sources library includes a focused reader for stored excerpts. Each saved item can hold a private local note (up to 4,000 characters) and a read/unread state. The reader links to the original HTTP(S) page for full content; it does not scrape pages, bypass site access controls, or claim that a provider excerpt is a complete document. Notes and reading progress are stored in the local SQLite database.
+
+
+## Research collections
+
+Use **Collections** beside Saved sources to group saved research into named local collections. Create a collection with an optional description, add saved sources, remove individual memberships, or delete a collection. Collection membership and metadata are stored in SQLite; deleting a collection or saved source removes its memberships through foreign-key cascades. Export a collection as Markdown from the browser. The export includes the collection description and each saved source's title, URL, and available note or excerpt. Export is generated locally in the browser and is not uploaded.
