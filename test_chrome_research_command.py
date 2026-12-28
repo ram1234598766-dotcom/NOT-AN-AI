@@ -398,9 +398,9 @@ class ChromeResearchCommandTests(unittest.TestCase):
         }
         trail = explicit_citation_trail(source, [malformed])
         reference = trail["explicit_citation_references"][0]
-        self.assertEqual(reference["matched_search_result_count"], 1)
+        self.assertEqual(reference["matched_search_result_count"], 0)
         self.assertEqual(reference["matched_search_result_domains"], [])
-        self.assertTrue(reference["matched_search_result"])
+        self.assertFalse(reference["matched_search_result"])
 
     def test_unmatched_citation_has_zero_matching_results(self):
         from chrome_research_command import explicit_citation_trail
