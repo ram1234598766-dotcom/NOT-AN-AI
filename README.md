@@ -53,3 +53,17 @@ The live-backend browser test starts its own Python server with a temporary SQLi
 ## HTTP request validation
 
 The local API accepts JSON object bodies up to 100,000 bytes. It rejects unsupported transfer encoding, malformed content lengths, incomplete bodies, invalid JSON and oversized payloads before dispatching an operation. Clients receive a stable machine-readable `code` alongside the human-readable `error`; oversized requests use HTTP 413. Unexpected request failures are logged server-side and return a sanitized HTTP 500 response without exposing internal exception details. The server remains bound to loopback by default.
+
+## Application configuration
+
+Settings are read from environment variables at startup and validated before the database or HTTP server is opened:
+
+| Variable | Default | Accepted values |
+| --- | --- | --- |
+| `NOT_AN_AI_DB` | `agent.db` beside `agent.py` | Filesystem path |
+| `NOT_AN_AI_PORT` | `8080` | Integer 0–65535; 0 selects an available port |
+| `NOT_AN_AI_MAX_REQUEST_BYTES` | `100000` | Integer 1–1000000 |
+| `NOT_AN_AI_RESEARCH_TIMEOUT` | `10` | Integer 1–60 seconds |
+| `NOT_AN_AI_LOG_LEVEL` | `INFO` | DEBUG, INFO, WARNING, ERROR or CRITICAL |
+
+The server remains loopback-only. HTTP access and unexpected failures are logged locally. Ctrl+C closes the listening socket and waits for active request threads before process exit. Configuration is loaded once per process; restart after changing environment variables.
