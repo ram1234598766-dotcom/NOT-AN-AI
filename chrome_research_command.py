@@ -3,6 +3,44 @@ import argparse
 import json
 import browser_research
 
+
+def source_signals(sources, question):
+    """Expose observable research signals; deliberately do not score trustworthiness."""
+    terms = browser_research.topic_terms(question)
+    sentence_hosts = {}
+    for source in sources:
+        for sentence in browser_research.re.split(
+                r"(?<=[.!?])\\s+", source.get("text", "")):
+            normalized = " ".join(sentence.casefold().split())
+            if normalized:
+                host = browser_research.urlsplit(source["url"]).hostname or ""
+                host = host.casefold().rstrip(".")
+                host = host[4:] if host.startswith("www.") else host
+                sentence_hosts.setdefault(normalized, set()).add(host)
+    signals = []
+    for source in sources:
+        matched = sorted(terms & browser_research.topic_terms(source.get("text", "")))
+        host = browser_research.urlsplit(source["url"]).hostname or ""
+        host = host.casefold().rstrip(".")
+        host = host[4:] if host.startswith("www.") else host
+        matching_hosts = set()
+        for sentence in browser_research.re.split(
+                r"(?<=[.!?])\\s+", source.get("text", "")):
+            normalized = " ".join(sentence.casefold().split())
+            if normalized and terms & browser_research.topic_terms(sentence):
+                matching_hosts.update(sentence_hosts.get(normalized, set()))
+        matching_hosts.discard(host)
+        signals.append({
+            "url": source["url"],
+            "matched_topic_terms": matched,
+            "topic_term_count": len(matched),
+            "excerpt_characters": len(source.get("text", "")),
+            "domain_hint": source.get("source_category", "general"),
+            "matching_domains_in_results": len(matching_hosts),
+            "limitations": "Signals describe this search result, not source credibility or factual accuracy.",
+        })
+    return signals
+
 def run(question, search=None):
     """Return structured, cited search excerpts; search is injectable for tests."""
     if not isinstance(question, str) or not question.strip():
@@ -27,8 +65,9 @@ def run(question, search=None):
     evidence = answer != browser_research.NO_EVIDENCE
     disagreements = browser_research.possible_disagreements(
         [{"url": source["url"], "snippet": source["text"]} for source in sources], question)
-    return {"answer": answer, "sources": sources, "evidence": evidence,
-            "possible_disagreements": disagreements,
+    signals = source_signals(sources, question)
+    return {"answer": answer, "sources": sources, "source_signals": signals,
+            "evidence": evidence, "possible_disagreements": disagreements,
             "mode": "Chrome search excerpts (not independently verified)"}
 
 def main():
