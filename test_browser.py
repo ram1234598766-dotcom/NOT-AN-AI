@@ -288,7 +288,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_role("heading", name="Research reader").wait_for()
         self.assertEqual(p.locator("#readerPosition").inner_text(), "Source 1 of 2")
         self.assertTrue(p.locator("#readerPrevious").is_disabled())
-        self.assertFalse(p.locator("#readerNext").is_disabled())
+        self.assertFalse(p.locator("#readerNext").is_disabled(), "reader navigation stayed disabled: position="+p.locator("#readerPosition").inner_text()+"; note="+repr(p.locator("#readerNote").input_value())+"; tags="+repr(p.locator("#readerTags").input_value()))
         p.locator("#readerNote").fill("Draft reading note")
         self.assertTrue(p.locator("#readerNext").is_disabled())
         self.assertTrue(p.locator("#readerClose").is_disabled())
