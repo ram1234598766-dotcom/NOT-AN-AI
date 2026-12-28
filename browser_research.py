@@ -193,10 +193,12 @@ def successful_batches(batches):
             successful.append(batch)
     return successful
 
-async def gather_searches(context, search_queries):
+async def gather_searches(context, search_queries, search_fn=None):
     """Run independent tabs concurrently and retain successful result batches."""
+    if search_fn is None:
+        search_fn = search_tab
     batches = await asyncio.gather(
-        *(search_tab(context, query) for query in search_queries),
+        *(search_fn(context, query) for query in search_queries),
         return_exceptions=True,
     )
     return successful_batches(batches)
