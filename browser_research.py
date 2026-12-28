@@ -55,6 +55,24 @@ def source_url(raw):
     except (ValueError, UnicodeError):
         return ""
 
+def source_category(raw_url):
+    """Classify the registrable host by its public-sector/academic suffix only.
+
+    This is a domain-label hint, not proof that a page is authoritative or accurate.
+    """
+    try:
+        host = urlsplit(raw_url).hostname
+        host = host.casefold().rstrip(".") if host else ""
+    except ValueError:
+        return "general"
+    if any(host == suffix or host.endswith("." + suffix)
+           for suffix in ("gov", "gov.in", "nic.in")):
+        return "government-domain"
+    if any(host == suffix or host.endswith("." + suffix)
+           for suffix in ("edu", "ac.in", "edu.in", "ac.uk")):
+        return "academic-domain"
+    return "general"
+
 def summarize(results, question):
     words = topic_terms(question)
     candidates = []
