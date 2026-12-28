@@ -103,3 +103,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Collection exports now expose independent include/exclude controls for reading notes, source excerpts, and tags. The same selections apply to Markdown and PDF, and the PDF endpoint defaults to including all three for backwards compatibility.
 
 - Saved research library now supports selecting visible search results and applying bulk read/unread status updates. The API validates unique source IDs and applies each batch in one SQLite transaction; failed batches do not partially update progress.
+
+- Saved-source browsing includes a tag filter populated from the current local library. Filtering composes with text search, and bulk selection applies only to currently visible results. Saved-source API responses also include collection membership names, retrieved in one grouped query rather than per-row lookups.
