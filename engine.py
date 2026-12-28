@@ -39,6 +39,6 @@ def respond(q):
  if m and any(c.isdigit() for c in m[1]):
   try: return {'answer':str(calculate(m[1])),'sources':[],'mode':'local calculator'}
   except (ValueError,SyntaxError,ArithmeticError) as e: return {'answer':'Cannot calculate: '+str(e),'sources':[],'mode':'local calculator'}
- if q.casefold().strip(' ?!.') in {'hello','hi','help','what can you do'}:
+ if classify_local_intent(q)=='help':
   return {'answer':'I can calculate arithmetic locally and look up encyclopedia passages online. I do not use a pretrained model or generate original research answers.','sources':[],'mode':'local help'}
  return None
