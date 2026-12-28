@@ -30,6 +30,12 @@ class Tests(unittest.TestCase):
    self.assertNotIn('first',knowledge(c,'/find gravity')['answer'])
    with self.assertRaises(ValueError):knowledge(c,'/learn Y\n'+'x'*18001)
    with self.assertRaises(ValueError):knowledge(c,'/find ')
+ def test_knowledge_case(self):
+  with sqlite3.connect(':memory:') as c:
+   self.assertIn('Saved',knowledge(c,'/LEARN Mixed Case\nGravity pulls objects.')['answer'])
+   self.assertIn('Gravity',knowledge(c,'/FIND gravity')['answer'])
+   self.assertIn('Mixed Case',knowledge(c,'/KNOWLEDGE')['answer'])
+   self.assertIn('Deleted',knowledge(c,'/FORGET Mixed Case')['answer'])
  def test_help(self):self.assertEqual(respond('hello')['sources'],[])
  def test_rank(self):
   p=[{'title':'Gravity','extract':'Gravity attracts objects. Light travels fast.','fullurl':'https://en.wikipedia.org/wiki/Gravity'}]
