@@ -48,3 +48,8 @@ python -m unittest -v test_browser
 ```
 
 The live-backend browser test starts its own Python server with a temporary SQLite database. Confirm all GitHub Actions checks pass on the exact release commit, and back up existing local data before upgrading. These checks do not replace manual review.
+
+
+## HTTP request validation
+
+The local API accepts JSON object bodies up to 100,000 bytes. It rejects unsupported transfer encoding, malformed content lengths, incomplete bodies, invalid JSON and oversized payloads before dispatching an operation. Clients receive a stable machine-readable `code` alongside the human-readable `error`; oversized requests use HTTP 413. The server remains bound to loopback by default.
