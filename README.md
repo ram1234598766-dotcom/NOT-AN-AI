@@ -198,3 +198,8 @@ The Saved sources library includes instant local search across saved titles, web
 ## Research collections
 
 Use **Collections** beside Saved sources to group saved research into named local collections. Create a collection with an optional description, add saved sources, remove individual memberships, or delete a collection. Collection membership and metadata are stored in SQLite; deleting a collection or saved source removes its memberships through foreign-key cascades. Export a collection as Markdown from the browser. The export includes the collection description and each saved source's title, URL, and available note or excerpt. Export is generated locally in the browser and is not uploaded.
+
+
+## Collection search
+
+Inside a research collection, use **Search this collection** to filter its loaded sources instantly by title, URL, personal note, excerpt, or saved tags. The visible-match count updates as you type. Filtering is performed in the browser against the collection already loaded from the local SQLite-backed API; it does not issue additional requests or change collection membership.
