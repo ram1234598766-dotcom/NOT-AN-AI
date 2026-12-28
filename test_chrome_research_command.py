@@ -297,6 +297,38 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertNotIn("localhost", str(refs))
         self.assertIn("does not prove", trail["explicit_citation_trail_note"])
 
+    def test_citation_reference_context_captures_sentence_and_is_bounded(self):
+        from chrome_research_command import explicit_citation_trail
+        sentence = ("The authors describe the protocol in detail and cite "
+                    "DOI 10.9999/underlying.2024 for the original method.")
+        trail = explicit_citation_trail({
+            "url": "https://report.example/summary", "text": sentence,
+        }, [])
+        reference = trail["explicit_citation_references"][0]
+        self.assertIn("describe the protocol", reference["reference_context"])
+        self.assertIn("10.9999/underlying.2024", reference["reference_context"])
+        self.assertIn("original method", reference["reference_context"])
+        self.assertLessEqual(len(reference["reference_context"]), 280)
+
+        long_text = ("Opening context " + ("additional detail " * 40)
+                     + "See https://reference.example/paper for the method. "
+                     + ("closing detail " * 40))
+        long_trail = explicit_citation_trail({
+            "url": "https://report.example/long", "text": long_text,
+        }, [])
+        long_context = long_trail["explicit_citation_references"][0]["reference_context"]
+        self.assertLessEqual(len(long_context), 280)
+        self.assertIn("https://reference.example/paper", long_context)
+
+    def test_citation_context_is_empty_when_excerpt_has_no_reference(self):
+        from chrome_research_command import explicit_citation_trail
+        trail = explicit_citation_trail({
+            "url": "https://report.example/summary",
+            "text": "A research excerpt without any visible citation.",
+        }, [])
+        self.assertEqual(trail["explicit_citation_references"], [])
+        self.assertEqual(trail["explicit_citation_reference_count"], 0)
+
     def test_doi_citation_matches_publisher_result_by_visible_identifier(self):
         from chrome_research_command import explicit_citation_trail
         source = {
