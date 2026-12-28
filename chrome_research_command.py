@@ -55,6 +55,7 @@ def original_record_locator_hint(title, url, text):
     excerpt = " ".join((title + " " + text).split())
     doi_matches = browser_research.re.findall(
         r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", excerpt, flags=browser_research.re.I)
+    doi_matches = [value.rstrip(".,;:)") for value in doi_matches]
     arxiv_matches = browser_research.re.findall(
         r"\barXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?\b", excerpt, flags=browser_research.re.I)
     record_hosts = (
