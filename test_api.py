@@ -226,7 +226,7 @@ class ApiTests(unittest.TestCase):
   self.assertTrue(pdf.endswith(b'%%EOF\n'))
   self.assertIn(b'PDF collection',pdf)
   self.assertIn(b'PDF source',pdf)
-  self.assertIn(b'Tags: science, revision',pdf)
+  self.assertIn(b'Tags: revision, science',pdf)
   with self.assertRaises(urllib.error.HTTPError) as caught:
    urllib.request.urlopen(self.base+'/api/collections/99999/export.pdf',timeout=5)
   self.assertEqual(caught.exception.code,404)
