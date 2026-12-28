@@ -15,7 +15,8 @@ from text_diff import handle as diff_handle
 from text_replace import handle as replace_handle
 from report_export import handle as export_handle
 ROOT=Path(__file__).resolve().parent
-DB=ROOT/'agent.db'
+CONFIG=load_config()
+DB=CONFIG.database_path
 def db():
  c=sqlite3.connect(DB,timeout=10)
  c.execute('PRAGMA journal_mode=WAL')
