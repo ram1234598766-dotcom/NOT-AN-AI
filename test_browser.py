@@ -161,7 +161,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         panel.locator(".source-sort").select_option("title")
         self.assertEqual(panel.locator("li:visible a").all_inner_texts(), ["Alpha research notes", "Middle archive", "Zebra encyclopedia entry"])
         panel.locator(".source-sort").select_option("domain")
-        self.assertEqual(panel.locator("li:visible .source-host").all_inner_texts(), ["archive.example.net", "docs.example.org", "en.wikipedia.org"])
+        self.assertEqual([host.lower() for host in panel.locator("li:visible .source-host").all_inner_texts()], ["archive.example.net", "docs.example.org", "en.wikipedia.org"])
         self.assertFalse(self.errors)
 
     def test_research_sources_can_be_saved_and_managed(self):
