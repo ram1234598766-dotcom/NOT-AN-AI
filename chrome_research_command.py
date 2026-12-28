@@ -142,6 +142,27 @@ def citation_reference_context(text, start, end, max_chars=280):
     return excerpt[:max_chars]
 
 
+def citation_match_basis(reference_url, identifier, candidate):
+    """Describe the observable basis for a citation-to-result match."""
+    candidate_url = candidate.get("url", "")
+    if reference_url and candidate_url:
+        try:
+            if source_key(reference_url) == source_key(candidate_url):
+                return "canonical-url"
+        except ValueError:
+            pass
+    normalized_identifier = (identifier or "").casefold().strip()
+    if normalized_identifier:
+        visible = " ".join((
+            candidate_url,
+            candidate.get("title", ""),
+            candidate.get("text", ""),
+        )).casefold()
+        if normalized_identifier in visible:
+            return "visible-identifier"
+    return "unspecified"
+
+
 def explicit_citation_trail(source, sources):
     """Extract only URLs/identifiers explicitly visible in an excerpt."""
     text = source.get("text", "") if isinstance(source.get("text", ""), str) else ""
@@ -169,6 +190,7 @@ def explicit_citation_trail(source, sources):
                 text, match.start(), match.start() + len(cleaned)),
             "relationship": "explicit-url-in-excerpt",
             "matched_search_result": bool(matched),
+            "match_basis": citation_match_basis(safe_url, "", matched) if matched else "",
             "matched_title": matched.get("title", "") if matched else "",
             "matched_search_result_url": matched.get("url", "") if matched else "",
         })
@@ -188,6 +210,7 @@ def explicit_citation_trail(source, sources):
             "relationship": "doi-identifier-in-excerpt",
             "identifier": identifier,
             "matched_search_result": bool(matched),
+            "match_basis": citation_match_basis(safe_url, identifier, matched) if matched else "",
             "matched_title": matched.get("title", "") if matched else "",
             "matched_search_result_url": matched.get("url", "") if matched else "",
         })
