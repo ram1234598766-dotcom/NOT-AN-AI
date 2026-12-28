@@ -231,3 +231,6 @@ The workspace includes a compact 320–420 CSS-pixel layout: the composer stacks
 ## Request recovery
 
 When a request fails, the workspace preserves the original draft and exposes a **Retry last request** action. Retrying restores the original offline-only choice as well as the text, so the retry does not silently change the request's privacy/network mode. A successful retry clears the recovery action. Users can also edit the preserved draft and submit it as a new request.
+
+
+Conversation history now shows a helpful empty state when there are no conversations, a retry action if the local history request fails, and a more descriptive no-match message for history search. These states are rendered locally and do not alter stored conversations.
