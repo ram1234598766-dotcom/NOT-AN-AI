@@ -24,6 +24,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.page = self.browser.new_page()
         self.errors = []
         self.asks = []
+        self.saved_sources = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.route("**/api/**", self.api)
         self.page.goto(BASE, wait_until="domcontentloaded")
@@ -41,6 +42,18 @@ class WorkspaceBrowserTests(unittest.TestCase):
             data = []
         elif "/api/search" in url:
             data = [{"conversation": 1, "snippet": "Saved arithmetic"}]
+        elif "/api/saved-sources" in url:
+            if request.method == "GET":
+                data = self.saved_sources
+            else:
+                payload = request.post_data_json
+                if payload.get("action") == "delete":
+                    self.saved_sources = [item for item in self.saved_sources if item["id"] != payload.get("id")]
+                    data = {"ok": True, "deleted": True}
+                else:
+                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1}
+                    self.saved_sources = [item]
+                    data = {"ok": True, "source": item}
         elif "/api/ask" in url:
             self.asks.append(request.post_data_json)
             if request.post_data_json.get("q", "").startswith("/research"):
@@ -120,6 +133,21 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(panel.locator("li:visible a").all_inner_texts(), ["Alpha research notes", "Middle archive", "Zebra encyclopedia entry"])
         panel.locator(".source-sort").select_option("domain")
         self.assertEqual(panel.locator("li:visible .source-host").all_inner_texts(), ["archive.example.net", "docs.example.org", "en.wikipedia.org"])
+        self.assertFalse(self.errors)
+
+    def test_research_sources_can_be_saved_and_managed(self):
+        p = self.page
+        p.locator("#input").fill("/research example topic")
+        p.locator("#form button").click()
+        p.get_by_text("Research summary").wait_for()
+        p.locator(".save-source").first.click()
+        p.get_by_role("button", name="Saved locally").wait_for()
+        p.locator("#savedSourcesButton").click()
+        p.get_by_role("heading", name="Saved research sources").wait_for()
+        p.get_by_text("1 source saved locally.").wait_for()
+        self.assertEqual(p.locator("#savedSourcesList a").inner_text(), "Zebra encyclopedia entry")
+        p.locator("#savedSourcesList button").click()
+        p.get_by_text("No saved sources yet. Save a source from a research reply.").wait_for()
         self.assertFalse(self.errors)
 
     def test_mobile_conversation_drawer_open_close_and_focus(self):
