@@ -450,39 +450,6 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_role("button", name="Close").click()
         self.assertFalse(self.errors)
 
-@unittest.skipIf(sync_playwright is None, "Install Playwright to run browser tests")
-class LiveBackendBrowserTests(unittest.TestCase):
-    def test_calculation_persists_after_reload(self):
-        import agent
-        with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "DB", Path(tmp) / "browser.db"):
-            server = agent.BoundedThreadingHTTPServer(("127.0.0.1", 0), agent.Handler, agent.CONFIG.max_concurrent_requests)
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            self.addCleanup(thread.join)
-            self.addCleanup(server.server_close)
-            self.addCleanup(server.shutdown)
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.launch()
-                try:
-                    page = browser.new_page()
-                    errors = []
-                    page.on("pageerror", lambda error: errors.append(str(error)))
-                    page.goto("http://127.0.0.1:" + str(server.server_port))
-                    page.locator("#chats button").first.wait_for()
-                    page.locator("#messages h1").wait_for()
-                    page.locator("#offlineOnly").check()
-                    page.locator("#input").fill("7*8")
-                    page.locator("#form button").click()
-                    page.get_by_text("56", exact=True).wait_for()
-                    page.reload()
-                    page.get_by_text("56", exact=True).wait_for()
-                    self.assertEqual(errors, [])
-                finally:
-                    browser.close()
-
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_narrow_screen_reflow_and_forced_colors(self):
         p = self.page
@@ -518,3 +485,39 @@ if __name__ == "__main__":
         self.assertTrue(p.locator('#retryRequest').is_hidden())
         self.assertEqual(p.locator('#messages').get_attribute('aria-busy'), 'false')
         self.assertFalse(self.errors)
+
+
+@unittest.skipIf(sync_playwright is None, "Install Playwright to run browser tests")
+class LiveBackendBrowserTests(unittest.TestCase):
+    def test_calculation_persists_after_reload(self):
+        import agent
+        with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "DB", Path(tmp) / "browser.db"):
+            server = agent.BoundedThreadingHTTPServer(("127.0.0.1", 0), agent.Handler, agent.CONFIG.max_concurrent_requests)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                try:
+                    page = browser.new_page()
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.goto("http://127.0.0.1:" + str(server.server_port))
+                    page.locator("#chats button").first.wait_for()
+                    page.locator("#messages h1").wait_for()
+                    page.locator("#offlineOnly").check()
+                    page.locator("#input").fill("7*8")
+                    with page.expect_response(lambda response: "/api/ask" in response.url) as response_info:
+                        page.locator("#form button").click()
+                    response = response_info.value
+                    self.assertEqual(response.status, 200, f"Calculator request failed: {response.text()}; page errors: {errors}")
+                    self.assertEqual(response.json()["answer"], "56")
+                    page.get_by_text("56", exact=True).wait_for()
+                    page.reload()
+                    page.get_by_text("56", exact=True).wait_for()
+                    self.assertEqual(errors, [])
+                finally:
+                    browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
