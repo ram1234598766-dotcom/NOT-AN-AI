@@ -298,7 +298,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertIn("Save your changes before closing", p.locator("#readerStatus").inner_text())
         p.locator("#readerSave").click()
         p.get_by_text("Notes saved locally.").wait_for()
-        self.assertFalse(p.locator("#readerNext").is_disabled())
+        self.assertFalse(p.locator("#readerNext").is_disabled(), "reader navigation after save stayed disabled: position="+p.locator("#readerPosition").inner_text()+"; note="+repr(p.locator("#readerNote").input_value())+"; tags="+repr(p.locator("#readerTags").input_value())+"; rows="+repr(p.locator("#savedSourcesList .saved-source:visible").all_inner_texts()))
         p.locator("#readerTags").fill("physics, saved-on-progress")
         p.locator("#readerRead").click()
         p.get_by_text("Marked as read.").wait_for()
