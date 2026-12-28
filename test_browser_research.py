@@ -1,5 +1,6 @@
 import unittest
 import inspect
+import re
 import browser_research
 from browser_research import research
 from unittest.mock import patch
@@ -39,6 +40,14 @@ class BrowserResearchTests(unittest.TestCase):
         duplicate = {"url":"https://example.com/a","query":"second"}
         second = {"url":"https://example.com/b","query":"second"}
         self.assertEqual(browser_research.merge_results([[first],[duplicate,second],[]]), [first,second])
+
+    def test_challenge_pattern_recognizes_common_verification_messages(self):
+        for message in ("Our systems detected unusual traffic", "Please verify you are human",
+                        "CAPTCHA required", "Confirm you are not a robot"):
+            with self.subTest(message=message):
+                self.assertIsNotNone(re.search(browser_research.CHALLENGE_TEXT, message, re.I))
+        self.assertIsNone(re.search(browser_research.CHALLENGE_TEXT,
+                                    "Quantum computing research results", re.I))
 
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
