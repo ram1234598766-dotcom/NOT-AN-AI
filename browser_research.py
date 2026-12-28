@@ -72,7 +72,7 @@ def read_sources(browser, results, max_pages=3):
         finally:
             page.close()
 
-def research(question, limit=3):
+def research(question, limit=3, read_pages=False):
     from playwright.sync_api import sync_playwright
     results, seen = [], set()
     with sync_playwright() as p:
@@ -94,7 +94,8 @@ def research(question, limit=3):
                             results.append({"title": title, "url": url, "query": query, "snippet": snippet})
                 finally:
                     page.close()
-            read_sources(browser, results)
+            if read_pages:
+                read_sources(browser, results)
         finally:
             browser.close()
     return results
@@ -103,5 +104,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("question")
     parser.add_argument("--limit", type=int, choices=range(1, 6), default=3)
+    parser.add_argument("--read-pages", action="store_true", help="Opt in to visiting third-party sources")
     args = parser.parse_args()
-    print(summarize(research(args.question, args.limit), args.question))
+    print(summarize(research(args.question, args.limit, args.read_pages), args.question))
