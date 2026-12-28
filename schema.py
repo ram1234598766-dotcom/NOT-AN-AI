@@ -1,7 +1,7 @@
 """Versioned, backward-compatible SQLite schema initialization."""
 import time
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 def initialize(connection):
@@ -63,6 +63,11 @@ def initialize(connection):
             connection.execute("PRAGMA user_version=5")
         if version < 6:
             connection.execute("PRAGMA user_version=6")
+        message_columns = {row[1] for row in connection.execute("PRAGMA table_info(chat_messages)")}
+        if "comparisons" not in message_columns:
+            connection.execute("ALTER TABLE chat_messages ADD COLUMN comparisons TEXT")
+        if version < 7:
+            connection.execute("PRAGMA user_version=7")
         connection.execute("RELEASE SAVEPOINT schema_init")
         if owned:
             connection.commit()
