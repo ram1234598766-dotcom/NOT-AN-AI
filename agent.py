@@ -9,6 +9,7 @@ from planner import report as plan_report
 from document_tools import handle as document_handle
 from document_diagnostics import handle as diagnostics_handle
 from text_tools import handle as text_handle
+from text_diff import handle as diff_handle
 from report_export import handle as export_handle
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'agent.db'
@@ -76,7 +77,7 @@ def answer(q):
  with db() as c:
   if force_research:result=None
   elif q.casefold().startswith(('/learn ','/forget ','/find ')) or q.casefold()=='/knowledge':result=knowledge_handle(c,q)
-  else:result=export_handle(q) or document_handle(q) or diagnostics_handle(q) or text_handle(q) or respond(q) or knowledge_handle(c,q)
+  else:result=export_handle(q) or document_handle(q) or diagnostics_handle(q) or diff_handle(q) or text_handle(q) or respond(q) or knowledge_handle(c,q)
  if result is not None:return result
  if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
  try:
