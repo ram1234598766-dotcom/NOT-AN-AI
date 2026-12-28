@@ -83,10 +83,16 @@ def render(title, description="", sources=None):
         note = source.get("note", "")
         excerpt = source.get("text", "")
         tags = source.get("tags", [])
+        provenance = source.get("provenance", {})
         if not all(isinstance(value, str) for value in (source_title, url, note, excerpt)):
             raise ValueError("Source fields must be text")
         if not isinstance(tags, list) or any(not isinstance(tag, str) for tag in tags):
             raise ValueError("Source tags must be a list of text values")
+        if not isinstance(provenance, dict) or any(not isinstance(key, str) for key in provenance):
+            raise ValueError("Source provenance must be an object")
+        provenance_fields = (("query", "Research query"), ("retrieved_at", "Retrieved"), ("published_at", "Published"), ("snippet_origin", "Excerpt origin"), ("source_category", "Domain category"))
+        if any(key in provenance and provenance[key] is not None and (not isinstance(provenance[key], str) or len(provenance[key]) > 300) for key, _ in provenance_fields):
+            raise ValueError("Source provenance fields must be short text values")
         if len(source_title) > 240 or len(url) > 2048 or len(note) > 4000 or len(excerpt) > 1000 or len(tags) > 12:
             raise ValueError("A source exceeds the supported export limits")
         write("%s. %s" % (index, source_title), 12, True, 76, 3)
@@ -94,6 +100,10 @@ def render(title, description="", sources=None):
             write("URL: " + url, 9, False, 94, 2)
         if tags:
             write("Tags: " + ", ".join(tags), 9, False, 94, 2)
+        for key, label in provenance_fields:
+            value = provenance.get(key)
+            if value:
+                write(label + ": " + value.replace("\\r", " ").replace("\\n", " "), 9, False, 94, 2)
         if note.strip():
             write("Reading notes: " + note.strip(), 10, False, 88, 3)
         if excerpt.strip():
