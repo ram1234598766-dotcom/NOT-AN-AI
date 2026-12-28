@@ -1,0 +1,29 @@
+import re
+from engine import terms
+def init(c):
+ c.execute('CREATE TABLE IF NOT EXISTS knowledge(id INTEGER PRIMARY KEY,title TEXT UNIQUE NOT NULL,body TEXT NOT NULL)')
+def handle(c,q):
+ init(c)
+ if q.startswith('/learn '):
+  title,sep,body=q[7:].partition('\n')
+  if not sep or not title.strip() or not body.strip() or len(title)>100:raise ValueError('Use /learn title followed by a newline and text')
+  c.execute('INSERT INTO knowledge(title,body) VALUES(?,?) ON CONFLICT(title) DO UPDATE SET body=excluded.body',(title.strip(),body.strip()))
+  return {'answer':'Saved locally: '+title.strip(),'sources':[],'mode':'local knowledge'}
+ if q=='/knowledge':
+  rows=c.execute('SELECT title FROM knowledge ORDER BY title').fetchall()
+  return {'answer':'Saved documents:\n'+'\n'.join(x[0] for x in rows) if rows else 'No documents saved.','sources':[],'mode':'local knowledge'}
+ if q.startswith('/forget '):
+  title=q[8:].strip()
+  n=c.execute('DELETE FROM knowledge WHERE title=?',(title,)).rowcount
+  return {'answer':'Deleted: '+title if n else 'Document not found.','sources':[],'mode':'local knowledge'}
+ query=q[6:].strip() if q.startswith('/find ') else q
+ words=terms(query); matches=[]
+ for title,body in c.execute('SELECT title,body FROM knowledge'):
+  for line in re.split(r'\n+|(?<=[.!?])\s+',body):
+   score=len(words & terms(line))
+   if score:matches.append((score,title,line))
+ if matches:
+  matches.sort(key=lambda x:-x[0]); best=matches[:5]
+  return {'answer':'Local document matches:\n'+'\n'.join(t+': '+line for _,t,line in best),'sources':[{'title':t,'text':line,'url':''} for _,t,line in best],'mode':'local knowledge'}
+ if q.startswith('/find '):return {'answer':'No local document matches.','sources':[],'mode':'local knowledge'}
+ return None
