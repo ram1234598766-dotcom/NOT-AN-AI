@@ -308,7 +308,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(signal["explicit_citation_reference_count"], 1)
         self.assertEqual(
             signal["explicit_citation_references"][0]["relationship"],
-            "doi-identifier-in-excerpt",
+            "explicit-url-in-excerpt",
         )
         self.assertIn("does not prove", signal["explicit_citation_trail_note"])
 
