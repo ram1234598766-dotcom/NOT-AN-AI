@@ -2,6 +2,7 @@ import argparse,json,sqlite3,time,urllib.parse,urllib.request
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from engine import respond,rank
+import update_api
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'agent.db'
 def db():
@@ -34,6 +35,8 @@ class Handler(BaseHTTPRequestHandler):
   self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path)
+  if path.path=='/api/update':
+   return self.json(update_api.check())
   if path.path=='/':
    raw=(ROOT/'index.html').read_bytes()
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'");self.end_headers();self.wfile.write(raw)
@@ -50,13 +53,17 @@ class Handler(BaseHTTPRequestHandler):
   else:self.json({'error':'Not found'},404)
  def do_POST(self):
   path=urllib.parse.urlsplit(self.path).path
-  if path not in ('/api/ask','/api/conversations','/api/delete'):return self.json({'error':'Not found'},404)
+  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.json({'error':'Not found'},404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.json({'error':'Origin rejected'},403)
   try:
    n=int(self.headers.get('Content-Length','0'))
    if not 0<n<=20000:raise ValueError('Invalid request size')
    data=json.loads(self.rfile.read(n))
    if not isinstance(data,dict):raise ValueError('Expected a JSON object')
+   if path=='/api/update/apply':
+    if self.headers.get('Origin')!='http://'+self.headers.get('Host',''):return self.json({'error':'Browser origin required'},403)
+    result=update_api.apply(data.get('sha'))
+    return self.json(result,200 if result['ok'] else 409)
    if path=='/api/conversations':
     with db() as c:cid=c.execute('INSERT INTO conversations(title,created) VALUES(?,?)',('New conversation',time.time())).lastrowid
     return self.json({'id':cid,'title':'New conversation'})
