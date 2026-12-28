@@ -205,3 +205,12 @@ Reproducible release verification commands are documented in README.md. The base
 - Normalized external source records at the orchestration boundary to the typed `title` / `url` / `text` contract.
 - Added regression tests for registry wiring, forced command dispatch and offline local execution.
 - GitHub Actions validation is pending for this integration commit; do not treat it as verified until all workflows pass.
+
+
+## Runtime tool discovery endpoint
+
+- Added a read-only registry metadata method that returns tool IDs and network policy without exposing handler callables.
+- Added `GET /api/tools` and `GET /api/v1/tools` backed by the actual runtime dispatcher registry.
+- Added API tests for response shape, offline/online policy and handler non-disclosure.
+- Documented the distinction between descriptive capability areas and registered executable tools.
+- CI status is pending for this addition.
