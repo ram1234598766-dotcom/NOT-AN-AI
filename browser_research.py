@@ -187,18 +187,21 @@ def successful_batches(batches):
     """Keep successful tab results without hiding cancellation or process failures."""
     return [batch for batch in batches if isinstance(batch, list)]
 
+async def gather_searches(context, search_queries):
+    """Run independent tabs concurrently and retain successful result batches."""
+    batches = await asyncio.gather(
+        *(search_tab(context, query) for query in search_queries),
+        return_exceptions=True,
+    )
+    return successful_batches(batches)
+
 async def _research_async(question, limit=3, read_pages=False):
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel="chrome", headless=False)
         try:
             context = await browser.new_context(service_workers="block")
-            batches = await asyncio.gather(
-                *(search_tab(context, q) for q in queries(question, limit)),
-                return_exceptions=True,
-            )
-            # One failed tab must not discard successful independent searches.
-            batches = successful_batches(batches)
+            batches = await gather_searches(context, queries(question, limit))
             results = merge_results(batches)
             if read_pages:
                 await read_sources(context, results)
