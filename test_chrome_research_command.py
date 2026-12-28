@@ -291,6 +291,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
         refs = trail["explicit_citation_references"]
         self.assertEqual(len(refs), 3)
         self.assertTrue(refs[0]["matched_search_result"])
+        self.assertEqual(refs[0]["match_basis"], "canonical-url")
         self.assertEqual(refs[0]["relationship"], "explicit-url-in-excerpt")
         self.assertEqual(refs[1]["relationship"], "explicit-url-in-excerpt")
         self.assertEqual(refs[2]["relationship"], "doi-identifier-in-excerpt")
@@ -346,6 +347,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertTrue(reference["matched_search_result"])
         self.assertEqual(reference["matched_title"], "Underlying research article")
         self.assertEqual(reference["matched_search_result_url"], publisher_result["url"])
+        self.assertEqual(reference["match_basis"], "visible-identifier")
 
     def test_explicit_citation_trail_is_attached_to_source_evidence(self):
         rows = [{
