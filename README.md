@@ -196,6 +196,11 @@ On narrow screens, the conversation list opens as a slide-in drawer with a dimme
 Research replies group validated HTTP(S) references in a collapsible Sources panel. Each entry shows its title, host, and a short excerpt when supplied by the research provider. Users can filter the list by title or hostname and sort by original order, title, or website. Links open in a separate tab with `noopener noreferrer`; malformed URLs and unsupported schemes are omitted. The UI displays provider-supplied excerpts as evidence context, not as independently verified claims.
 
 
+### Research provenance and citation trails
+
+Research results expose descriptive coverage and provenance hints, including the query terms found in excerpts, distinct result domains, excerpt origins, and cautious domain/material-type labels. These are inspection aids, not quality scores or proof of source authority. The interface also identifies explicit HTTPS URLs and DOI identifiers visible in excerpts, explains whether a returned result matched by canonical URL or visible identifier, and shows a bounded set of matching-result details. At most eight visible references are shown per excerpt; the full detected count and omitted count remain available in source metadata and saved-source provenance. Multiple matching results are a retrieval-visibility count, not independent corroboration. None of these heuristics verifies bibliographic validity, claim support, peer review, primary-source status, or accuracy; inspect the linked material before relying on it.
+
+
 ## Saved research sources
 
 Use **Save source** on a research result to keep its title, validated HTTP(S) URL, and excerpt in the local SQLite database. Open **Saved sources** in the workspace toolbar to revisit or remove saved entries. Duplicate URLs update the existing entry; the library is local to this installation and is not synchronized to a cloud service.
