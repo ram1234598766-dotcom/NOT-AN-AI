@@ -99,14 +99,7 @@ def citation_target_match(reference_url, identifier, sources):
                     return candidate
             except ValueError:
                 pass
-        if not normalized_identifier:
-            continue
-        visible = " ".join((
-            candidate_url,
-            candidate.get("title", ""),
-            candidate.get("text", ""),
-        )).casefold()
-        if normalized_identifier in visible:
+        if citation_identifier_visible(normalized_identifier, candidate):
             return candidate
     return None
 
@@ -142,6 +135,26 @@ def citation_reference_context(text, start, end, max_chars=280):
     return excerpt[:max_chars]
 
 
+def citation_identifier_visible(identifier, candidate):
+    """Match an identifier as a complete token, not a substring of another ID."""
+    normalized = (identifier or "").casefold().strip()
+    if not normalized or not isinstance(candidate, dict):
+        return False
+    visible = " ".join(
+        value for value in (
+            candidate.get("url", ""),
+            candidate.get("title", ""),
+            candidate.get("text", ""),
+        ) if isinstance(value, str)
+    )
+    pattern = (
+        r"(?<![A-Z0-9])" + browser_research.re.escape(normalized)
+        + r"(?![A-Z0-9])"
+    )
+    return bool(browser_research.re.search(
+        pattern, visible, flags=browser_research.re.I))
+
+
 def citation_match_basis(reference_url, identifier, candidate):
     """Describe the observable basis for a citation-to-result match."""
     candidate_url = candidate.get("url", "")
@@ -151,15 +164,8 @@ def citation_match_basis(reference_url, identifier, candidate):
                 return "canonical-url"
         except ValueError:
             pass
-    normalized_identifier = (identifier or "").casefold().strip()
-    if normalized_identifier:
-        visible = " ".join((
-            candidate_url,
-            candidate.get("title", ""),
-            candidate.get("text", ""),
-        )).casefold()
-        if normalized_identifier in visible:
-            return "visible-identifier"
+    if citation_identifier_visible(identifier, candidate):
+        return "visible-identifier"
     return "unspecified"
 
 
