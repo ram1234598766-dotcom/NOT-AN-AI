@@ -133,6 +133,9 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path)
   route=normalize_api_path(path.path)
+  if route=='/api/tools':
+   tools=TOOL_REGISTRY.metadata()
+   return self.json({'tools':tools,'count':len(tools)})
   if route=='/api/capabilities':
    return self.json({'capabilities':list_capabilities(),'count':len(list_capabilities())})
   if route=='/api/health':
