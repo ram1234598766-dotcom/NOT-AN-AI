@@ -62,7 +62,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item["read_at"] = 2 if payload.get("read") else None
                     if "tags" in payload:
                         item["tags"] = payload["tags"]
-                    data = {"ok": True, "source": item}
+                    data = {"ok": True, "source": {**item, "id": str(item["id"])}}
                 else:
                     item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": [], "collections": []}
                     self.saved_sources = [item]
@@ -298,6 +298,10 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertIn("Save your changes before closing", p.locator("#readerStatus").inner_text())
         p.locator("#readerSave").click()
         p.get_by_text("Notes saved locally.").wait_for()
+        self.assertFalse(p.locator("#readerNext").is_disabled())
+        p.locator("#readerRead").click()
+        p.get_by_text("Marked as read.").wait_for()
+        self.assertEqual(p.locator("#readerPosition").inner_text(), "Source 1 of 2")
         self.assertFalse(p.locator("#readerNext").is_disabled())
         p.locator("#readerNext").click()
         self.assertEqual(p.locator("#readerPosition").inner_text(), "Source 2 of 2")
