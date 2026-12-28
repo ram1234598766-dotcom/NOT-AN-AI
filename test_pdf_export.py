@@ -99,6 +99,27 @@ class PdfExportTests(unittest.TestCase):
             offset = int(line[:10])
             self.assertTrue(pdf[offset:].startswith(("%d 0 obj" % number).encode("ascii")))
 
+    def test_unsafe_source_and_citation_urls_remain_text_only(self):
+        unsafe_source = "https://example.org/source with space"
+        unsafe_citation = "http://insecure.example/reference"
+        safe_citation = "https://example.org/safe-reference"
+        pdf = render("Unsafe links", sources=[{
+            "title": "Source",
+            "url": unsafe_source,
+            "provenance": {"evidence_signal": {
+                "explicit_citation_references": [
+                    {"url": unsafe_citation},
+                    {"url": safe_citation},
+                ],
+            }},
+        }])
+        self.assertIn(unsafe_source.encode("ascii"), pdf)
+        self.assertIn(unsafe_citation.encode("ascii"), pdf)
+        self.assertNotIn(b"/URI (" + unsafe_source.encode("ascii") + b")", pdf)
+        self.assertNotIn(b"/URI (" + unsafe_citation.encode("ascii") + b")", pdf)
+        self.assertIn(b"/URI (" + safe_citation.encode("ascii") + b")", pdf)
+        self.assertEqual(pdf.count(b"/Subtype /Link"), 1)
+
     def test_pdf_link_url_rejects_unsafe_destinations(self):
         for value in ("http://example.org", "javascript:alert(1)",
                       "https://user:pass@example.org/path",
