@@ -109,8 +109,10 @@ def summarize(results, question):
         content_terms = topic_terms(item["sentence"])
         detail = min(len(content_terms), 40)
         length_band = min(len(item["sentence"]), 240)
-        return (-item["score"], -detail, -length_band,
-                -len(item["hosts"]), item["sentence"].casefold())
+        # Distinct-host recurrence is a weak diversity signal, so use it only
+        # after topical coverage and detail, but before sentence length.
+        return (-item["score"], -detail, -len(item["hosts"]),
+                -length_band, item["sentence"].casefold())
 
     candidates = sorted(grouped.values(), key=evidence_rank)
     output = []
