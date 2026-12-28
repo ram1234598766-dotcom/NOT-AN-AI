@@ -238,6 +238,17 @@ class Handler(BaseHTTPRequestHandler):
       cursor=c.execute('DELETE FROM saved_sources WHERE id=?',(source_id,))
       deleted=cursor.rowcount==1
      return self.json({'ok':True,'deleted':deleted})
+    if action=='bulk-progress':
+     ids=data.get('ids')
+     read=data.get('read')
+     if not isinstance(ids,list) or not 1<=len(ids)<=100 or any(type(source_id) is not int or source_id<1 for source_id in ids) or len(set(ids))!=len(ids):raise ValueError('Select 1 to 100 unique saved source IDs')
+     if type(read) is not bool:raise ValueError('Read status must be true or false')
+     with db() as c:
+      placeholders=','.join('?' for _ in ids)
+      found={row[0] for row in c.execute(f'SELECT id FROM saved_sources WHERE id IN ({placeholders})',ids).fetchall()}
+      if found!=set(ids):return self.error('saved_source_not_found','One or more saved sources were not found',404)
+      c.execute(f'UPDATE saved_sources SET read_at=? WHERE id IN ({placeholders})',[time.time() if read else None,*ids])
+     return self.json({'ok':True,'updated':len(ids),'read':read})
     if action=='update':
      source_id=data.get('id')
      note=data.get('note','')
