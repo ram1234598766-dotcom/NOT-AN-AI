@@ -1,5 +1,5 @@
 import unittest
-from document_tools import extract, compare
+from document_tools import extract, compare, ranked, handle
 from agent import answer
 
 class DocumentTests(unittest.TestCase):
@@ -14,5 +14,13 @@ class DocumentTests(unittest.TestCase):
     def test_offline(self):
         result=answer('/offline /extract cats\nCats sleep. Dogs run.')
         self.assertEqual(result['answer'],'Cats sleep.')
+    def test_rare_term(self):
+        matches=ranked('Cats sleep. Cats play. Cats nap. Quasars shine.','cats quasars')
+        self.assertEqual(matches[0][1],3)
+    def test_citation(self):
+        result=handle('/evidence dogs\nCats sleep. Dogs run.')
+        self.assertEqual(result['answer'],'[Sentence 2] Dogs run.')
+    def test_no_match(self):
+        self.assertEqual(ranked('Cats sleep.','dogs'),[])
 
 if __name__=='__main__':unittest.main()
