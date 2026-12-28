@@ -186,6 +186,33 @@ class ApiTests(unittest.TestCase):
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/collections'),[])
 
+ def test_collection_bulk_tagging_is_atomic_and_scoped(self):
+  sources=[self.call('/api/saved-sources',{'title':'Bulk '+str(i),'url':'https://example.org/bulk-'+str(i)})['source'] for i in range(2)]
+  collection_id=self.call('/api/collections',{'name':'Bulk tags'})['id']
+  for source in sources:self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
+  result=self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,'source_ids':[s['id'] for s in sources],'tag':'  Exam   Prep ','operation':'add'})
+  self.assertEqual(result['count'],2)
+  self.assertEqual([item['tags'] for item in result['updated']],[['exam prep'],['exam prep']])
+  self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,'source_ids':[sources[0]['id']],'tag':'exam prep','operation':'remove'})
+  rows=self.call('/api/collections')[0]['sources']
+  self.assertEqual(rows[0]['tags'],[])
+  self.assertEqual(rows[1]['tags'],['exam prep'])
+  outside=self.call('/api/saved-sources',{'title':'Outside','url':'https://example.org/outside'})['source']
+  with self.assertRaises(urllib.error.HTTPError) as caught:
+   self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,'source_ids':[outside['id']],'tag':'bad'})
+  self.assertEqual(caught.exception.code,400)
+  for invalid in (
+   {'source_ids':[],'tag':'ok'},
+   {'source_ids':[sources[0]['id']]*2,'tag':'ok'},
+   {'source_ids':[True],'tag':'ok'},
+   {'source_ids':[sources[0]['id']],'tag':'x'*33},
+   {'source_ids':[sources[0]['id']],'tag':'ok','operation':'replace'},
+  ):
+   with self.subTest(invalid=invalid):
+    with self.assertRaises(urllib.error.HTTPError) as caught:
+     self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,**invalid})
+    self.assertEqual(caught.exception.code,400)
+
  def test_research_collection_names_are_unique(self):
   first=self.call('/api/collections',{'name':'Unique name'})['id']
   with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/collections',{'name':'Unique name'})
