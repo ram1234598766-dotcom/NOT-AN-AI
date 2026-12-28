@@ -228,10 +228,10 @@ class Handler(BaseHTTPRequestHandler):
    with db() as c:
     collection=c.execute('SELECT name,description FROM research_collections WHERE id=?',(collection_id,)).fetchone()
     if not collection:return self.error('collection_not_found','Collection not found',404)
-    rows=c.execute('''SELECT s.id,s.title,s.url,s.note,s.excerpt FROM collection_sources cs
+    rows=c.execute('''SELECT s.id,s.title,s.url,s.note,s.excerpt,s.provenance FROM collection_sources cs
       JOIN saved_sources s ON s.id=cs.source_id
       WHERE cs.collection_id=? ORDER BY cs.added,s.id''',(collection_id,)).fetchall()
-    sources=[{'title':title,'url':url,'note':note,'text':excerpt,'tags':_saved_source_tags(c,source_id)} for source_id,title,url,note,excerpt in rows]
+    sources=[{'title':title,'url':url,'note':note,'text':excerpt,'provenance':_source_provenance(provenance),'tags':_saved_source_tags(c,source_id)} for source_id,title,url,note,excerpt,provenance in rows]
    options=urllib.parse.parse_qs(path.query)
    include_notes=options.get('notes',['1'])[-1]!='0'
    include_excerpts=options.get('excerpts',['1'])[-1]!='0'
