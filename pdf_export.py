@@ -95,9 +95,67 @@ def render(title, description="", sources=None):
             raise ValueError("Source provenance fields must be short text values")
         evidence = provenance.get("evidence_signal")
         if evidence is not None:
-            allowed_evidence = {"claim_type", "classification_basis", "note", "publication_date_assessment", "publication_date_note", "excerpt_assessment"}
-            if not isinstance(evidence, dict) or set(evidence) - allowed_evidence or any(not isinstance(value, str) or len(value) > 500 for value in evidence.values()):
+            allowed_evidence = {
+                "claim_type", "classification_basis", "note",
+                "publication_date_assessment", "publication_date_note",
+                "excerpt_assessment", "explicit_citation_references",
+                "explicit_citation_reference_count",
+                "explicit_citation_references_omitted",
+                "explicit_citation_trail_note",
+            }
+            if not isinstance(evidence, dict) or set(evidence) - allowed_evidence:
                 raise ValueError("Source evidence signal is invalid")
+            for key, value in evidence.items():
+                if key in ("explicit_citation_references", "explicit_citation_reference_count", "explicit_citation_references_omitted"):
+                    continue
+                if not isinstance(value, str) or len(value) > 500:
+                    raise ValueError("Source evidence signal is invalid")
+            references = evidence.get("explicit_citation_references", [])
+            if not isinstance(references, list) or len(references) > 8:
+                raise ValueError("Citation references must be a list of up to eight entries")
+            if any(not isinstance(value, int) or isinstance(value, bool) or value < 0
+                   for key in ("explicit_citation_reference_count", "explicit_citation_references_omitted")
+                   for value in ([evidence[key]] if key in evidence else [])):
+                raise ValueError("Citation reference counts must be non-negative integers")
+            for reference in references:
+                allowed_reference = {
+                    "url", "identifier", "relationship", "reference_context",
+                    "matched_search_result_count", "matched_search_result_domains",
+                    "matched_search_results", "matched_search_result", "match_basis",
+                    "matched_title", "matched_search_result_url",
+                }
+                if not isinstance(reference, dict) or set(reference) - allowed_reference:
+                    raise ValueError("Citation reference entry is invalid")
+                text_fields = allowed_reference - {
+                    "matched_search_result_count", "matched_search_result_domains",
+                    "matched_search_results", "matched_search_result",
+                }
+                if any(not isinstance(reference.get(key, ""), str) or len(reference.get(key, "")) > limit
+                       for key, limit in (
+                           ("url", 2048), ("identifier", 300), ("relationship", 100),
+                           ("reference_context", 280), ("match_basis", 100),
+                           ("matched_title", 240), ("matched_search_result_url", 2048),
+                       )):
+                    raise ValueError("Citation reference text is invalid")
+                if any(key in reference and not isinstance(reference[key], str)
+                       for key in text_fields):
+                    raise ValueError("Citation reference text is invalid")
+                match_count = reference.get("matched_search_result_count", 0)
+                if not isinstance(match_count, int) or isinstance(match_count, bool) or match_count < 0:
+                    raise ValueError("Citation match count is invalid")
+                domains = reference.get("matched_search_result_domains", [])
+                matches = reference.get("matched_search_results", [])
+                if (not isinstance(domains, list) or len(domains) > 5
+                        or any(not isinstance(domain, str) or len(domain) > 253 for domain in domains)):
+                    raise ValueError("Citation match domains are invalid")
+                if not isinstance(matches, list) or len(matches) > 5:
+                    raise ValueError("Citation match details are invalid")
+                for match in matches:
+                    if (not isinstance(match, dict)
+                            or set(match) - {"title", "url", "domain", "match_basis"}
+                            or any(not isinstance(match.get(key, ""), str) or len(match.get(key, "")) > limit
+                                   for key, limit in (("title", 240), ("url", 2048), ("domain", 253), ("match_basis", 100)))):
+                        raise ValueError("Citation match detail is invalid")
         if len(source_title) > 240 or len(url) > 2048 or len(note) > 4000 or len(excerpt) > 1000 or len(tags) > 12:
             raise ValueError("A source exceeds the supported export limits")
         write("%s. %s" % (index, source_title), 12, True, 76, 3)
@@ -114,6 +172,33 @@ def render(title, description="", sources=None):
                 value = evidence.get(key)
                 if value:
                     write(label + ": " + " ".join(value.split()), 9, False, 94, 2)
+            references = evidence.get("explicit_citation_references", [])
+            if references:
+                write("Explicit references visible in excerpt (not verified citations):", 9, True, 88, 2)
+                for reference_index, reference in enumerate(references, 1):
+                    target = reference.get("url") or reference.get("identifier") or "Unspecified reference"
+                    write("Visible reference %d: %s" % (reference_index, target), 9, False, 88, 2)
+                    if reference.get("reference_context"):
+                        write("Excerpt context: " + reference["reference_context"], 8, False, 94, 2)
+                    matches = reference.get("matched_search_results", [])
+                    if matches:
+                        for match in matches:
+                            detail = match.get("title") or match.get("url") or "Candidate search result"
+                            if match.get("url"):
+                                detail += " — " + match["url"]
+                            if match.get("match_basis"):
+                                detail += " (matched by " + match["match_basis"] + ")"
+                            write("Candidate result: " + detail, 8, False, 94, 2)
+                    elif reference.get("matched_search_result_url"):
+                        write("Candidate result: " + reference.get("matched_title", "Untitled")
+                              + " — " + reference["matched_search_result_url"], 8, False, 94, 2)
+                omitted = evidence.get("explicit_citation_references_omitted", 0)
+                total = evidence.get("explicit_citation_reference_count", len(references))
+                if omitted:
+                    write("%d additional visible reference(s) omitted from this compact list (%d detected)." % (omitted, total), 8, False, 94, 2)
+                trail_note = evidence.get("explicit_citation_trail_note", "")
+                if trail_note:
+                    write("Citation-trail limitation: " + " ".join(trail_note.split()), 8, False, 94, 2)
         if note.strip():
             write("Reading notes: " + note.strip(), 10, False, 88, 3)
         if excerpt.strip():
