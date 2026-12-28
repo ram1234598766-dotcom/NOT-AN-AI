@@ -170,3 +170,7 @@ The responsive research workspace uses a calm technical-research visual system w
 ## Keyboard command palette
 
 Press **Ctrl+K** (or **⌘K** on macOS) anywhere in the workspace to open the searchable Quick actions palette. Search for a command or workspace tool, select it to place its command prefix in the composer, and continue editing before sending. Escape closes the palette. This is a local UI interaction and does not submit a request by itself.
+
+## Connection visibility
+
+The header distinguishes **Local service** readiness (checked through the local SQLite-backed /api/health endpoint) from the browser's **Network** flag. The browser flag is only the browser's online/offline hint; it does not prove that a public website is reachable. Successful local API requests also restore the local-service indicator. This status display does not send conversation content.
