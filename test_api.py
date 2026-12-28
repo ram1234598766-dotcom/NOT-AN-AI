@@ -75,4 +75,15 @@ class ApiTests(unittest.TestCase):
    c.execute('DELETE FROM chat_messages');c.execute('DELETE FROM conversations');c.execute('INSERT INTO messages VALUES (?,?)',('user','legacy'))
   with agent.db() as c:self.assertEqual(c.execute('SELECT content FROM chat_messages').fetchall(),[('legacy',)])
   with agent.db() as c:self.assertEqual(c.execute('SELECT count(*) FROM chat_messages').fetchone()[0],1)
+ def test_health_endpoint_reports_database_readiness(self):
+  self.assertEqual(self.call('/api/health'),{'ok':True,'service':'not-an-ai','database':'ok'})
+  self.assertEqual(self.call('/api/v1/health'),{'ok':True,'service':'not-an-ai','database':'ok'})
+ def test_versioned_api_aliases_preserve_existing_behavior(self):
+  created=self.call('/api/v1/conversations',{})
+  cid=created['id']
+  result=self.call('/api/v1/ask',{'q':'6*7','conversation':cid})
+  self.assertEqual(result['answer'],'42')
+  history=self.call('/api/v1/history?conversation='+str(cid))
+  self.assertEqual([row['content'] for row in history],['6*7','42'])
+  self.assertEqual(self.call('/api/conversations')[0]['id'],cid)
 if __name__=='__main__':unittest.main()
