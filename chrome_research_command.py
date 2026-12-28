@@ -1,7 +1,7 @@
 """Explicit, local-only Chrome research command. Never imported by HTTP server."""
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import urlsplit
 import browser_research
 
@@ -49,6 +49,27 @@ def near_duplicate_domains(source, sources, threshold=0.85):
                 break
     return len(matches)
 
+def publication_date_signal(value, today=None):
+    """Describe an ISO publication date without treating recency as credibility."""
+    if not isinstance(value, str) or not value.strip():
+        return {"publication_age_days": None, "publication_date_assessment": "not-provided"}
+    try:
+        published = date.fromisoformat(value.strip()[:10])
+    except (TypeError, ValueError):
+        return {"publication_age_days": None, "publication_date_assessment": "unparseable"}
+    current = today or date.today()
+    age = (current - published).days
+    if age < 0:
+        assessment = "future-dated"
+    elif age <= 30:
+        assessment = "within-30-days"
+    elif age <= 365:
+        assessment = "within-one-year"
+    else:
+        assessment = "older-than-one-year"
+    return {"publication_age_days": age, "publication_date_assessment": assessment}
+
+
 def source_signals(sources, question):
     """Expose observable research signals; deliberately do not score trustworthiness."""
     terms = browser_research.topic_terms(question)
@@ -87,6 +108,8 @@ def source_signals(sources, question):
                 "low-topic-overlap"
             ),
             "domain_hint": source.get("source_category", "general"),
+            **publication_date_signal((source.get("provenance") or {}).get("published_at")),
+            "publication_date_note": "Publication dates may be missing, unparseable, or supplied by search metadata; recency is not a measure of credibility or accuracy.",
             "matching_domains_in_results": len(matching_hosts),
             "near_duplicate_excerpt_domains": near_duplicate_domains(source, sources),
             "similarity_note": "Near-duplicate matches use token Jaccard similarity >= 0.85 across excerpts; this is a heuristic, not proof of copying or source independence.",
