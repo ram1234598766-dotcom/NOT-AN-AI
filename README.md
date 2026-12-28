@@ -133,3 +133,8 @@ Incoming POST bodies are parsed by `http_validation.py`. The parser rejects unsu
 ## Bounded HTTP concurrency
 
 The local server limits simultaneous request handlers to protect memory and SQLite under bursts. The default is 8 concurrent requests; configure `NOT_AN_AI_MAX_CONCURRENT_REQUESTS` to an integer from 1 to 64. Excess connections receive HTTP 503 with the stable `server_busy` error code and can retry. Shutdown waits for active handlers.
+
+
+## API routing structure
+
+Versioned API aliases are normalized by the small `api_routes.py` module before existing handlers run. This keeps legacy `/api/*` routes and `/api/v1/*` aliases consistent while routing logic is separated incrementally. Route normalization has isolated unit tests.
