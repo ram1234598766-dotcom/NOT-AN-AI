@@ -184,7 +184,9 @@ def main():
  p=argparse.ArgumentParser()
  p.add_argument('--port',type=valid_port,default=CONFIG.port,help='local HTTP port (0 selects an available port)')
  args=p.parse_args()
- log_handler=logging.StreamHandler(sys.stderr)\n log_handler.setFormatter(JsonLogFormatter())\n logging.basicConfig(level=getattr(logging,CONFIG.log_level),handlers=[log_handler],force=True)
+ log_handler=logging.StreamHandler(sys.stderr)
+ log_handler.setFormatter(JsonLogFormatter())
+ logging.basicConfig(level=getattr(logging,CONFIG.log_level),handlers=[log_handler],force=True)
  with db():pass
  with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
   server.daemon_threads=False
