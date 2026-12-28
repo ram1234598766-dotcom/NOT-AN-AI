@@ -71,6 +71,23 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(assessments["https://relevant.example/a"], "topic-relevant")
         self.assertEqual(assessments["https://weak.example/a"], "low-topic-overlap")
 
+
+    def test_near_duplicate_excerpt_domains_are_reported_separately(self):
+        rows = [
+            {"title": "A", "url": "https://one.example/a",
+             "snippet": "Quantum computing systems rely on quantum bits and quantum gates for information processing."},
+            {"title": "B", "url": "https://two.example/b",
+             "snippet": "Quantum computing systems rely on quantum bits and quantum gates for information processing today."},
+            {"title": "C", "url": "https://three.example/c",
+             "snippet": "Quantum computing research explores entirely different algorithms and hardware architectures."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        signals = {item["url"]: item for item in result["source_signals"]}
+        self.assertEqual(signals["https://one.example/a"]["near_duplicate_excerpt_domains"], 1)
+        self.assertEqual(signals["https://two.example/b"]["near_duplicate_excerpt_domains"], 1)
+        self.assertEqual(signals["https://three.example/c"]["near_duplicate_excerpt_domains"], 0)
+        self.assertIn("heuristic", signals["https://one.example/a"]["similarity_note"])
+
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
             self.fail("Invalid input must not start Chrome")
