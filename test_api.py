@@ -194,9 +194,9 @@ class ApiTests(unittest.TestCase):
   self.assertEqual(result['count'],2)
   self.assertEqual([item['tags'] for item in result['updated']],[['exam prep'],['exam prep']])
   self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,'source_ids':[sources[0]['id']],'tag':'exam prep','operation':'remove'})
-  rows=self.call('/api/collections')[0]['sources']
-  self.assertEqual(rows[0]['tags'],[])
-  self.assertEqual(rows[1]['tags'],['exam prep'])
+  rows={item['id']:item for item in self.call('/api/collections')[0]['sources']}
+  self.assertEqual(rows[sources[0]['id']]['tags'],[])
+  self.assertEqual(rows[sources[1]['id']]['tags'],['exam prep'])
   outside=self.call('/api/saved-sources',{'title':'Outside','url':'https://example.org/outside'})['source']
   with self.assertRaises(urllib.error.HTTPError) as caught:
    self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,'source_ids':[outside['id']],'tag':'bad'})
