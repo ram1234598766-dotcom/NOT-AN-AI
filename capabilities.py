@@ -26,6 +26,8 @@ _CAPABILITIES: Tuple[Capability, ...] = (
     Capability("report-export", "Report export", "documents", "Prepare supported report output from supplied content.", "offline"),
     Capability("conversation-history", "Conversation history", "workspace", "Create, list, retrieve and delete local conversations.", "offline"),
     Capability("history-search", "History search", "workspace", "Search saved local conversation messages.", "offline"),
+    Capability("saved-research-library", "Saved research library", "research", "Save, annotate and track reading progress for research sources locally.", "offline"),
+    Capability("research-collections", "Research collections", "research", "Organize saved sources into named local collections and export them as Markdown.", "offline"),
     Capability("study-planner", "Planning", "planning", "Generate a structured plan from a text request.", "offline"),
     Capability("web-search", "Web search report", "research", "Run the configured web-search reporting workflow.", "online", True),
     Capability("wikipedia-research", "Wikipedia research", "research", "Retrieve ranked encyclopedia passages and cache results locally.", "online", True),
