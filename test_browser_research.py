@@ -292,6 +292,21 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertLess(result.index("Quantum computing uses quantum mechanical"),
                         result.index("Quantum computing is important."))
 
+    def test_summary_uses_distinct_hosts_as_a_late_tiebreaker(self):
+        rows = [
+            {"url": "https://one.example/a",
+             "snippet": "Quantum computing uses quantum states."},
+            {"url": "https://two.example/b",
+             "snippet": "Quantum computing uses quantum states."},
+            {"url": "https://single.example/c",
+             "snippet": ("Quantum computing uses quantum states for algorithms, "
+                         "simulation, optimisation, and research across several "
+                         "scientific fields and engineering applications.")},
+        ]
+        result = summarize(rows, "quantum computing")
+        self.assertLess(result.index("Quantum computing uses quantum states."),
+                        result.index("Quantum computing uses quantum states for algorithms"))
+
     def test_single_topic_term_remains_supported(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another."}]
         self.assertIn("Gravity", summarize(rows, "gravity"))
