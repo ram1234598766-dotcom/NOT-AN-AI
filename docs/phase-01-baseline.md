@@ -1,0 +1,43 @@
+# Phase 1 baseline audit
+
+Date: 2026-12-28
+
+## Scope
+Inspected repository root, README.md and beginning of agent.py on main. This is a preliminary audit, not a complete security or runtime review.
+
+## Observed structure
+- agent.py: HTTP server, SQLite initialization, history search, Wikipedia research and imports for feature handlers.
+- engine.py: core response and ranking entry points.
+- knowledge.py, planner.py, web_search.py: separate feature modules.
+- document_tools.py, document_diagnostics.py, text_tools.py, text_diff.py, text_replace.py, report_export.py: focused tools.
+- update_api.py and updater.py: update functionality.
+- index.html: browser interface.
+- test_api.py, test_engine.py, test_history_search.py and feature-specific unit tests.
+- .github/workflows: CI configuration directory.
+
+## Findings
+1. agent.py combines server, persistence, retrieval and orchestration concerns. Extract interfaces incrementally, preserving public behavior.
+2. SQLite schema is initialized directly in db(). Introduce explicit schema versioning before changing tables.
+3. Feature modules already exist; retain them rather than replacing the architecture wholesale.
+4. Existing standard-library approach supports offline installation; new dependencies require explicit justification.
+5. README documents Python 3.10+, so proposed 3.12+ upgrade must not be assumed.
+6. Browser behavior needs actual interaction testing in addition to syntax checks.
+
+## Phase 1 backlog
+- [x] Save development roadmap.
+- [x] Inspect root inventory and server entry point.
+- [ ] Run full unit suite and record baseline.
+- [ ] Add browser interaction smoke tests.
+- [ ] Define typed response and tool contracts.
+- [ ] Extract database initialization with migration tests.
+- [ ] Add configuration validation and structured errors.
+- [ ] Verify existing database migration and rollback behavior.
+- [ ] Document reproducible test and release commands.
+
+## Validation
+No local checkout or test execution was performed in this audit. Run:
+```sh
+python -m unittest discover -v
+python -m compileall -q .
+```
+Browser tests require a real browser runtime and a temporary database.
