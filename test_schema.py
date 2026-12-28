@@ -1,4 +1,7 @@
 import sqlite3
+import tempfile
+import threading
+from pathlib import Path
 import unittest
 from schema import initialize, SCHEMA_VERSION
 
@@ -34,6 +37,32 @@ class SchemaTests(unittest.TestCase):
         self.db.execute("UPDATE conversations SET title='Existing' WHERE id=1")
         initialize(self.db)
         self.assertEqual(self.db.execute("SELECT title FROM conversations WHERE id=1").fetchone()[0], 'Existing')
+
+    def test_parallel_initialization_preserves_single_legacy_copy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'test.db'
+            with sqlite3.connect(path) as db:
+                db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
+                db.execute("INSERT INTO messages VALUES('user','legacy')")
+            barrier = threading.Barrier(4)
+            errors = []
+            def worker():
+                try:
+                    with sqlite3.connect(path, timeout=10) as db:
+                        db.execute("PRAGMA foreign_keys=ON")
+                        barrier.wait(timeout=5)
+                        initialize(db)
+                except Exception as exc:
+                    errors.append(exc)
+            threads = [threading.Thread(target=worker) for _ in range(4)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=15)
+            self.assertFalse(any(thread.is_alive() for thread in threads))
+            self.assertEqual(errors, [])
+            with sqlite3.connect(path) as db:
+                self.assertEqual(db.execute("SELECT content FROM chat_messages").fetchall(), [('legacy',)])
 
 if __name__ == "__main__":
     unittest.main()
