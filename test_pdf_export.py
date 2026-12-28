@@ -261,6 +261,13 @@ class PdfExportTests(unittest.TestCase):
                 self.assertNotIn(b"/S /URI", pdf)
                 self.assertTrue(pdf.endswith(b"%%EOF" + bytes([10])))
 
+    def test_pdf_url_parentheses_are_escaped_without_losing_clickability(self):
+        url = "https://example.org/path(a)"
+        pdf = render("Parenthesized URL", sources=[{"title": "Source", "url": url}])
+        escaped = b"https://example.org/path" + bytes([92, 40]) + b"a" + bytes([92, 41])
+        self.assertIn(b"/S /URI /URI (" + escaped + b")", pdf)
+        self.assertEqual(pdf.count(b"/Subtype /Link"), 1)
+
     def test_filename_is_safe(self):
         self.assertEqual(safe_filename("../../Physics: revision"), "Physics-revision.pdf")
         self.assertEqual(safe_filename("!!!"), "research-collection.pdf")
