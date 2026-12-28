@@ -59,8 +59,9 @@ class BrowserResearchTests(unittest.TestCase):
         locator.count = AsyncMock(return_value=0)
         self.assertFalse(asyncio.run(browser_research.has_challenge(page)))
 
+    @patch("browser_research.has_challenge", new_callable=AsyncMock, return_value=False)
     @patch("browser_research.safe_host", return_value=True)
-    def test_parallel_page_reads_preserve_failed_excerpts(self, safe):
+    def test_parallel_page_reads_preserve_failed_excerpts(self, safe, challenge):
         import asyncio
         browser = MagicMock()
         good, bad = MagicMock(), MagicMock()
@@ -80,6 +81,24 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertNotIn("snippet_origin", rows[1])
         good.close.assert_awaited_once()
         bad.close.assert_awaited_once()
+
+    @patch("browser_research.has_challenge", new_callable=AsyncMock, return_value=True)
+    @patch("browser_research.safe_host", return_value=True)
+    def test_challenged_source_preserves_search_excerpt(self, safe, challenge):
+        import asyncio
+        browser = MagicMock()
+        page = MagicMock()
+        page.route = AsyncMock()
+        page.goto = AsyncMock()
+        page.close = AsyncMock()
+        browser.new_page = AsyncMock(return_value=page)
+        rows = [{'url':'https://example.com/a', 'snippet':'Original search excerpt',
+                 'snippet_origin':'search'}]
+        asyncio.run(browser_research.read_sources(browser, rows))
+        self.assertEqual(rows[0]['snippet'], 'Original search excerpt')
+        self.assertEqual(rows[0]['snippet_origin'], 'search')
+        page.locator.assert_not_called()
+        page.close.assert_awaited_once()
 
     def test_excerpt_uses_nearby_card_text_not_heading(self):
         title = "Gravity basics"
