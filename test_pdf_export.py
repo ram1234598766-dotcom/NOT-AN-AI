@@ -91,7 +91,7 @@ class PdfExportTests(unittest.TestCase):
         self.assertIn(b"/S /URI /URI (https://doi.org/10.1234/example)", pdf)
         self.assertNotIn(b"/S /URI /URI (http://insecure.example/reference)", pdf)
         self.assertIn(b"/Annots [", pdf)
-        xref = pdf.index(b"xref\\n")
+        xref = pdf.index(b"xref\n")
         lines = pdf[xref:].splitlines()
         count = int(lines[1].split()[1])
         for number, line in enumerate(lines[3:3 + count - 1], 1):
