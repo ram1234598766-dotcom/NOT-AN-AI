@@ -60,7 +60,7 @@ def research_report(passages):
  return {'answer':'\n\n'.join(lines),'sources':unique}
 def _contract_result(result):
  if result is None:return None
- normalized=dict(result)
+ normalized={key:result[key] for key in ('answer','sources','mode') if key in result}
  normalized['sources']=[
   {key:str(source.get(key,'')) for key in ('title','url','text') if key in source}
   for source in result.get('sources',[]) if isinstance(source,dict)
