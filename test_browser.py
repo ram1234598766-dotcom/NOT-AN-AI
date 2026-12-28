@@ -26,6 +26,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.asks = []
         self.fail_next_ask = False
         self.search_results = [{"conversation": 1, "snippet": "Saved arithmetic"}]
+        self.history_rows = []
         self.saved_sources = []
         self.collections = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -42,7 +43,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         elif "/api/update" in url:
             data = {"ok": False, "message": "No updates"}
         elif "/api/history" in url:
-            data = []
+            data = self.history_rows
         elif "/api/search" in url:
             data = self.search_results
         elif "/api/saved-sources" in url:
@@ -450,6 +451,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_role("button", name="Close").click()
         self.assertFalse(self.errors)
 
+
+    def test_reload_hydrates_active_history_and_draft(self):
+        p = self.page
+        self.history_rows = [
+            {"role": "user", "content": "7*8", "sources": [], "mode": None},
+            {"role": "assistant", "content": "56", "sources": [], "mode": "local calculator"},
+        ]
+        p.evaluate("localStorage.setItem('draft:1', 'unfinished draft')")
+        p.reload()
+        p.locator("#chats button").first.wait_for()
+        self.assertEqual(p.locator("#messages article.assistant div").last.inner_text(), "56")
+        self.assertEqual(p.locator("#input").input_value(), "unfinished draft")
+        self.assertTrue(p.locator("#form button").is_enabled())
+        self.assertFalse(self.errors)
 
     def test_narrow_screen_reflow_and_forced_colors(self):
         p = self.page
