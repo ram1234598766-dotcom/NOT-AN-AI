@@ -161,8 +161,8 @@ class Handler(BaseHTTPRequestHandler):
    except ValueError as e:return self.error('invalid_request',str(e))
    return self.json(results)
   elif route=='/api/saved-sources':
-   with db() as c:rows=c.execute('SELECT id,title,url,excerpt,created FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
-   return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created} for i,t,u,e,created in rows])
+   with db() as c:rows=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
+   return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at} for i,t,u,e,created,note,read_at in rows])
   elif route=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
    except ValueError:return self.error('invalid_conversation','Invalid conversation')
@@ -193,6 +193,18 @@ class Handler(BaseHTTPRequestHandler):
       cursor=c.execute('DELETE FROM saved_sources WHERE id=?',(source_id,))
       deleted=cursor.rowcount==1
      return self.json({'ok':True,'deleted':deleted})
+    if action=='update':
+     source_id=data.get('id')
+     note=data.get('note','')
+     read=data.get('read',False)
+     if type(source_id) is not int or source_id<1:raise ValueError('Invalid saved source ID')
+     if not isinstance(note,str) or len(note)>4000:raise ValueError('Reading notes must be up to 4,000 characters')
+     if type(read) is not bool:raise ValueError('Read status must be true or false')
+     with db() as c:
+      cursor=c.execute('UPDATE saved_sources SET note=?,read_at=? WHERE id=?',(note,time.time() if read else None,source_id))
+      if cursor.rowcount!=1:return self.error('saved_source_not_found','Saved source not found',404)
+      row=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources WHERE id=?',(source_id,)).fetchone()
+     return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6]}})
     if action!='save':raise ValueError('Unsupported saved source action')
     title=data.get('title','Untitled source')
     url=data.get('url','')
@@ -205,8 +217,8 @@ class Handler(BaseHTTPRequestHandler):
     excerpt=' '.join(excerpt.split())[:1000]
     with db() as c:
      c.execute('INSERT INTO saved_sources(title,url,excerpt,created) VALUES(?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt',(title.strip(),parsed.geturl(),excerpt,time.time()))
-     row=c.execute('SELECT id,title,url,excerpt,created FROM saved_sources WHERE url=?',(parsed.geturl(),)).fetchone()
-    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4]}})
+     row=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources WHERE url=?',(parsed.geturl(),)).fetchone()
+    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6]}})
    if path=='/api/conversations':
     with db() as c:cid=c.execute('INSERT INTO conversations(title,created) VALUES(?,?)',('New conversation',time.time())).lastrowid
     return self.json({'id':cid,'title':'New conversation'})
