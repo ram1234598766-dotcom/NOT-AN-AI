@@ -28,7 +28,7 @@ class ApiTests(unittest.TestCase):
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/saved-sources'),[])
  def test_saved_source_provenance_survives_updates_and_collections(self):
-  provenance={'query':'quantum computing','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain'}
+  provenance={'query':'quantum computing','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain','evidence_signal':{'claim_type':'explanatory-or-supporting-detail','classification_basis':'A causal connector was detected; this is not verification.','note':'Language-pattern classification only; it does not establish truth.','publication_date_assessment':'older-than-one-year','publication_date_note':'Recency is not credibility.','excerpt_assessment':'topic-relevant'}}
   created=self.call('/api/saved-sources',{'title':'Provenance source','url':'https://research.example.org/paper','text':'Evidence excerpt','provenance':provenance})
   self.assertEqual(created['source']['provenance'],provenance)
   source_id=created['source']['id']
@@ -38,7 +38,7 @@ class ApiTests(unittest.TestCase):
   collection_id=self.call('/api/collections',{'name':'Provenance collection'})['id']
   self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source_id})
   self.assertEqual(self.call('/api/collections')[0]['sources'][0]['provenance'],provenance)
-  for invalid in ('not an object',{'unexpected':'value'},{'snippet_origin':'browser'},{'source_category':'trusted'},{'query':'x'*301},{'published_at':'x'*81}):
+  for invalid in ('not an object',{'unexpected':'value'},{'snippet_origin':'browser'},{'source_category':'trusted'},{'query':'x'*301},{'published_at':'x'*81},{'evidence_signal':{'claim_type':'truth-score'}},{'evidence_signal':{'claim_type':'factual-sounding-claim','unexpected':'bad'}}):
    with self.subTest(invalid=invalid):
     with self.assertRaises(urllib.error.HTTPError) as caught:
      self.call('/api/saved-sources',{'title':'Invalid provenance','url':'https://example.org/invalid-'+str(len(str(invalid))),'provenance':invalid})
@@ -258,7 +258,7 @@ class ApiTests(unittest.TestCase):
     self.assertEqual(caught.exception.code,400)
 
  def test_collection_pdf_export_returns_real_pdf_attachment(self):
-  provenance={'query':'PDF export research','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain'}
+  provenance={'query':'PDF export research','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain','evidence_signal':{'claim_type':'requires-verification','classification_basis':'Strong predictive wording was detected.','note':'This is a language heuristic, not a truth verdict.'}}
   source=self.call('/api/saved-sources',{'title':'PDF source','url':'https://example.org/pdf','text':'A short excerpt.','provenance':provenance})['source']
   self.call('/api/saved-sources',{'action':'update','id':source['id'],'note':'Keep this note','read':False,'tags':['science','revision']})
   collection_id=self.call('/api/collections',{'name':'PDF collection','description':'Export description'})['id']
@@ -274,6 +274,8 @@ class ApiTests(unittest.TestCase):
   self.assertIn(b'Tags: revision, science',pdf)
   self.assertIn(b'Research query: PDF export research',pdf)
   self.assertIn(b'Excerpt origin: page',pdf)
+  self.assertIn(b'Language signal: requires-verification',pdf)
+  self.assertIn(b'language heuristic, not a truth verdict',pdf)
   with urllib.request.urlopen(self.base+'/api/collections/'+str(collection_id)+'/export.pdf?notes=0&excerpts=0&tags=0',timeout=5) as response:custom_pdf=response.read()
   self.assertNotIn(b'Reading notes:',custom_pdf)
   self.assertNotIn(b'Excerpt:',custom_pdf)
