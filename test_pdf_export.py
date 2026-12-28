@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from pdf_export import _safe_link_url, render, safe_filename
@@ -110,6 +111,30 @@ class PdfExportTests(unittest.TestCase):
                       "https://example.org:443/path?q=1"):
             with self.subTest(value=value):
                 self.assertEqual(_safe_link_url(value), value)
+
+    def test_link_annotations_are_assigned_to_their_own_pages(self):
+        urls = ["https://example.org/page/%d" % index for index in range(12)]
+        pdf = render("Multiple pages", sources=[
+            {"title": "Source %d" % index, "url": url,
+             "text": "research " * 110}
+            for index, url in enumerate(urls)
+        ])
+        objects = {int(number): body for number, body in
+                   re.findall(rb"(\\d+) 0 obj\\n(.*?)\\nendobj", pdf, re.S)}
+        pages = [body for body in objects.values()
+                 if b"/Type /Page " in body]
+        self.assertGreater(len(pages), 1)
+        assigned = set()
+        for page in pages:
+            refs = re.findall(rb"(\\d+) 0 R", page.split(b"/Annots [")[-1].split(b"]")[0])
+            for ref in refs:
+                annotation = objects[int(ref)]
+                self.assertIn(b"/Subtype /Link", annotation)
+                match = re.search(rb"/URI \\(([^)]+)\\)", annotation)
+                self.assertIsNotNone(match)
+                self.assertNotIn(match.group(1), assigned)
+                assigned.add(match.group(1))
+        self.assertEqual(assigned, {url.encode() for url in urls})
 
     def test_rejects_malformed_citation_trail_metadata(self):
         invalid_signals = (
