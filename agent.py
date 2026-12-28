@@ -5,6 +5,7 @@ from engine import respond,rank
 from knowledge import handle as knowledge_handle
 import update_api
 from web_search import report as web_report
+from planner import report as plan_report
 from text_tools import handle as text_handle
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'agent.db'
@@ -59,12 +60,15 @@ def answer(q):
  offline=q.casefold().startswith('/offline ')
  if offline:q=q[9:].strip()
  if not q:raise ValueError('Enter a question')
+ force_plan=q.casefold().startswith('/plan ')
+ if force_plan:q=q[6:].strip()
  force_web=q.casefold().startswith('/web ')
  if force_web:q=q[5:].strip()
  force_research=q.casefold().startswith('/research ')
  if force_research:q=q[10:].strip()
  if not q:raise ValueError('Enter a research question')
- if offline and (force_research or force_web):return {'answer':'Online research is disabled by /offline.','sources':[],'mode':'offline only'}
+ if offline and (force_research or force_web or force_plan):return {'answer':'Online research is disabled by /offline.','sources':[],'mode':'offline only'}
+ if force_plan:return plan_report(q)
  if force_web:return web_report(q)
  with db() as c:
   if force_research:result=None
