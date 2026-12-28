@@ -226,3 +226,8 @@ The reader's reading-progress action also saves any pending note and tag edits i
 ## Small-screen and high-contrast accessibility
 
 The workspace includes a compact 320–420 CSS-pixel layout: the composer stacks its controls, dialogs fit within the viewport, and source filters wrap rather than forcing page-level horizontal scrolling. Horizontal scrolling remains intentionally scoped to the research toolbar. Windows forced-colors mode receives explicit system-color focus outlines and control boundaries. The browser suite includes a 320px reflow check and a forced-colors keyboard-focus check; these automated checks do not replace manual screen-reader or contrast testing.
+
+
+## Request recovery
+
+When a request fails, the workspace preserves the original draft and exposes a **Retry last request** action. Retrying restores the original offline-only choice as well as the text, so the retry does not silently change the request's privacy/network mode. A successful retry clears the recovery action. Users can also edit the preserved draft and submit it as a new request.
