@@ -63,7 +63,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
         elif "/api/collections/" in url and url.endswith("/export.pdf"):
-            route.fulfill(status=200, headers={"Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Physics-revision.pdf"'}, body=b"%PDF-1.4\n%%EOF\n")
+            route.fulfill(status=200, headers={"Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="physics-revision.pdf"'}, body=b"%PDF-1.4\n%%EOF\n")
             return
         elif "/api/collections" in url:
             if request.method == "GET":
@@ -74,6 +74,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item = {"id": 7, "name": payload["name"], "description": payload.get("description", ""), "sources": []}
                     self.collections = [item]
                     data = {"ok": True, "id": 7}
+                elif payload.get("action") == "update":
+                    item = next(item for item in self.collections if item["id"] == payload["collection_id"])
+                    item["name"] = payload["name"]
+                    item["description"] = payload.get("description", "")
+                    data = {"ok": True}
                 elif payload.get("action") == "add":
                     source = next(item for item in self.saved_sources if item["id"] == payload["source_id"])
                     item = next(item for item in self.collections if item["id"] == payload["collection_id"])
