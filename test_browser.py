@@ -242,6 +242,31 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_text("No saved sources yet. Save a source from a research reply.").wait_for()
         self.assertFalse(self.errors)
 
+    def test_saved_source_sorting_and_collection_filter(self):
+        self.saved_sources = [
+            {"id": 11, "title": "Zebra mechanics", "url": "https://example.org/zebra", "text": "Motion notes", "created": 100, "note": "", "read_at": 300, "tags": ["physics"], "collections": ["Physics"]},
+            {"id": 12, "title": "Alpha algebra", "url": "https://example.org/alpha", "text": "Equation notes", "created": 300, "note": "", "read_at": None, "tags": ["math"], "collections": ["Mathematics"]},
+            {"id": 13, "title": "Middle motion", "url": "https://example.org/middle", "text": "Force notes", "created": 200, "note": "", "read_at": 400, "tags": ["physics"], "collections": ["Physics", "Revision"]},
+        ]
+        p = self.page
+        p.locator("#savedSourcesButton").click()
+        p.get_by_role("heading", name="Saved research sources").wait_for()
+        rows = p.locator("#savedSourcesList .saved-source a")
+        self.assertEqual(rows.all_inner_texts(), ["Alpha algebra", "Middle motion", "Zebra mechanics"])
+        p.locator("#savedSourceSort").select_option("oldest")
+        self.assertEqual(rows.all_inner_texts(), ["Zebra mechanics", "Middle motion", "Alpha algebra"])
+        p.locator("#savedSourceSort").select_option("title")
+        self.assertEqual(rows.all_inner_texts(), ["Alpha algebra", "Middle motion", "Zebra mechanics"])
+        p.locator("#savedSourceSort").select_option("recent-read")
+        self.assertEqual(rows.all_inner_texts(), ["Middle motion", "Zebra mechanics", "Alpha algebra"])
+        p.locator("#savedSourceCollectionFilter").select_option("Physics")
+        self.assertEqual([name for name in rows.all_inner_texts()], ["Middle motion", "Zebra mechanics"])
+        p.locator("#savedSourceTagFilter").select_option("physics")
+        self.assertEqual(rows.all_inner_texts(), ["Middle motion", "Zebra mechanics"])
+        p.locator("#savedSourceCollectionFilter").select_option("")
+        self.assertEqual(rows.count(), 2)
+        self.assertFalse(self.errors)
+
     def test_research_collections_create_add_and_export(self):
         p = self.page
         p.locator("#collectionsButton").click()
