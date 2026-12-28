@@ -40,6 +40,37 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertIn("not source credibility", first["limitations"])
         self.assertNotIn("trust_score", first)
 
+
+    def test_canonical_url_duplicates_are_removed_but_query_variants_remain(self):
+        rows = [
+            {"title": "A", "url": "https://www.example.com/article/",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+            {"title": "B", "url": "https://example.com/article",
+             "snippet": "Duplicate canonical URL."},
+            {"title": "C", "url": "https://example.com/article?version=2",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        self.assertEqual(len(result["sources"]), 2)
+        self.assertEqual(result["sources"][0]["title"], "A")
+        self.assertEqual(result["sources"][1]["title"], "C")
+
+    def test_excerpt_assessment_uses_visible_length_and_topic_overlap(self):
+        rows = [
+            {"title": "Empty", "url": "https://empty.example/a", "snippet": ""},
+            {"title": "Short", "url": "https://short.example/a", "snippet": "Quantum"},
+            {"title": "Relevant", "url": "https://relevant.example/a",
+             "snippet": "Quantum computing uses quantum mechanical principles in modern research."},
+            {"title": "Weak", "url": "https://weak.example/a",
+             "snippet": "This long excerpt describes unrelated gardening methods and seasonal planting."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        assessments = {row["url"]: row["excerpt_assessment"] for row in result["source_signals"]}
+        self.assertEqual(assessments["https://empty.example/a"], "empty")
+        self.assertEqual(assessments["https://short.example/a"], "short")
+        self.assertEqual(assessments["https://relevant.example/a"], "topic-relevant")
+        self.assertEqual(assessments["https://weak.example/a"], "low-topic-overlap")
+
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
             self.fail("Invalid input must not start Chrome")
