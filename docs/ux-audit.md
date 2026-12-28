@@ -142,3 +142,11 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Conversation switching now preserves non-empty composer text in a per-conversation local draft and restores the destination conversation's draft. Successful submission clears that conversation's saved draft; failed requests retain the draft for recovery. Browser coverage verifies switching in both directions.
+
+
+## Browser regression integrity — 28 December 2026
+
+- Moved the narrow-screen and failed-request recovery tests into the browser test class, before the unittest entry point, so CI discovery can actually execute them.
+- The live calculator test now checks the HTTP status and exact JSON answer before checking rendered and persisted output. Failure diagnostics include the server response and browser errors.
+- The temporary live server now shuts down before its temporary database directory is removed.
+- These changes restore missing regression coverage and improve diagnosis; they do not establish the cause of the earlier calculator failure or certify the interface. Final CI and manual accessibility walkthroughs remain outstanding.
