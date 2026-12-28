@@ -233,7 +233,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(panel.locator("li:visible a.source-title-link").all_inner_texts(), ["Alpha research notes"])
         panel.locator(".source-filter").fill("")
         panel.locator(".source-sort").select_option("title")
-        self.assertEqual(panel.locator("li:visible a").all_inner_texts(), ["Alpha research notes", "Middle archive", "Zebra encyclopedia entry"])
+        self.assertEqual(panel.locator("li:visible a.source-title-link").all_inner_texts(), ["Alpha research notes", "Middle archive", "Zebra encyclopedia entry"])
         panel.locator(".source-sort").select_option("domain")
         self.assertEqual([host.lower() for host in panel.locator("li:visible .source-host").all_inner_texts()], ["archive.example.net", "docs.example.org", "en.wikipedia.org"])
         self.assertFalse(self.errors)
