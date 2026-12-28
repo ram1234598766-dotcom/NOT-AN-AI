@@ -5,7 +5,7 @@ import chrome_research_command
 
 class AutomaticResearchTests(unittest.TestCase):
     def test_unknown_question_uses_chrome_without_command(self):
-        expected = {"answer": "Search result", "sources": [{"title":"T","url":"https://example.com","text":"Excerpt"}], "mode":"explicit Chrome research"}
+        expected = {"answer": "Search result", "sources": [{"title":"T","url":"https://example.com","text":"Excerpt"}], "mode":"Chrome search excerpts","evidence":True}
         with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", return_value=expected) as search:
             self.assertEqual(agent.answer("unknown research topic"), expected)
             search.assert_called_once_with("unknown research topic")
@@ -20,6 +20,12 @@ class AutomaticResearchTests(unittest.TestCase):
         with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", return_value={"sources":[]}), patch.object(agent.TOOL_REGISTRY, "run", return_value={"answer":"Fallback","sources":[]}) as fallback:
             self.assertEqual(agent.answer("unknown topic")["answer"], "Fallback")
             fallback.assert_called_once_with("wikipedia-research", "unknown topic", False)
+
+    def test_irrelevant_chrome_sources_fall_back(self):
+        chrome = {"answer":"No relevant readable excerpts were found.","sources":[{"title":"Other","url":"https://example.com","text":"Unrelated"}],"evidence":False}
+        with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", return_value=chrome), patch.object(agent.TOOL_REGISTRY, "run", return_value={"answer":"Fallback","sources":[]}) as fallback:
+            self.assertEqual(agent.answer("quantum physics")["answer"], "Fallback")
+            fallback.assert_called_once_with("wikipedia-research", "quantum physics", False)
 
     def test_chrome_failure_falls_back(self):
         with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", side_effect=RuntimeError("blocked")), patch.object(agent.TOOL_REGISTRY, "run", return_value={"answer":"Fallback","sources":[]}):
