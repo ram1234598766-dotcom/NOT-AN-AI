@@ -80,7 +80,7 @@ def classify_excerpt(text):
         # Whole-word matching avoids treating "never-ending" as an absolute claim.
         return any(
             browser_research.re.search(
-                r"(?<![a-z0-9])" + browser_research.re.escape(marker) + r"(?![a-z0-9])",
+                r"(?<![a-z0-9-])" + browser_research.re.escape(marker) + r"(?![a-z0-9-])",
                 value,
             )
             for marker in markers
