@@ -52,6 +52,11 @@ class Tests(unittest.TestCase):
   self.assertEqual(rank('what is gravity',p)[0]['text'],'Gravity attracts objects.')
   self.assertEqual(rank('banana',p),[])
 
+ def test_contract_boundary_normalizes_tool_metadata(self):
+  from agent import _contract_result
+  result=_contract_result({'answer':'ready','sources':[{'title':'Source','url':'https://example.test','text':'Passage','rank':2}],'mode':'local','debug':'internal'})
+  self.assertEqual(set(result),{'answer','sources','mode'})
+  self.assertEqual(result['sources'],[{'title':'Source','url':'https://example.test','text':'Passage'}])
  def test_registry_wires_existing_local_tools(self):
   from agent import TOOL_REGISTRY,LOCAL_TOOL_ORDER
   self.assertEqual(TOOL_REGISTRY.names(),list(LOCAL_TOOL_ORDER)+['web-search','research-planner','wikipedia-research'])
