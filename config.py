@@ -24,6 +24,7 @@ class AppConfig:
     request_max_bytes: int
     research_timeout_seconds: int
     log_level: str
+    max_concurrent_requests: int
 
 
 def load_config():
@@ -38,4 +39,5 @@ def load_config():
         request_max_bytes=_integer("NOT_AN_AI_MAX_REQUEST_BYTES", 100000, 1, 1000000),
         research_timeout_seconds=_integer("NOT_AN_AI_RESEARCH_TIMEOUT", 10, 1, 60),
         log_level=log_level,
+        max_concurrent_requests=_integer("NOT_AN_AI_MAX_CONCURRENT_REQUESTS", 8, 1, 64),
     )
