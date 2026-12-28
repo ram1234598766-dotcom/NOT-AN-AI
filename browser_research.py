@@ -135,7 +135,8 @@ async def search_tab(context, query):
                 title = (await link.locator("h3").inner_text()).strip()
                 if url and title:
                     snippet = (await link.locator("xpath=ancestor::div[.//h3][1]").inner_text()).strip()[:1000]
-                    results.append({"title": title, "url": url, "query": query, "snippet": snippet})
+                    results.append({"title": title, "url": url, "query": query, "snippet": snippet,
+                                    "snippet_origin": "search"})
             except Error:
                 continue
         return results
