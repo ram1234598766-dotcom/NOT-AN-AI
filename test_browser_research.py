@@ -1,8 +1,15 @@
 import unittest
+import inspect
+from browser_research import research
 from unittest.mock import patch
 from browser_research import queries, source_url, safe_host, summarize
 
 class BrowserResearchTests(unittest.TestCase):
+    def test_page_visits_default_off(self):
+        self.assertFalse(inspect.signature(research).parameters["read_pages"].default)
+
+    def test_empty_summary(self):
+        self.assertIn("No relevant", summarize([], "question"))
     def test_queries(self):
         self.assertEqual(len(queries("gravity", 3)), 3)
         with self.assertRaises(ValueError):
