@@ -119,8 +119,11 @@ class PdfExportTests(unittest.TestCase):
              "text": "research " * 110}
             for index, url in enumerate(urls)
         ])
-        objects = {int(number): body for number, body in
-                   re.findall(rb"(\\d+) 0 obj\\n(.*?)\\nendobj", pdf, re.S)}
+        xref = pdf[pdf.index(b"xref\\n"):].splitlines()
+        count = int(xref[1].split()[1])
+        offsets = [int(line[:10]) for line in xref[3:3 + count - 1]]
+        objects = {number: pdf[offset:(offsets[number] if number < len(offsets) else pdf.index(b"xref\\n"))]
+                   for number, offset in enumerate(offsets, 1)}
         pages = [body for body in objects.values()
                  if b"/Type /Page " in body]
         self.assertGreater(len(pages), 1)
