@@ -213,6 +213,24 @@ class ApiTests(unittest.TestCase):
      self.call('/api/collections',{'action':'bulk-tags','collection_id':collection_id,**invalid})
     self.assertEqual(caught.exception.code,400)
 
+ def test_collection_pdf_export_returns_real_pdf_attachment(self):
+  source=self.call('/api/saved-sources',{'title':'PDF source','url':'https://example.org/pdf','text':'A short excerpt.'})['source']
+  self.call('/api/saved-sources',{'action':'update','id':source['id'],'note':'Keep this note','read':False,'tags':['science','revision']})
+  collection_id=self.call('/api/collections',{'name':'PDF collection','description':'Export description'})['id']
+  self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
+  with urllib.request.urlopen(self.base+'/api/collections/'+str(collection_id)+'/export.pdf',timeout=5) as response:
+   pdf=response.read()
+   self.assertEqual(response.headers.get_content_type(),'application/pdf')
+   self.assertIn('attachment;',response.headers.get('Content-Disposition',''))
+  self.assertTrue(pdf.startswith(b'%PDF-1.4'))
+  self.assertTrue(pdf.endswith(b'%%EOF\\n'))
+  self.assertIn(b'PDF collection',pdf)
+  self.assertIn(b'PDF source',pdf)
+  self.assertIn(b'Tags: science, revision',pdf)
+  with self.assertRaises(urllib.error.HTTPError) as caught:
+   urllib.request.urlopen(self.base+'/api/collections/99999/export.pdf',timeout=5)
+  self.assertEqual(caught.exception.code,404)
+
  def test_research_collection_names_are_unique(self):
   first=self.call('/api/collections',{'name':'Unique name'})['id']
   with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/collections',{'name':'Unique name'})
