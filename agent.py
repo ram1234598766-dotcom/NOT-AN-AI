@@ -62,8 +62,8 @@ def research_report(passages):
  return {'answer':'\n\n'.join(lines),'sources':unique}
 def answer(q):
  q=q.strip()
- offline=q.casefold().startswith('/offline ')
- if offline:q=q[9:].strip()
+ offline=q.casefold()=='/offline' or q.casefold().startswith('/offline ')
+ if offline:q=q[8:].strip()
  if not q:raise ValueError('Enter a question')
  force_plan=q.casefold().startswith('/plan ')
  if force_plan:q=q[6:].strip()
