@@ -75,6 +75,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#new").click()
         p.get_by_role("button", name="Second chat").wait_for()
         p.wait_for_function("localStorage.getItem('activeChat') === '2'")
+        p.get_by_role("button", name="Second chat").and_(p.locator('[aria-current="true"]')).wait_for()
         p.locator('[data-tool="/summarize "]').click()
         self.assertEqual(p.locator("#input").input_value(), "/summarize ")
         self.assertEqual(p.locator("#chats button").nth(1).get_attribute("aria-current"), "true")
