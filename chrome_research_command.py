@@ -137,6 +137,22 @@ def citation_target_match(reference_url, identifier, sources, exclude_url=""):
     matches = citation_target_matches(reference_url, identifier, sources, exclude_url)
     return matches[0] if matches else None
 
+def citation_match_details(reference_url, identifier, matches):
+    """Return a bounded, display-safe summary of distinct citation match candidates."""
+    details = []
+    for candidate in matches[:5]:
+        url = browser_research.source_url(candidate.get("url", ""))
+        if not url:
+            continue
+        details.append({
+            "title": candidate.get("title", "") if isinstance(candidate.get("title", ""), str) else "",
+            "url": url,
+            "domain": safe_source_host(url),
+            "match_basis": citation_match_basis(reference_url, identifier, candidate),
+        })
+    return details
+
+
 def citation_reference_context(text, start, end, max_chars=280):
     """Return bounded sentence context around a visible citation token."""
     if not isinstance(text, str) or not text:
@@ -234,6 +250,7 @@ def explicit_citation_trail(source, sources):
             "url": safe_url,
             "matched_search_result_count": len(matched_candidates),
             "matched_search_result_domains": matched_domains[:5],
+            "matched_search_results": citation_match_details(safe_url, "", matched_candidates),
             "reference_context": citation_reference_context(
                 text, match.start(), match.start() + len(cleaned)),
             "relationship": "explicit-url-in-excerpt",
@@ -261,6 +278,7 @@ def explicit_citation_trail(source, sources):
             "url": safe_url,
             "matched_search_result_count": len(matched_candidates),
             "matched_search_result_domains": matched_domains[:5],
+            "matched_search_results": citation_match_details(safe_url, identifier, matched_candidates),
             "reference_context": citation_reference_context(
                 text, match.start(), match.start() + len(identifier)),
             "relationship": "doi-identifier-in-excerpt",
