@@ -1,7 +1,7 @@
 """Versioned, backward-compatible SQLite schema initialization."""
 import time
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def initialize(connection):
@@ -34,8 +34,23 @@ def initialize(connection):
                 "INSERT INTO chat_messages(conversation,role,content,created) "
                 "SELECT 1,role,content,? FROM messages ORDER BY rowid", (time.time(),)
             )
+        connection.execute("""CREATE TABLE IF NOT EXISTS research_collections(
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL UNIQUE,
+            description TEXT NOT NULL DEFAULT '',
+            created REAL NOT NULL,
+            updated REAL NOT NULL
+        )""")
+        connection.execute("""CREATE TABLE IF NOT EXISTS collection_sources(
+            collection_id INTEGER NOT NULL REFERENCES research_collections(id) ON DELETE CASCADE,
+            source_id INTEGER NOT NULL REFERENCES saved_sources(id) ON DELETE CASCADE,
+            added REAL NOT NULL,
+            PRIMARY KEY(collection_id,source_id)
+        )""")
         if version < 3:
             connection.execute("PRAGMA user_version=3")
+        if version < 4:
+            connection.execute("PRAGMA user_version=4")
         connection.execute("RELEASE SAVEPOINT schema_init")
         if owned:
             connection.commit()
