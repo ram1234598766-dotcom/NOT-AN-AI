@@ -16,6 +16,13 @@ def source_key(url):
     return host, port if port not in (None, 443) else None, path, parsed.query
 
 
+def safe_source_host(url):
+    """Return a normalized host, or an empty string for malformed URLs."""
+    try:
+        return source_key(url)[0]
+    except (TypeError, ValueError):
+        return ""
+
 
 def near_duplicate_domains(source, sources, threshold=0.85):
     """Find other domains with strongly overlapping excerpt sentences.
@@ -216,7 +223,7 @@ def explicit_citation_trail(source, sources):
             safe_url, "", sources, source.get("url", ""))
         matched = matched_candidates[0] if matched_candidates else None
         matched_domains = sorted({
-            source_key(item.get("url", ""))[0]
+            safe_source_host(item.get("url", ""))
             for item in matched_candidates if item.get("url")
         })
         references.append({
