@@ -113,6 +113,69 @@ def summarize(results, question):
         output.append(f"{item['sentence']} [{len(output)+1}] {citations}{note}")
     return "\n".join(output) or NO_EVIDENCE
 
+
+_DISAGREEMENT_PAIRS = (
+    ("increase", "decrease"), ("increases", "decreases"),
+    ("increased", "decreased"), ("increasing", "decreasing"),
+    ("higher", "lower"), ("high", "low"),
+    ("positive", "negative"), ("safe", "unsafe"),
+    ("effective", "ineffective"), ("true", "false"),
+    ("present", "absent"), ("supports", "opposes"),
+    ("support", "oppose"), ("causes", "prevents"),
+)
+
+def possible_disagreements(results, question, limit=3):
+    """Return cautious lexical disagreement hints, never semantic verdicts."""
+    words = topic_terms(question)
+    required = min(2, len(words))
+    if not required or not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        return []
+    statements = []
+    for result in results:
+        url = result.get("url", "")
+        try:
+            host = (urlsplit(url).hostname or "").casefold().rstrip(".")
+            host = host[4:] if host.startswith("www.") else host
+        except ValueError:
+            continue
+        if not host:
+            continue
+        for sentence in re.split(r"(?<=[.!?])\\s+", result.get("snippet", "")):
+            sentence = " ".join(sentence.split())
+            tokens = topic_terms(sentence)
+            if 25 <= len(sentence) <= 500 and len(words & tokens) >= required:
+                statements.append({"text": sentence, "url": url, "host": host,
+                                   "tokens": tokens})
+    hints = []
+    seen = set()
+    for index, left in enumerate(statements):
+        left_words = left["text"].casefold().split()
+        for right in statements[index + 1:]:
+            if left["host"] == right["host"] or left["text"].casefold() == right["text"].casefold():
+                continue
+            right_words = right["text"].casefold().split()
+            opposing = next(((a, b) for a, b in _DISAGREEMENT_PAIRS
+                             if (a in left_words and b in right_words)
+                             or (b in left_words and a in right_words)), None)
+            if not opposing:
+                continue
+            key = tuple(sorted((left["text"].casefold(), right["text"].casefold())))
+            if key in seen:
+                continue
+            seen.add(key)
+            hints.append({
+                "type": "possible-disagreement",
+                "signal": f"opposing terms: {opposing[0]} / {opposing[1]}",
+                "statements": [
+                    {"text": left["text"], "url": left["url"]},
+                    {"text": right["text"], "url": right["url"]},
+                ],
+                "caveat": "Lexical heuristic only; context may explain the difference.",
+            })
+            if len(hints) >= limit:
+                return hints
+    return hints
+
 def queries(question, limit=3):
     question = " ".join(question.split())[:300]
     if not question:
