@@ -421,6 +421,22 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertFalse(reference["matched_search_result"])
 
         self.assertEqual(reference["matched_search_results"], [])
+    def test_non_text_candidate_url_is_ignored_safely(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://news.example/report",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        malformed = {
+            "url": 42,
+            "title": "Underlying article",
+            "text": "DOI 10.9999/underlying.2024.",
+        }
+        trail = explicit_citation_trail(source, [malformed])
+        reference = trail["explicit_citation_references"][0]
+        self.assertEqual(reference["matched_search_result_count"], 0)
+        self.assertEqual(reference["matched_search_results"], [])
+
     def test_unmatched_citation_has_zero_matching_results(self):
         from chrome_research_command import explicit_citation_trail
         source = {
