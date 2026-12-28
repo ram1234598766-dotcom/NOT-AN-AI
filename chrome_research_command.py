@@ -107,6 +107,8 @@ def citation_target_matches(reference_url, identifier, sources, exclude_url=""):
         candidate_url = candidate.get("url", "")
         candidate_key = None
         if candidate_url:
+            if not isinstance(candidate_url, str):
+                continue
             safe_candidate_url = browser_research.source_url(candidate_url)
             if not safe_candidate_url:
                 continue
