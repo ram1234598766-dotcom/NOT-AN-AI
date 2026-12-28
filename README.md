@@ -66,4 +66,4 @@ Settings are read from environment variables at startup and validated before the
 | `NOT_AN_AI_RESEARCH_TIMEOUT` | `10` | Integer 1–60 seconds |
 | `NOT_AN_AI_LOG_LEVEL` | `INFO` | DEBUG, INFO, WARNING, ERROR or CRITICAL |
 
-The server remains loopback-only. HTTP access and unexpected failures are logged locally. Ctrl+C closes the listening socket and waits for active request threads before process exit. Configuration is loaded once per process; restart after changing environment variables.
+The server remains loopback-only. HTTP access and unexpected failures are logged locally as structured JSON records. Ctrl+C closes the listening socket and waits for active request threads before process exit. Configuration is loaded once per process; restart after changing environment variables.
