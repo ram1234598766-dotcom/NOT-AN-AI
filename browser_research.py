@@ -1,7 +1,23 @@
 """Optional visible Chrome search. Requires Playwright and installed Chrome."""
 import argparse
 import json
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlsplit, parse_qs, urljoin
+import re
+
+def source_url(raw):
+    url = urljoin("https://www.google.com", raw)
+    p = urlsplit(url)
+    if p.hostname in ("www.google.com", "google.com") and p.path == "/url":
+        url = parse_qs(p.query).get("q", [""])[0]
+        p = urlsplit(url)
+    if p.scheme != "https" or not p.hostname or p.hostname == "google.com" or p.hostname.endswith(".google.com"):
+        return ""
+    return url
+
+def summarize(results, question):
+    words = set(re.findall(r"\w+", question.casefold()))
+    ranked = sorted((r for r in results if r.get("snippet")), key=lambda r: -len(words & set(re.findall(r"\w+", r["snippet"].casefold()))))
+    return "\n".join(f"{r['snippet']} [{i}] {r['url']}" for i, r in enumerate(ranked[:5], 1)) or "No readable search excerpts were found."
 
 def queries(question, limit=3):
     question = " ".join(question.split())[:300]
@@ -23,11 +39,12 @@ def research(question, limit=3):
                     if page.locator("text=/unusual traffic|not a robot/i").count():
                         break
                     for link in page.locator("a:has(h3)").all()[:5]:
-                        url = link.get_attribute("href") or ""
+                        url = source_url(link.get_attribute("href") or "")
                         title = link.locator("h3").inner_text().strip()
-                        if urlsplit(url).scheme == "https" and title and url not in seen:
+                        if url and title and url not in seen:
                             seen.add(url)
-                            results.append({"title": title, "url": url, "query": query})
+                            snippet = link.locator("xpath=ancestor::div[.//h3][1]").inner_text().strip()[:1000]
+                            results.append({"title": title, "url": url, "query": query, "snippet": snippet})
                 finally:
                     page.close()
         finally:
@@ -39,4 +56,4 @@ if __name__ == "__main__":
     parser.add_argument("question")
     parser.add_argument("--limit", type=int, choices=range(1, 6), default=3)
     args = parser.parse_args()
-    print(json.dumps(research(args.question, args.limit), ensure_ascii=False, indent=2))
+    print(summarize(research(args.question, args.limit), args.question))
