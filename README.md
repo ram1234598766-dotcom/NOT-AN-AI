@@ -162,3 +162,7 @@ The assistant dispatches through a static, explicit allow-list in `agent.py`. Th
 - Handler functions are never exposed in the discovery response.
 - Tool results must contain exactly `answer`, `sources` and `mode`; source objects accept only `title`, `url` and `text` string fields.
 - `GET /api/capabilities` is a separate descriptive feature manifest; it is not a promise that every listed item is a separately registered runtime tool.
+
+## UI/UX audit
+
+The responsive research workspace uses a calm technical-research visual system with dark/light tokens, a prioritized composer, active conversation styling, a scrollable tool strip, mobile navigation, visible keyboard focus, skip navigation and reduced-motion support. The design rationale, ranked friction points, component state matrix, WCAG 2.2 checklist and follow-up implementation plan are documented in [docs/ux-audit.md](docs/ux-audit.md). The checklist distinguishes source-level affordances from checks that still require rendered contrast, keyboard and screen-reader verification.
