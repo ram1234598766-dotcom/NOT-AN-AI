@@ -474,8 +474,8 @@ if __name__ == "__main__":
             f"320px layout should not create page-level horizontal overflow: {dimensions}"
         )
         p.emulate_media(forced_colors="active")
-        focus = p.locator("#prompt")
-        if focus.count():
-            focus.focus()
-            outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
-            self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
+        focus = p.locator("#input")
+        focus.wait_for(state="visible")
+        focus.focus()
+        outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
+        self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
