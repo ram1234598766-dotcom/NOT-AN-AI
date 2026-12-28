@@ -24,6 +24,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.page = self.browser.new_page()
         self.errors = []
         self.asks = []
+        self.fail_next_ask = False
         self.saved_sources = []
         self.collections = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -113,6 +114,10 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     data = {"ok": True, "deleted": True}
         elif "/api/ask" in url:
             self.asks.append(request.post_data_json)
+            if self.fail_next_ask:
+                self.fail_next_ask = False
+                route.fulfill(status=503, json={"error": "temporary_unavailable", "message": "The local service is temporarily unavailable."})
+                return
             if request.post_data_json.get("q", "").startswith("/research"):
                 data = {"answer": "Research summary", "sources": [{"title": "Zebra encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel."}, {"title": "Alpha research notes", "url": "https://docs.example.org/research", "text": "A second useful excerpt."}, {"title": "Middle archive", "url": "https://archive.example.net/topic", "text": "An archived source excerpt."}], "mode": "Wikipedia research"}
             else:
@@ -479,3 +484,18 @@ if __name__ == "__main__":
         focus.focus()
         outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
         self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
+
+    def test_failed_request_can_be_retried_without_losing_mode_or_draft(self):
+        p = self.page
+        p.locator('#offlineOnly').check()
+        p.locator('#input').fill('Explain 2+3')
+        self.fail_next_ask = True
+        p.locator('#form button').click()
+        p.get_by_role('button', name='Retry last request').wait_for(state='visible')
+        self.assertEqual(p.locator('#input').input_value(), 'Explain 2+3')
+        p.get_by_role('button', name='Retry last request').click()
+        p.get_by_text('Local result').wait_for()
+        self.assertEqual([item['q'] for item in self.asks], ['/offline Explain 2+3', '/offline Explain 2+3'])
+        self.assertTrue(p.locator('#retryRequest').is_hidden())
+        self.assertEqual(p.locator('#messages').get_attribute('aria-busy'), 'false')
+        self.assertFalse(self.errors)
