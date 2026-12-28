@@ -47,6 +47,12 @@ class ApiTests(unittest.TestCase):
   self.assertEqual(caught.exception.code,413)
   self.assertEqual(json.load(caught.exception),{'error':'Request body exceeds 100,000 bytes','code':'request_too_large'})
   self.assertEqual(self.call('/api/history'),[])
+ def test_unexpected_handler_failure_is_sanitized(self):
+  with patch.object(agent,'answer',side_effect=RuntimeError('secret internal detail')):
+   req=urllib.request.Request(self.base+'/api/ask',data=json.dumps({'q':'hello'}).encode(),headers={'Content-Type':'application/json'})
+   with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
+   self.assertEqual(caught.exception.code,500)
+   self.assertEqual(json.load(caught.exception),{'error':'The request could not be completed','code':'internal_error'})
  def test_ui(self):
   with urllib.request.urlopen(self.base,timeout=5) as r:self.assertIn(b'NOT-AN-AI',r.read())
  def test_conversation_isolation_and_persistence(self):
