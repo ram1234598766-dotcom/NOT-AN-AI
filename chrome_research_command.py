@@ -1,7 +1,18 @@
 """Explicit, local-only Chrome research command. Never imported by HTTP server."""
 import argparse
 import json
+from urllib.parse import urlsplit
 import browser_research
+
+
+def source_key(url):
+    """Canonicalize URL identity without dropping meaningful query parameters."""
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").casefold().rstrip(".")
+    host = host[4:] if host.startswith("www.") else host
+    port = parsed.port
+    path = parsed.path.rstrip("/") or "/"
+    return host, port if port not in (None, 443) else None, path, parsed.query
 
 
 def source_signals(sources, question):
@@ -35,6 +46,12 @@ def source_signals(sources, question):
             "matched_topic_terms": matched,
             "topic_term_count": len(matched),
             "excerpt_characters": len(source.get("text", "")),
+            "excerpt_assessment": (
+                "empty" if not source.get("text", "").strip() else
+                "short" if len(source.get("text", "").strip()) < 80 else
+                "topic-relevant" if len(matched) >= min(2, len(terms)) else
+                "low-topic-overlap"
+            ),
             "domain_hint": source.get("source_category", "general"),
             "matching_domains_in_results": len(matching_hosts),
             "limitations": "Signals describe this search result, not source credibility or factual accuracy.",
@@ -51,10 +68,13 @@ def run(question, search=None):
     search = browser_research.research if search is None else search
     results = search(question, limit=3, read_pages=False)
     sources = []
+    seen_urls = set()
     for item in results:
         url = browser_research.source_url(item.get("url", ""))
-        if not url or any(source["url"] == url for source in sources):
+        key = source_key(url) if url else None
+        if not url or key in seen_urls:
             continue
+        seen_urls.add(key)
         sources.append({"title": item.get("title", "")[:240], "url": url,
                         "text": " ".join(item.get("snippet", "").split())[:1000],
                         "source_category": browser_research.source_category(url)})
