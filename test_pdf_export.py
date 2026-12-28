@@ -153,9 +153,14 @@ class PdfExportTests(unittest.TestCase):
                  if b"/Type /Page " in body]
         self.assertGreater(len(pages), 1)
         assigned = set()
+        assigned_refs = set()
         for page in pages:
-            refs = re.findall(rb"(\d+) 0 R", page.split(b"/Annots [")[-1].split(b"]")[0])
+            if b"/Annots [" not in page:
+                continue
+            refs = re.findall(rb"(\d+) 0 R", page.split(b"/Annots [", 1)[1].split(b"]", 1)[0])
             for ref in refs:
+                self.assertNotIn(ref, assigned_refs)
+                assigned_refs.add(ref)
                 annotation = objects[int(ref)]
                 self.assertIn(b"/Subtype /Link", annotation)
                 match = re.search(rb"/URI \(([^)]+)\)", annotation)
@@ -163,6 +168,11 @@ class PdfExportTests(unittest.TestCase):
                 self.assertNotIn(match.group(1), assigned)
                 assigned.add(match.group(1))
         self.assertEqual(assigned, {url.encode() for url in urls})
+        annotation_refs = {str(number).encode("ascii")
+                           for number, body in objects.items()
+                           if b"/Subtype /Link" in body}
+        self.assertEqual(assigned_refs, annotation_refs)
+
 
     def test_rejects_malformed_citation_trail_metadata(self):
         invalid_signals = (
