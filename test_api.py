@@ -14,6 +14,16 @@ class ApiTests(unittest.TestCase):
  def call(self,path,data=None):
   req=urllib.request.Request(self.base+path,data=json.dumps(data).encode() if data is not None else None,headers={'Content-Type':'application/json'})
   with urllib.request.urlopen(req,timeout=5) as r:return json.load(r)
+ def test_capabilities_endpoint_returns_stable_manifest(self):
+  result=self.call('/api/capabilities')
+  self.assertEqual(result['count'],len(result['capabilities']))
+  ids=[item['id'] for item in result['capabilities']]
+  self.assertEqual(len(ids),len(set(ids)))
+  self.assertIn('calculator',ids)
+  self.assertIn('wikipedia-research',ids)
+  self.assertTrue(all({'id','name','category','description','mode','network_required'} <= set(item) for item in result['capabilities']))
+  self.assertTrue(all(item['mode'] in ('offline','online') for item in result['capabilities']))
+  self.assertTrue(all(item['network_required'] for item in result['capabilities'] if item['mode']=='online'))
  def test_port_configuration(self):
   for value,expected in [('0',0),('8080',8080),('65535',65535)]:
    with self.subTest(value=value):self.assertEqual(agent.valid_port(value),expected)
