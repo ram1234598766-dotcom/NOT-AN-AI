@@ -293,7 +293,7 @@ class BrowserResearchTests(unittest.TestCase):
         question = "quantum computing algorithms applications error correction hardware simulation chemistry optimization"
         rows = [{
             "url": "https://weak.example/page",
-            "snippet": "Quantum computing is a broad field with many interesting ideas and applications in modern science."
+            "snippet": "Quantum computing remains an important and widely studied scientific field today."
         }]
         self.assertEqual(summarize(rows, question), browser_research.NO_EVIDENCE)
         rows[0]["snippet"] = (
