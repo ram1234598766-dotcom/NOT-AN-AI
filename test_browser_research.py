@@ -81,6 +81,29 @@ class BrowserResearchTests(unittest.TestCase):
         good.close.assert_awaited_once()
         bad.close.assert_awaited_once()
 
+    def test_excerpt_uses_nearby_card_text_not_heading(self):
+        title = "Gravity basics"
+        snippet = "Gravity attracts objects toward one another."
+        candidates = [title, title + ' - ' + snippet, title + ' ' + 'x' * 2100]
+        self.assertEqual(browser_research.choose_excerpt(candidates, title), snippet)
+        self.assertEqual(browser_research.choose_excerpt([title], title), '')
+        self.assertEqual(browser_research.choose_excerpt(['Unrelated result card text'], title), '')
+
+    def test_excerpt_normalizes_and_bounds_text(self):
+        title = "Gravity basics"
+        snippet = "Gravity attracts objects. " * 80
+        result = browser_research.choose_excerpt([title + '\n' + snippet], title)
+        self.assertEqual(len(result), 1000)
+        self.assertNotIn('\n', result)
+
+    def test_async_excerpt_uses_evaluated_candidates(self):
+        import asyncio
+        link = MagicMock()
+        link.evaluate = AsyncMock(return_value=['Gravity', 'Gravity - Gravity attracts all objects.'])
+        self.assertEqual(asyncio.run(browser_research.result_excerpt(link, 'Gravity')),
+                         'Gravity attracts all objects.')
+        link.evaluate.assert_awaited_once()
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
