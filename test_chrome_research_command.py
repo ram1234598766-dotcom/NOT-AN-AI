@@ -41,6 +41,22 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertNotIn("trust_score", first)
 
 
+    def test_source_diversity_counts_distinct_hosts_and_domain_hints(self):
+        rows = [
+            {"title": "A", "url": "https://www.research.edu/a",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+            {"title": "B", "url": "https://research.edu/b",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+            {"title": "C", "url": "https://example.com/c",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+        ]
+        diversity = run("quantum computing", lambda *a, **k: rows)["source_diversity"]
+        self.assertEqual(diversity["source_count"], 3)
+        self.assertEqual(diversity["distinct_host_count"], 2)
+        self.assertEqual(diversity["domain_category_counts"]["academic-domain"], 2)
+        self.assertEqual(diversity["domain_category_counts"]["general"], 1)
+        self.assertIn("not quality ratings", diversity["note"])
+
     def test_canonical_url_duplicates_are_removed_but_query_variants_remain(self):
         rows = [
             {"title": "A", "url": "https://www.example.com/article/",
