@@ -18,7 +18,7 @@ def run(question, search=None):
         if not url or any(source["url"] == url for source in sources):
             continue
         sources.append({"title": item.get("title", "")[:240], "url": url,
-                        "text": " ".join(item.get("snippet", "").split())[:1000]})
+                        "text": " ".join(item.get("snippet", "").split())[:1000],\n                        "source_category": browser_research.source_category(url)})
         if len(sources) == 10:
             break
     answer = browser_research.summarize(
