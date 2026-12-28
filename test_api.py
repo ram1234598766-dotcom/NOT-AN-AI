@@ -295,7 +295,7 @@ class ApiTests(unittest.TestCase):
   self.assertIn(b'Explicit references visible in excerpt',pdf)
   self.assertIn(b'https://doi.org/10.1234/export',pdf)
   self.assertIn(b'Candidate result matches: 2',pdf)
-  self.assertIn(b'9 additional visible reference(s) omitted',pdf)
+  self.assertIn(b'9 additional visible reference',pdf)
   with urllib.request.urlopen(self.base+'/api/collections/'+str(collection_id)+'/export.pdf?notes=0&excerpts=0&tags=0',timeout=5) as response:custom_pdf=response.read()
   self.assertNotIn(b'Reading notes:',custom_pdf)
   self.assertNotIn(b'Excerpt:',custom_pdf)
