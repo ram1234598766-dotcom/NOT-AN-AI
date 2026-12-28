@@ -237,6 +237,10 @@ class ApiTests(unittest.TestCase):
   self.assertIn(b'PDF collection',pdf)
   self.assertIn(b'PDF source',pdf)
   self.assertIn(b'Tags: revision, science',pdf)
+  with urllib.request.urlopen(self.base+'/api/collections/'+str(collection_id)+'/export.pdf?notes=0&excerpts=0&tags=0',timeout=5) as response:custom_pdf=response.read()
+  self.assertNotIn(b'Reading notes:',custom_pdf)
+  self.assertNotIn(b'Excerpt:',custom_pdf)
+  self.assertNotIn(b'Tags:',custom_pdf)
   with self.assertRaises(urllib.error.HTTPError) as caught:
    urllib.request.urlopen(self.base+'/api/collections/99999/export.pdf',timeout=5)
   self.assertEqual(caught.exception.code,404)
