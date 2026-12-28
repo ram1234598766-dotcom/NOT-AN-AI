@@ -224,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
   else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=normalize_api_path(urllib.parse.urlsplit(self.path).path)
-  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply','/api/saved-sources','/api/collections'):return self.error('not_found','Not found',404)
+  if path not in ('/api/ask','/api/conversations','/api/delete','/api/conversations/rename','/api/update/apply','/api/saved-sources','/api/collections'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
    try:
@@ -379,6 +379,11 @@ class Handler(BaseHTTPRequestHandler):
       c.execute('UPDATE conversations SET title=? WHERE id=1',('New conversation',))
      else:c.execute('DELETE FROM conversations WHERE id=?',(cid,))
      return self.json({'ok':True})
+   if path=='/api/conversations/rename':
+    title=data.get('title')
+    if not isinstance(title,str) or not title.strip() or len(title.strip())>100:raise ValueError('Enter a title of 1 to 100 characters')
+    with db() as c:c.execute('UPDATE conversations SET title=? WHERE id=?',(title.strip(),cid))
+    return self.json({'ok':True,'id':cid,'title':title.strip()})
    q=data.get('q','')
    if not isinstance(q,str) or not q.strip() or len(q)>20000:raise ValueError('Enter a question of up to 20,000 characters')
    result=answer(q)
