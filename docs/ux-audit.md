@@ -116,3 +116,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Reader navigation now protects pending note/tag edits: Previous and Next are disabled while the current reader content differs from the saved record, with an inline explanation. Saving locally restores navigation; this prevents accidental loss when moving through a filtered reading sequence.
 
 - Reader close protection now complements navigation protection: the Close control is disabled while notes or tags are dirty, and the dialog intercepts Escape with a save-first explanation. This avoids silently discarding pending reader edits through either navigation or dismissal.
+
+- Reading-progress changes now persist pending notes and tags together with the read/unread state. The reader rehydrates its fields from the refreshed saved-source record and compares source identifiers consistently across numeric/string API representations.
