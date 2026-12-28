@@ -60,7 +60,7 @@ class ChromeResearchCommandTests(unittest.TestCase):
             {"title": "Empty", "url": "https://empty.example/a", "snippet": ""},
             {"title": "Short", "url": "https://short.example/a", "snippet": "Quantum"},
             {"title": "Relevant", "url": "https://relevant.example/a",
-             "snippet": "Quantum computing uses quantum mechanical principles in modern research."},
+             "snippet": "Quantum computing uses quantum mechanical principles in modern research, enabling new approaches to complex scientific problems."},
             {"title": "Weak", "url": "https://weak.example/a",
              "snippet": "This long excerpt describes unrelated gardening methods and seasonal planting."},
         ]
