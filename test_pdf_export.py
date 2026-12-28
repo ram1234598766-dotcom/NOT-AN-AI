@@ -252,6 +252,15 @@ class PdfExportTests(unittest.TestCase):
             self.assertEqual(end - start, int(raw_length))
             cursor = end + len(stream_end)
 
+    def test_pdf_without_safe_links_has_no_annotations(self):
+        for sources in ([], [{"title": "Unsafe", "url": "http://example.org"}]):
+            with self.subTest(sources=sources):
+                pdf = render("No clickable links", sources=sources)
+                self.assertNotIn(b"/Subtype /Link", pdf)
+                self.assertNotIn(b"/Annots [", pdf)
+                self.assertNotIn(b"/S /URI", pdf)
+                self.assertTrue(pdf.endswith(b"%%EOF" + bytes([10])))
+
     def test_filename_is_safe(self):
         self.assertEqual(safe_filename("../../Physics: revision"), "Physics-revision.pdf")
         self.assertEqual(safe_filename("!!!"), "research-collection.pdf")
