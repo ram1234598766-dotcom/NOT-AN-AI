@@ -71,6 +71,12 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(source_url("https://example.com:443/path"),
                          "https://example.com:443/path")
 
+    def test_source_fragments_are_removed_but_queries_preserved(self):
+        self.assertEqual(source_url("https://example.com/a?x=1#section"),
+                         "https://example.com/a?x=1")
+        self.assertEqual(source_url("https://example.com/a#other"),
+                         "https://example.com/a")
+
     def test_google_redirect(self):
         self.assertEqual(source_url("/url?q=https%3A%2F%2Fexample.com"), "https://example.com")
         self.assertEqual(source_url("http://example.com"), "")
