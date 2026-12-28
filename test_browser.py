@@ -85,6 +85,19 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.locator("#chats button").nth(1).get_attribute("aria-current"), "true")
         self.assertFalse(self.errors)
 
+    def test_command_palette_keyboard_search_and_selection(self):
+        p = self.page
+        p.keyboard.press("Control+k")
+        self.assertTrue(p.locator("#commandPalette").evaluate("(e) => e.open"))
+        p.locator("#paletteSearch").fill("statistics")
+        p.get_by_role("button", name="Statistics Workspace tool").click()
+        self.assertFalse(p.locator("#commandPalette").evaluate("(e) => e.open"))
+        self.assertEqual(p.locator("#input").input_value(), "/stats ")
+        p.keyboard.press("Control+k")
+        p.locator("#paletteSearch").press("Escape")
+        self.assertFalse(p.locator("#commandPalette").evaluate("(e) => e.open"))
+        self.assertFalse(self.errors)
+
     def test_settings_and_command_guide(self):
         p = self.page
         p.locator("#settings").click()
