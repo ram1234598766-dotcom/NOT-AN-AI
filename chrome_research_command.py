@@ -49,6 +49,41 @@ def near_duplicate_domains(source, sources, threshold=0.85):
                 break
     return len(matches)
 
+def original_record_locator_hint(title, url, text):
+    """Spot common scholarly/record identifiers without claiming source primacy."""
+    host = source_key(url)[0]
+    excerpt = " ".join((title + " " + text).split())
+    doi_matches = browser_research.re.findall(
+        r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", excerpt, flags=browser_research.re.I)
+    arxiv_matches = browser_research.re.findall(
+        r"\barXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?\b", excerpt, flags=browser_research.re.I)
+    record_hosts = (
+        "doi.org", "arxiv.org", "pubmed.ncbi.nlm.nih.gov",
+        "clinicaltrials.gov", "data.gov", "zenodo.org", "osf.io",
+    )
+    direct_record = any(host == domain or host.endswith("." + domain)
+                        for domain in record_hosts)
+    if direct_record:
+        kind = "direct-record-url-candidate"
+        basis = "The result URL uses a recognizable identifier or record-host pattern."
+    elif doi_matches or arxiv_matches:
+        kind = "identifier-mentioned-in-excerpt"
+        basis = "A DOI or arXiv-style identifier appears in visible title or excerpt text."
+    else:
+        kind = "no-recognized-record-locator"
+        basis = "No recognized DOI, arXiv identifier, or record-host pattern was detected."
+    return {
+        "original_record_locator_hint": kind,
+        "original_record_identifiers": sorted(set(doi_matches + arxiv_matches))[:5],
+        "original_record_locator_basis": basis,
+        "original_record_locator_note": (
+            "Locator hints can help find a potentially relevant record. They do not "
+            "confirm that it is the original work, that it supports the report, or "
+            "that it is authoritative or accurate."
+        ),
+    }
+
+
 def source_relationship_signals(source, sources):
     """Describe visible cross-domain overlap; never infer publisher relationships."""
     own_host = source_key(source["url"])[0]
@@ -217,6 +252,7 @@ def source_signals(sources, question):
             "excerpt_characters": len(source.get("text", "")),
             **classify_excerpt(source.get("text", "")),
             **source_material_hint(source.get("title", ""), source.get("url", ""), source.get("text", "")),
+            **original_record_locator_hint(source.get("title", ""), source.get("url", ""), source.get("text", "")),
             "claim_type_note": "Language-pattern classification only; it does not establish truth, reliability, completeness, or independent corroboration.",
             "excerpt_assessment": (
                 "empty" if not source.get("text", "").strip() else
@@ -292,6 +328,10 @@ def run(question, search=None):
             "source_material_hint": signal["source_material_hint"],
             "source_material_basis": signal["source_material_basis"],
             "source_material_note": signal["source_material_note"],
+            "original_record_locator_hint": signal["original_record_locator_hint"],
+            "original_record_identifiers": signal["original_record_identifiers"],
+            "original_record_locator_basis": signal["original_record_locator_basis"],
+            "original_record_locator_note": signal["original_record_locator_note"],
             "exact_excerpt_match_domains": signal["exact_excerpt_match_domains"],
             "similar_title_domains": signal["similar_title_domains"],
             "relationship_note": signal["relationship_note"],
