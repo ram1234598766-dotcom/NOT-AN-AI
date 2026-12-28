@@ -51,10 +51,34 @@ def _validated_source_provenance(value):
  if category not in ('government-domain','academic-domain','general'):raise ValueError('Provenance source category is invalid')
  evidence=value.get('evidence_signal')
  if evidence is not None:
-  if not isinstance(evidence,dict) or set(evidence)-{'claim_type','classification_basis','note','publication_date_assessment','publication_date_note','excerpt_assessment'}:raise ValueError('Evidence signal is invalid')
-  if any(not isinstance(item,str) or len(item)>500 for item in evidence.values()):raise ValueError('Evidence signal fields must be short text values')
-  if evidence.get('claim_type') not in ('recommendation-or-opinion','requires-verification','explanatory-or-supporting-detail','factual-sounding-claim','unclassified'):raise ValueError('Evidence claim type is invalid')
-  evidence={key:evidence[key] for key in ('claim_type','classification_basis','note','publication_date_assessment','publication_date_note','excerpt_assessment') if key in evidence}
+  allowed_evidence={'claim_type','classification_basis','note','publication_date_assessment','publication_date_note','excerpt_assessment','explicit_citation_references','explicit_citation_reference_count','explicit_citation_references_omitted','explicit_citation_trail_note'}
+  if not isinstance(evidence,dict) or set(evidence)-allowed_evidence:raise ValueError('Evidence signal is invalid')
+  for key,item in evidence.items():
+   if key not in ('explicit_citation_references','explicit_citation_reference_count','explicit_citation_references_omitted') and (not isinstance(item,str) or len(item)>500):raise ValueError('Evidence signal fields must be short text values')
+  if evidence.get('claim_type') not in (None,'recommendation-or-opinion','requires-verification','explanatory-or-supporting-detail','factual-sounding-claim','unclassified'):raise ValueError('Evidence claim type is invalid')
+  references=evidence.get('explicit_citation_references',[])
+  if not isinstance(references,list) or len(references)>8:raise ValueError('Citation references must be a list of up to eight entries')
+  for key in ('explicit_citation_reference_count','explicit_citation_references_omitted'):
+   if key in evidence and (not isinstance(evidence[key],int) or isinstance(evidence[key],bool) or evidence[key]<0):raise ValueError('Citation reference counts must be non-negative integers')
+  for reference in references:
+   allowed_reference={'url','identifier','relationship','reference_context','matched_search_result_count','matched_search_result_domains','matched_search_results','matched_search_result','match_basis','matched_title','matched_search_result_url'}
+   if not isinstance(reference,dict) or set(reference)-allowed_reference:raise ValueError('Citation reference entry is invalid')
+   limits={'url':2048,'identifier':300,'relationship':100,'reference_context':280,'match_basis':100,'matched_title':240,'matched_search_result_url':2048}
+   if any(not isinstance(reference.get(key,''),str) or len(reference.get(key,''))>limit for key,limit in limits.items()):raise ValueError('Citation reference text is invalid')
+   if 'matched_search_result' in reference and not isinstance(reference['matched_search_result'],bool):raise ValueError('Citation match indicator is invalid')
+   match_count=reference.get('matched_search_result_count',0)
+   if not isinstance(match_count,int) or isinstance(match_count,bool) or match_count<0:raise ValueError('Citation match count is invalid')
+   domains=reference.get('matched_search_result_domains',[])
+   matches=reference.get('matched_search_results',[])
+   if not isinstance(domains,list) or len(domains)>5 or any(not isinstance(domain,str) or len(domain)>253 for domain in domains):raise ValueError('Citation match domains are invalid')
+   if not isinstance(matches,list) or len(matches)>5:raise ValueError('Citation match details are invalid')
+   for match in matches:
+    if not isinstance(match,dict) or set(match)-{'title','url','domain','match_basis'}:raise ValueError('Citation match detail is invalid')
+    if any(not isinstance(match.get(key,''),str) or len(match.get(key,''))>limit for key,limit in (('title',240),('url',2048),('domain',253),('match_basis',100))):raise ValueError('Citation match detail is invalid')
+  total=evidence.get('explicit_citation_reference_count')
+  omitted=evidence.get('explicit_citation_references_omitted')
+  if total is not None and omitted is not None and len(references)+omitted!=total:raise ValueError('Citation reference counts do not match the visible list')
+  evidence={key:evidence[key] for key in allowed_evidence if key in evidence}
  result={'query':query,'retrieved_at':retrieved,'published_at':published,'snippet_origin':origin,'source_category':category}
  if evidence is not None:result['evidence_signal']=evidence
  return json.dumps(result,separators=(',',':'))
