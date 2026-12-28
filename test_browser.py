@@ -219,6 +219,12 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#collectionSourceSelect").select_option("1")
         p.get_by_role("button", name="Add source").click()
         p.get_by_role("link", name="Zebra encyclopedia entry").wait_for()
+        p.locator("#collectionSearch").fill("zebra")
+        self.assertTrue(p.locator("#collectionSources .saved-source").is_visible())
+        p.locator("#collectionSearch").fill("no-match")
+        self.assertFalse(p.locator("#collectionSources .saved-source").is_visible())
+        p.locator("#collectionSearch").fill("wikipedia")
+        self.assertTrue(p.locator("#collectionSources .saved-source").is_visible())
         p.get_by_role("button", name="Export collection as Markdown").click()
         self.assertFalse(self.errors)
 
