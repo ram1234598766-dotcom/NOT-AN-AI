@@ -82,6 +82,14 @@ class ToolRegistry:
         """Return registered names in deterministic registration order."""
         return list(self._tools)
 
+    def metadata(self) -> List[dict]:
+        """Return read-only discovery metadata without exposing handlers."""
+        return [
+            {"name": spec["name"], "network_required": spec["network"],
+             "mode": "online" if spec["network"] else "offline"}
+            for spec in self._tools.values()
+        ]
+
     def run_first(
         self, names: Sequence[str], request: str, offline: bool = False
     ) -> Optional[Response]:
