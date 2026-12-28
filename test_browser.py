@@ -3,10 +3,14 @@ Run with a static server on 127.0.0.1:8765 and Playwright Chromium installed.
 API responses are mocked; this suite does not test the Python server.
 """
 import unittest
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    sync_playwright = None
 
 BASE = "http://127.0.0.1:8765"
 
+@unittest.skipIf(sync_playwright is None, 'Install Playwright to run browser tests')
 class WorkspaceBrowserTests(unittest.TestCase):
     def setUp(self):
         self.p = sync_playwright().start()
