@@ -76,3 +76,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Added a mobile conversation drawer with a backdrop, Escape dismissal, focus transfer/return and keyboard containment, background scroll lock, and desktop-resize cleanup.
 
 - Research answers now render a collapsible evidence panel with validated links, hostnames, and short source excerpts. The UI explicitly avoids implying that provider excerpts are independently verified.
+
+- Evidence panels now support client-side filtering by title/hostname and sorting by original order, title, or hostname, with a live visible-source count.
