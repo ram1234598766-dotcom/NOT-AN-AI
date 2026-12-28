@@ -108,6 +108,9 @@ async def search_tab(context, query):
     try:
         await page.goto("https://www.google.com/search?q=" + quote(query),
                         wait_until="domcontentloaded", timeout=20000)
+        # Check before waiting so a verification page is not mistaken for a slow search.
+        if await page.locator(f"text=/{CHALLENGE_TEXT}/i").count():
+            return []
         try:
             await page.locator("a:has(h3)").first.wait_for(timeout=8000)
         except Error:
