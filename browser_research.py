@@ -108,6 +108,31 @@ async def read_sources(browser, results, max_pages=3):
     # The caller bounds this optional work; preserve result order in-place.
     await asyncio.gather(*(read_one(result) for result in results[:max_pages]))
 
+def choose_excerpt(candidates, title):
+    """Select bounded result-card text, never a heading alone."""
+    heading = " ".join(title.split())
+    for candidate in candidates:
+        text = " ".join(candidate.split())
+        if len(text) > 2000 or not text.startswith(heading):
+            continue
+        remainder = text[len(heading):].lstrip(" -–—|")
+        if len(remainder) >= 25:
+            return remainder[:1000]
+    return ""
+
+async def result_excerpt(link, title):
+    """Inspect nearby result-card containers, stopping before page-wide text."""
+    candidates = await link.evaluate("""(element) => {
+        const texts = [];
+        for (let node = element, i = 0; node && i < 5; node = node.parentElement, i++) {
+            const text = node.innerText || "";
+            if (text.length > 2000) break;
+            texts.push(text);
+        }
+        return texts;
+    }""")
+    return choose_excerpt(candidates, title)
+
 async def has_challenge(page):
     """Detect known verification pages without attempting to bypass them."""
     return bool(await page.locator(f"text=/{CHALLENGE_TEXT}/i").count())
@@ -134,7 +159,7 @@ async def search_tab(context, query):
                 url = source_url(await link.get_attribute("href") or "")
                 title = (await link.locator("h3").inner_text()).strip()
                 if url and title:
-                    snippet = (await link.locator("xpath=ancestor::div[.//h3][1]").inner_text()).strip()[:1000]
+                    snippet = await result_excerpt(link, title)
                     results.append({"title": title, "url": url, "query": query, "snippet": snippet,
                                     "snippet_origin": "search"})
             except Error:
