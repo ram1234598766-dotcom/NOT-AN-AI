@@ -10,6 +10,7 @@ import threading
 # A local HTTP server may receive concurrent requests. Never open multiple
 # visible Chrome windows for simultaneous automatic research calls.
 _RESEARCH_LOCK = threading.Lock()
+NO_EVIDENCE = "No relevant readable excerpts were found."
 
 def safe_host(url):
     try:
@@ -53,7 +54,7 @@ def summarize(results, question):
         output.append(f"{sentence} [{len(output)+1}] {url}")
         if len(output) == 5:
             break
-    return "\n".join(output) or "No relevant readable excerpts were found."
+    return "\n".join(output) or NO_EVIDENCE
 
 def queries(question, limit=3):
     question = " ".join(question.split())[:300]
