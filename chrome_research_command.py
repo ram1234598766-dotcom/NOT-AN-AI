@@ -292,11 +292,13 @@ def explicit_citation_trail(source, sources):
         })
     return {
         "explicit_citation_references": references[:8],
-        "explicit_citation_reference_count": min(len(references), 8),
+        "explicit_citation_reference_count": len(references),
+        "explicit_citation_references_omitted": max(0, len(references) - 8),
         "explicit_citation_trail_note": (
-            "Only URLs and DOI identifiers visible in the excerpt are listed. "
-            "A visible reference does not prove that the target supports the report, "
-            "is the original work, or was actually consulted by its author."
+            "Only URLs and DOI identifiers visible in the excerpt are listed; at most "
+            "eight are displayed. A visible reference does not prove that the target "
+            "supports the report, is the original work, or was actually consulted "
+            "by its author."
         ),
     }
 
