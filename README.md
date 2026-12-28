@@ -138,3 +138,8 @@ The local server limits simultaneous request handlers to protect memory and SQLi
 ## API routing structure
 
 Versioned API aliases are normalized by the small `api_routes.py` module before existing handlers run. This keeps legacy `/api/*` routes and `/api/v1/*` aliases consistent while routing logic is separated incrementally. Route normalization has isolated unit tests.
+
+
+## Capability discovery API
+
+`GET /api/capabilities` returns a stable JSON manifest describing the assistant's implemented local and online capability areas. Each entry includes an ID, display name, category, concise description, execution mode and network requirement. The endpoint is descriptive discovery metadata; it does not dynamically load plugins, grant permissions, or imply generative-model capabilities. It is also available at `/api/v1/capabilities` through the versioned route alias.
