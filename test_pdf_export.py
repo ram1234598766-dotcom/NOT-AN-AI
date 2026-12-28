@@ -75,6 +75,28 @@ class PdfExportTests(unittest.TestCase):
         self.assertIn(b"10 detected", pdf)
         self.assertIn(b"do not prove", pdf)
 
+    def test_pdf_urls_are_safe_clickable_annotations(self):
+        pdf = render("Linked sources", sources=[{
+            "title": "Source",
+            "url": "https://example.org/source",
+            "provenance": {"evidence_signal": {
+                "explicit_citation_references": [
+                    {"url": "https://doi.org/10.1234/example"},
+                    {"url": "http://insecure.example/reference"},
+                ],
+            }},
+        }])
+        self.assertIn(b"/Subtype /Link", pdf)
+        self.assertIn(b"/S /URI /URI (https://example.org/source)", pdf)
+        self.assertIn(b"/S /URI /URI (https://doi.org/10.1234/example)", pdf)
+        self.assertNotIn(b"/S /URI /URI (http://insecure.example/reference)", pdf)
+        self.assertIn(b"/Annots [", pdf)
+        xref = pdf.index(b"xref\\n")
+        lines = pdf[xref:].splitlines()
+        count = int(lines[1].split()[1])
+        for number, line in enumerate(lines[3:3 + count - 1], 1):
+            offset = int(line[:10])
+            self.assertTrue(pdf[offset:].startswith(("%d 0 obj" % number).encode("ascii")))
     def test_rejects_malformed_citation_trail_metadata(self):
         invalid_signals = (
             {"explicit_citation_references": "not-a-list"},
