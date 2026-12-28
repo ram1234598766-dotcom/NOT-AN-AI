@@ -140,7 +140,7 @@ def possible_disagreements(results, question, limit=3):
             continue
         if not host:
             continue
-        for sentence in re.split(r"(?<=[.!?])\\s+", result.get("snippet", "")):
+        for sentence in re.split(r"(?<=[.!?])\s+", result.get("snippet", "")):
             sentence = " ".join(sentence.split())
             tokens = topic_terms(sentence)
             if 25 <= len(sentence) <= 500 and len(words & tokens) >= required:
@@ -149,11 +149,11 @@ def possible_disagreements(results, question, limit=3):
     hints = []
     seen = set()
     for index, left in enumerate(statements):
-        left_words = set(re.findall(r"[^\\W_]+", left["text"].casefold()))
+        left_words = set(re.findall(r"[^\W_]+", left["text"].casefold()))
         for right in statements[index + 1:]:
             if left["host"] == right["host"] or left["text"].casefold() == right["text"].casefold():
                 continue
-            right_words = set(re.findall(r"[^\\W_]+", right["text"].casefold()))
+            right_words = set(re.findall(r"[^\W_]+", right["text"].casefold()))
             opposing = next(((a, b) for a, b in _DISAGREEMENT_PAIRS
                              if (a in left_words and b in right_words)
                              or (b in left_words and a in right_words)), None)
