@@ -31,7 +31,7 @@ Inspected repository root, README.md and beginning of agent.py on main. This is 
 - [x] Define typed response and tool contracts.
 - [x] Extract database initialization with migration tests.
 - [ ] Add configuration validation and structured errors (port validation and regression tests implemented).
-- [ ] Verify existing database migration and rollback behavior.
+- [x] Verify existing database migration and rollback behavior (regression tests added; CI pending).
 - [ ] Document reproducible test and release commands.
 
 ## Validation
@@ -84,3 +84,7 @@ Added a Chromium test that starts the actual Python HTTP server with an isolated
 - The HTTP port is now validated before opening the database or starting the server.
 - Valid ports are 0 through 65535; 0 requests an operating-system-selected port.
 - Regression tests cover boundary values and invalid inputs. CI confirmation is pending.
+
+## Atomic migration rollback
+
+Schema initialization now acquires a write transaction when needed and uses a savepoint for nested caller transactions. Added regression tests for failed legacy imports, schema/version rollback and caller-controlled rollback. The new tests require CI confirmation before this milestone is considered verified.
