@@ -248,7 +248,9 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Add compact-screen layout rules for 320–420 CSS-pixel viewports.
 - [x] Add Windows forced-colors focus and boundary styling.
 - [x] Add browser regression checks for 320px page-level overflow and forced-colors keyboard focus.
-- [x] Verify the narrow-screen, forced-colors, request-retry and core browser workflows on commit `afa864b6f19bbf6e5f8d88606428519761205f9a` (all three CI workflows passed).\n- [x] Verify conversation-history empty/error-state improvements on commit `452b1833901c39d3d45f3e9ff8dd683437f02e07` (all three CI workflows passed).\n- [ ] Verify per-conversation draft protection on the latest implementation commit.
+- [x] Verify the narrow-screen, forced-colors, request-retry and core browser workflows on commit `afa864b6f19bbf6e5f8d88606428519761205f9a` (all three CI workflows passed).
+- [x] Verify conversation-history empty/error-state improvements on commit `452b1833901c39d3d45f3e9ff8dd683437f02e07` (all three CI workflows passed).\n- [x] Verify automated regression coverage for the latest Phase 2 reliability updates on commit `a36fb6046a3a395bcf781e3f443e748bee13b616` (Python, browser syntax and Chromium workflows passed).
+- [ ] Complete the formal Phase 2 acceptance audit before opening Phase 3.
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
