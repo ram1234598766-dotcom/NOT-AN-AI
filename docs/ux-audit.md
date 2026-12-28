@@ -49,6 +49,7 @@ Tokens: `--bg`, `--panel`, `--panel-raised`, `--fg`, `--muted`, `--accent`, `--a
 - [ ] Keyboard-only walkthrough of sidebar, dialogs, toolbar, import and composer.
 - [ ] Screen-reader test (NVDA/Firefox or VoiceOver/Safari) for messages, search, errors and dialogs.
 - [ ] Verify 200% zoom, 320 CSS-pixel reflow, target sizes and forced-colors.
+- [ ] Verify local-service unavailable/recovery states and browser online/offline hints; confirm the latter is not presented as proof of internet reachability.
 
 Checked items are code-level affordances, not certification. Manual and automated verification remains required.
 
