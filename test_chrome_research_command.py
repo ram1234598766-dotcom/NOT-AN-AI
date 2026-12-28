@@ -4,17 +4,16 @@ from chrome_research_command import publication_date_signal, run
 
 class ChromeResearchCommandTests(unittest.TestCase):
     def test_source_signals_include_publication_date_assessment(self):
+        today = date.today()
         result = run("quantum computing", lambda *args, **kwargs: [{
             "title": "Recent paper",
             "url": "https://example.edu/paper",
             "snippet": "Quantum computing uses quantum mechanical principles in research.",
-            "published_at": "2026-12-20",
+            "published_at": today.isoformat(),
         }])
         signal = result["source_signals"][0]
-        self.assertEqual(signal["publication_age_days"], (date.today() - date(2026, 12, 20)).days)
-        self.assertIn(signal["publication_date_assessment"], {
-            "within-30-days", "within-one-year", "older-than-one-year", "future-dated"
-        })
+        self.assertEqual(signal["publication_age_days"], 0)
+        self.assertEqual(signal["publication_date_assessment"], "within-30-days")
         self.assertIn("not a measure of credibility", signal["publication_date_note"])
 
     def test_publication_date_signal_is_explicit_and_does_not_claim_credibility(self):
