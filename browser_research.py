@@ -225,13 +225,13 @@ def queries(question, limit=3):
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 5:
         raise ValueError("Search limit must be between 1 and 5")
     lowered = question.casefold()
-    if re.search(r"\b(?:compare|comparison|difference|differences|versus|vs)\\b", lowered):
+    if re.search(r"\b(?:compare|comparison|difference|differences|versus|vs)\b", lowered):
         intent_variant = question + " comparison key differences"
-    elif re.search(r"\b(?:latest|current|today|recent|updated|updates)\\b", lowered):
+    elif re.search(r"\b(?:latest|current|today|recent|updated|updates)\b", lowered):
         intent_variant = question + " latest updates"
-    elif re.search(r"\b(?:how|process|steps|procedure|workflow)\\b", lowered):
+    elif re.search(r"\b(?:how|process|steps|procedure|workflow)\b", lowered):
         intent_variant = question + " how it works step by step"
-    elif re.search(r"\b(?:why|cause|causes|reason|reasons)\\b", lowered):
+    elif re.search(r"\b(?:why|cause|causes|reason|reasons)\b", lowered):
         intent_variant = question + " causes and reasons"
     else:
         intent_variant = question + " explanation"
