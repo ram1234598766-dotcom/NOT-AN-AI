@@ -25,3 +25,5 @@ Original-record locator hints identify recognizable DOI, arXiv, PubMed, clinical
 
 
 Citation-trail hints list only HTTPS URLs and DOI identifiers explicitly visible in a search excerpt. When a visible reference also appears among the current search results, the metadata records that match. These are direct textual observations, not verified bibliographic links: they do not prove that the target supports the report, is the original work, or was consulted by the author. The tool does not infer citations from similar titles or shared topics.
+
+When a visible DOI identifier matches the title, URL, or excerpt of another current search result, the citation trail records that result and links to its landing page. Matching is based on the explicit identifier (or exact canonical URL), not broad topic similarity. This is a candidate target match only; it does not verify that the landing page resolves correctly, that the document supports the citing statement, or that the citing author consulted it.
