@@ -217,6 +217,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertIn("do not confirm the original work", panel.locator(".source-record-note").first.inner_text().lower())
         self.assertIn("explicit references visible in excerpt", panel.locator(".source-citation-trail").first.inner_text().lower())
         self.assertIn("matched search result: underlying study", panel.locator(".source-citation-trail").first.inner_text().lower())
+        self.assertIn("excerpt context: the report cites doi 10.1234/example.2026", panel.locator(".source-citation-trail").first.inner_text().lower())
         self.assertIn("do not prove", panel.locator(".source-citation-trail-note").first.inner_text().lower())
         self.assertEqual(panel.locator("a").first.get_attribute("target"), "_blank")
         self.assertEqual(panel.locator("a").first.get_attribute("rel"), "noopener noreferrer")
