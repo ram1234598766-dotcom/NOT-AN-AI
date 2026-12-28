@@ -265,6 +265,15 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(rows.all_inner_texts(), ["Middle motion", "Zebra mechanics"])
         p.locator("#savedSourceCollectionFilter").select_option("")
         self.assertEqual(rows.count(), 2)
+        p.locator("#savedSourcesList button", has_text="Open reader").first.click()
+        p.get_by_role("heading", name="Research reader").wait_for()
+        self.assertEqual(p.locator("#readerPosition").inner_text(), "Source 1 of 2")
+        self.assertTrue(p.locator("#readerPrevious").is_disabled())
+        self.assertFalse(p.locator("#readerNext").is_disabled())
+        p.locator("#readerNext").click()
+        self.assertEqual(p.locator("#readerPosition").inner_text(), "Source 2 of 2")
+        p.keyboard.press("ArrowLeft")
+        self.assertEqual(p.locator("#readerPosition").inner_text(), "Source 1 of 2")
         self.assertFalse(self.errors)
 
     def test_research_collections_create_add_and_export(self):
