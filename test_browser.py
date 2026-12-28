@@ -276,6 +276,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
         bulk_status = p.locator("#collectionBulkStatus").inner_text()
         self.assertEqual(bulk_status, "Updated tags on 1 selected source.", msg=bulk_status)
         self.assertIn("no tags", p.locator("#collectionSources .saved-source small").inner_text().lower())
+        p.locator("#exportIncludeTags").uncheck()
+        p.locator("#exportIncludeExcerpts").uncheck()
+        p.locator("#exportIncludeNotes").check()
         p.get_by_role("button", name="Export collection as Markdown").click()
         with p.expect_download(timeout=5000) as download_info:
             p.locator("#collectionExportPdf").click()
