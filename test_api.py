@@ -1,4 +1,4 @@
-import json,tempfile,threading,unittest,urllib.request
+import json,tempfile,threading,unittest,urllib.request,urllib.error
 from pathlib import Path
 from unittest.mock import patch
 import agent
@@ -20,6 +20,19 @@ class ApiTests(unittest.TestCase):
   for value in ('-1','65536','abc','1.5',''):
    with self.subTest(value=value):
     with self.assertRaises(agent.argparse.ArgumentTypeError):agent.valid_port(value)
+ def test_structured_errors_preserve_legacy_message(self):
+  for path,data,status,code,message in (
+   ('/api/unknown',None,404,'not_found','Not found'),
+   ('/api/history?conversation=bad',None,400,'invalid_conversation','Invalid conversation'),
+   ('/api/history?conversation=999',None,404,'conversation_not_found','Conversation not found'),
+   ('/api/ask',{'q':'','conversation':1},400,'invalid_request','Enter a question of up to 20,000 characters'),
+   ('/api/ask',{'q':'hi','conversation':999},404,'conversation_not_found','Conversation not found'),
+  ):
+   with self.subTest(path=path,data=data):
+    with self.assertRaises(urllib.error.HTTPError) as caught:self.call(path,data)
+    self.assertEqual(caught.exception.code,status)
+    body=json.load(caught.exception)
+    self.assertEqual(body,{'error':message,'code':code})
  def test_ui(self):
   with urllib.request.urlopen(self.base,timeout=5) as r:self.assertIn(b'NOT-AN-AI',r.read())
  def test_conversation_isolation_and_persistence(self):
