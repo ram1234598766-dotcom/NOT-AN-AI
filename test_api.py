@@ -24,6 +24,15 @@ class ApiTests(unittest.TestCase):
   self.assertTrue(all({'id','name','category','description','mode','network_required'} <= set(item) for item in result['capabilities']))
   self.assertTrue(all(item['mode'] in ('offline','online') for item in result['capabilities']))
   self.assertTrue(all(item['network_required'] for item in result['capabilities'] if item['mode']=='online'))
+ def test_runtime_tool_discovery_endpoint(self):
+  for path in ('/api/tools','/api/v1/tools'):
+   result=self.call(path)
+   self.assertEqual(result['count'],len(result['tools']))
+   self.assertEqual(result['tools'][0]['name'],'document-export')
+   self.assertTrue(all({'name','network_required','mode'} <= set(item) for item in result['tools']))
+   self.assertTrue(all(item['mode'] in ('offline','online') for item in result['tools']))
+   self.assertTrue(all(item['network_required'] for item in result['tools'] if item['mode']=='online'))
+   self.assertFalse(any('handler' in item for item in result['tools']))
  def test_port_configuration(self):
   for value,expected in [('0',0),('8080',8080),('65535',65535)]:
    with self.subTest(value=value):self.assertEqual(agent.valid_port(value),expected)
