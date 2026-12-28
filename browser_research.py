@@ -218,12 +218,35 @@ def possible_disagreements(results, question, limit=3):
     return hints
 
 def queries(question, limit=3):
+    """Build deterministic, intent-aware variants while retaining the exact question first."""
     question = " ".join(question.split())[:300]
     if not question:
         raise ValueError("Enter a question")
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 5:
         raise ValueError("Search limit must be between 1 and 5")
-    return [question, question + " official sources", question + " explanation"][:limit]
+    lowered = question.casefold()
+    if re.search(r"\\b(?:compare|comparison|difference|differences|versus|vs)\\b", lowered):
+        intent_variant = question + " comparison key differences"
+    elif re.search(r"\\b(?:latest|current|today|recent|updated|updates)\\b", lowered):
+        intent_variant = question + " latest updates"
+    elif re.search(r"\\b(?:how|process|steps|procedure|workflow)\\b", lowered):
+        intent_variant = question + " how it works step by step"
+    elif re.search(r"\\b(?:why|cause|causes|reason|reasons)\\b", lowered):
+        intent_variant = question + " causes and reasons"
+    else:
+        intent_variant = question + " explanation"
+    candidates = [question, question + " official sources", intent_variant,
+                  question + " primary research", question + " detailed guide"]
+    variants = []
+    seen = set()
+    for candidate in candidates:
+        key = " ".join(candidate.casefold().split())
+        if key not in seen:
+            seen.add(key)
+            variants.append(candidate)
+        if len(variants) == limit:
+            break
+    return variants
 
 async def read_sources(browser, results, max_pages=3):
     async def route_request(route):
