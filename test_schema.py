@@ -32,6 +32,14 @@ class SchemaTests(unittest.TestCase):
         self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_sources'").fetchone())
         self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_source_tags'").fetchone())
 
+    def test_version_four_database_migrates_saved_source_tags(self):
+        initialize(self.db)
+        self.db.execute("DROP TABLE saved_source_tags")
+        self.db.execute("PRAGMA user_version=4")
+        initialize(self.db)
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
+        self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_source_tags'").fetchone())
+
     def test_legacy_history_is_preserved(self):
         self.db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
         self.db.execute("INSERT INTO messages VALUES('user','hello')")
