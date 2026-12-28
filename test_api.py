@@ -34,14 +34,18 @@ class ApiTests(unittest.TestCase):
     body=json.load(caught.exception)
     self.assertEqual(body,{'error':message,'code':code})
  def test_malformed_request_bodies(self):
-  for raw,message in ((b'{','Invalid JSON'),(b'[]','Expected a JSON object'),(b'null','Expected a JSON object')):
+  for raw,message,code in ((b'{','Request body must contain valid JSON','invalid_json'),(b'[]','Expected a JSON object','invalid_request'),(b'null','Expected a JSON object','invalid_request')):
    with self.subTest(raw=raw):
     req=urllib.request.Request(self.base+'/api/ask',data=raw,headers={'Content-Type':'application/json'})
     with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
     self.assertEqual(caught.exception.code,400)
     body=json.load(caught.exception)
-    self.assertEqual(body['code'],'invalid_request')
-    if raw!=b'{':self.assertEqual(body['error'],message)
+    self.assertEqual(body['code'],code)
+    self.assertEqual(body['error'],message)
+  req=urllib.request.Request(self.base+'/api/ask',data=b'x'*100001,headers={'Content-Type':'application/json'})
+  with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
+  self.assertEqual(caught.exception.code,413)
+  self.assertEqual(json.load(caught.exception),{'error':'Request body exceeds 100,000 bytes','code':'request_too_large'})
   self.assertEqual(self.call('/api/history'),[])
  def test_ui(self):
   with urllib.request.urlopen(self.base,timeout=5) as r:self.assertIn(b'NOT-AN-AI',r.read())
