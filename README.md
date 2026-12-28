@@ -143,3 +143,8 @@ Versioned API aliases are normalized by the small `api_routes.py` module before 
 ## Capability discovery API
 
 `GET /api/capabilities` returns a stable JSON manifest describing the assistant's implemented local and online capability areas. Each entry includes an ID, display name, category, concise description, execution mode and network requirement. The endpoint is descriptive discovery metadata; it does not dynamically load plugins, grant permissions, or imply generative-model capabilities. It is also available at `/api/v1/capabilities` through the versioned route alias.
+
+
+## Tool execution contracts
+
+The internal `ToolRegistry` is an explicit allow-list, not an automatic plugin loader. Registration validates tool IDs, callable handlers and exact boolean network policy, and copies the policy mapping so later caller changes cannot weaken it. Execution validates nonempty bounded text input, enforces offline mode before invoking network tools, and validates structured results (`answer`, `sources`, `mode`). Unknown tool IDs and malformed inputs/results fail explicitly. These contracts are tested independently; they do not imply that every capability-manifest entry is wired through the registry.
