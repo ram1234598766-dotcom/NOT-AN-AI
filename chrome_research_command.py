@@ -121,7 +121,24 @@ def run(question, search=None):
     disagreements = browser_research.possible_disagreements(
         [{"url": source["url"], "snippet": source["text"]} for source in sources], question)
     signals = source_signals(sources, question)
+    distinct_hosts = set()
+    category_counts = {}
+    for source in sources:
+        host = browser_research.urlsplit(source["url"]).hostname or ""
+        host = host.casefold().rstrip(".")
+        host = host[4:] if host.startswith("www.") else host
+        if host:
+            distinct_hosts.add(host)
+        category = source.get("source_category", "general")
+        category_counts[category] = category_counts.get(category, 0) + 1
+    source_diversity = {
+        "source_count": len(sources),
+        "distinct_host_count": len(distinct_hosts),
+        "domain_category_counts": category_counts,
+        "note": "Host counts are normalized for www aliases only; related subdomains or publishers may still be counted separately. Domain categories are hints, not quality ratings."
+    }
     return {"answer": answer, "sources": sources, "source_signals": signals,
+            "source_diversity": source_diversity,
             "evidence": evidence, "possible_disagreements": disagreements,
             "mode": "Chrome search excerpts (not independently verified)"}
 
