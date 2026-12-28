@@ -136,3 +136,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Retry is hidden on a new submission and after success; the user can instead edit the preserved draft and submit a new request.
 - Added a browser regression test that injects one temporary 503 response, retries, and verifies identical request text/mode and cleared busy state.
 - Verification is pending for the final commit containing this workflow.
+
+
+- Conversation navigation now distinguishes an empty history from a failed history request; failed loads expose an explicit retry action. Search with no matches explains how to recover by changing or clearing the query. A browser regression test covers the no-match state.
