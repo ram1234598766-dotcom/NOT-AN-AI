@@ -72,3 +72,10 @@ The server remains loopback-only. HTTP access and unexpected failures are logged
 ## SQLite connection lifecycle
 
 SQLite access is managed by `storage.open_database`. Connections are initialized consistently with WAL and foreign-key enforcement, committed on successful context exit, rolled back on exceptions, and always closed. This prevents request and research paths from retaining idle database connections. The schema migration layer remains responsible for atomic versioned initialization.
+
+
+## Health and API versioning
+
+The readiness endpoint is available at `GET /api/health` and `GET /api/v1/health`. It performs a lightweight local SQLite query and returns only service/database readiness state; it does not disclose filesystem paths, environment values or database contents. A database failure returns HTTP 503 with a stable error code.
+
+Existing `/api/*` routes remain supported. The equivalent `/api/v1/*` route prefix is also accepted for current API operations, allowing clients to adopt a versioned URL without breaking older clients. Unsupported API versions remain not found.
