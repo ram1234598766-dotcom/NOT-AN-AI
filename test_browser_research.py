@@ -142,6 +142,20 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(browser_research.merge_results(
             [batch for batch in batches if isinstance(batch, list)]), good)
 
+    @patch("browser_research.search_tab", new_callable=AsyncMock, side_effect=RuntimeError("unavailable"))
+    def test_all_search_tabs_fail_gracefully(self, search):
+        import asyncio
+        batches = asyncio.run(browser_research.gather_searches(None, ["one", "two"]))
+        self.assertEqual(batches, [])
+        self.assertEqual(browser_research.merge_results(batches), [])
+        self.assertEqual(search.await_count, 2)
+
+    @patch("browser_research.search_tab", new_callable=AsyncMock)
+    def test_empty_search_input_does_not_open_tabs(self, search):
+        import asyncio
+        self.assertEqual(asyncio.run(browser_research.gather_searches(None, [])), [])
+        search.assert_not_awaited()
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
