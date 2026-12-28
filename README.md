@@ -14,9 +14,9 @@ Open http://127.0.0.1:8080. Use python3 if needed.
 - Responsive sidebar, dark/light mode, keyboard submission, source links and restored conversation history.
 - Only localhost binding. Questions sent for research go to Wikipedia; calculations and help stay offline.
 ## GitHub updates
-The existing updater.py is retained. It checks the configured repository's main branch and requires explicit approval of the candidate commit SHA before applying a fast-forward. It is not integrated into the web UI. See its command help:
+The UI checks the configured GitHub main branch on startup and offers an Updates dialog. Review the candidate SHA and diff summary before explicitly approving. The updater requires a clean checkout, exact candidate SHA, expected origin, fast-forward history and Python syntax checks. It does not execute the full test suite before applying. Restart the server after applying. A ZIP download without Git metadata cannot use the updater; clone the repository instead. Manual commands:
 ```sh
 python updater.py --help
 ```
 ## Limitations
-Research is Wikipedia-only; no original generative reasoning, image OCR, document ingestion, contextual follow-up resolution, or autonomous self-improvement. Search depends on internet availability and retrieved passages can be inaccurate or incomplete. Delete endpoint exists but no delete button is exposed yet. The updater performs syntax checks, not a full test suite.
+Research is Wikipedia-only; no original generative reasoning, image OCR, document ingestion, contextual follow-up resolution, or autonomous self-improvement. Search depends on internet availability and retrieved passages can be inaccurate or incomplete. Delete endpoint exists but no delete button is exposed yet. The updater performs syntax checks, not a full test suite. GitHub Actions runs unit tests and compilation on pushes and pull requests; check the Actions tab for actual results.
