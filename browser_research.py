@@ -74,28 +74,43 @@ def source_category(raw_url):
     return "general"
 
 def summarize(results, question):
+    """Extract relevant sentences and group exact matches across distinct hosts.
+
+    Cross-domain repetition is a corroboration signal only; it does not prove
+    that sources are independent or that a claim is true.
+    """
     words = topic_terms(question)
-    candidates = []
-    for r in results:
-        text = r.get("snippet", "")
-        for sentence in re.split(r"(?<=[.!?])\s+", text):
-            sentence = " ".join(sentence.split())
-            if 25 <= len(sentence) <= 500:
-                score = len(words & topic_terms(sentence))
-                required = min(2, len(words))
-                if required and score >= required:
-                    candidates.append((score, sentence, r["url"]))
-    candidates.sort(key=lambda x: -x[0])
-    seen = set()
-    output = []
-    for score, sentence, url in candidates:
-        if sentence.casefold() in seen:
+    grouped = {}
+    for result in results:
+        text = result.get("snippet", "")
+        url = result.get("url", "")
+        try:
+            host = (urlsplit(url).hostname or "").casefold().rstrip(".")
+        except ValueError:
+            host = ""
+        if not host:
             continue
-        seen.add(sentence.casefold())
-        output.append(f"{sentence} [{len(output)+1}] {url}")
-        if len(output) == 5:
-            break
-    return "\n".join(output) or NO_EVIDENCE
+        for sentence in re.split(r"(?<=[.!?])\\s+", text):
+            sentence = " ".join(sentence.split())
+            if not 25 <= len(sentence) <= 500:
+                continue
+            score = len(words & topic_terms(sentence))
+            required = min(2, len(words))
+            if not required or score < required:
+                continue
+            key = sentence.casefold()
+            entry = grouped.setdefault(key, {"score": score, "sentence": sentence, "hosts": {}})
+            entry["hosts"].setdefault(host, url)
+    candidates = sorted(grouped.values(),
+                        key=lambda item: (-item["score"], -len(item["hosts"]), item["sentence"].casefold()))
+    output = []
+    for item in candidates[:5]:
+        urls = list(item["hosts"].values())[:3]
+        citations = "; ".join(urls)
+        note = (f" (seen on {len(item['hosts'])} distinct domains)"
+                if len(item["hosts"]) > 1 else "")
+        output.append(f"{item['sentence']} [{len(output)+1}] {citations}{note}")
+    return "\\n".join(output) or NO_EVIDENCE
 
 def queries(question, limit=3):
     question = " ".join(question.split())[:300]
