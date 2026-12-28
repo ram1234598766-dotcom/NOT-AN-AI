@@ -517,6 +517,27 @@ class ChromeResearchCommandTests(unittest.TestCase):
         )
         self.assertIn("does not prove", signal["explicit_citation_trail_note"])
 
+    def test_citation_truncation_count_is_attached_to_source_and_saved_provenance(self):
+        links = " ".join(
+            "See https://references.example/item/" + str(index) + "."
+            for index in range(10)
+        )
+        rows = [{
+            "title": "Report",
+            "url": "https://report.example/story",
+            "snippet": links,
+        }]
+        result = run("report references", lambda *a, **k: rows)
+        source = result["sources"][0]
+        signal = source["evidence_signal"]
+        self.assertEqual(signal["explicit_citation_reference_count"], 10)
+        self.assertEqual(len(signal["explicit_citation_references"]), 8)
+        self.assertEqual(signal["explicit_citation_references_omitted"], 2)
+        self.assertEqual(
+            source["provenance"]["evidence_signal"]["explicit_citation_references_omitted"],
+            2,
+        )
+
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
             self.fail("Invalid input must not start Chrome")
