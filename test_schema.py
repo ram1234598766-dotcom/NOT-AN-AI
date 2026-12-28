@@ -32,6 +32,25 @@ class SchemaTests(unittest.TestCase):
             initialize(self.db)
         self.assertIsNone(self.db.execute("SELECT name FROM sqlite_master WHERE name='conversations'").fetchone())
 
+    def test_failed_migration_rolls_back_schema_and_version(self):
+        self.db.execute("CREATE TABLE messages(wrong_column TEXT)")
+        with self.assertRaises(sqlite3.OperationalError):
+            initialize(self.db)
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 0)
+        tables = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertEqual(tables, {"messages"})
+        self.assertFalse(self.db.in_transaction)
+
+    def test_nested_migration_preserves_caller_transaction(self):
+        self.db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
+        self.db.execute("INSERT INTO messages VALUES('user','pending')")
+        initialize(self.db)
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], 0)
+        tables = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertEqual(tables, {"messages"})
+
     def test_existing_conversation_is_not_overwritten(self):
         initialize(self.db)
         self.db.execute("UPDATE conversations SET title='Existing' WHERE id=1")
