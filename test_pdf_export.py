@@ -14,7 +14,7 @@ class PdfExportTests(unittest.TestCase):
                 "note": "Remember (action) and \\reaction.",
                 "text": "A useful excerpt.",
                 "tags": ["mechanics", "exam prep"],
-                "provenance": {"query": "Newton laws\\ncontinued safely", "retrieved_at": "2026-12-28T12:00:00+00:00", "published_at": "2026-10-12", "snippet_origin": "page", "source_category": "academic-domain"},
+                "provenance": {"query": "Newton laws\ncontinued safely", "retrieved_at": "2026-12-28T12:00:00+00:00", "published_at": "2026-10-12", "snippet_origin": "page", "source_category": "academic-domain"},
             }],
         )
         self.assertTrue(pdf.startswith(b"%PDF-1.4"))
