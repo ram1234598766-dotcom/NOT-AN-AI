@@ -213,3 +213,7 @@ Open a collection, select its source cards, enter a tag, and choose **Add tag** 
 ### Collection PDF download
 
 Collection detail also offers a direct **Download collection PDF** action. The local Python service builds a paginated PDF from the collection's saved title, description, source URLs, tags, notes and excerpts; the browser downloads the resulting `application/pdf` attachment. The generator uses only Python's standard library and built-in Helvetica fonts, so no external service or package is required. Text is selectable. Characters outside the PDF's WinAnsi font encoding are replaced with `?`; use the Markdown export when preserving full Unicode text is essential. Exports are capped at 200 sources per collection.
+
+## Saved research library
+
+The saved-source dialog supports local text search, tag and collection filters, reading-status filtering (All / Read / Unread), and sorting by saved date, title, or recent reading activity. Filters compose; Clear filters resets them together. Bulk read/unread actions apply only to selected visible rows, and rows hidden by a filter are automatically deselected.
