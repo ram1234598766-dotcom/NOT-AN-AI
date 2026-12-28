@@ -221,3 +221,8 @@ The reader protects unsaved notes and tag edits: Previous/Next navigation is tem
 The reader also prevents accidental closure while edits are pending: its close control is disabled and Escape is intercepted until the user saves their changes.
 
 The reader's reading-progress action also saves any pending note and tag edits in the same update, so changing read/unread status cannot silently discard those edits. Reader navigation resolves source IDs consistently even when API responses serialize identifiers as strings.
+
+
+## Small-screen and high-contrast accessibility
+
+The workspace includes a compact 320–420 CSS-pixel layout: the composer stacks its controls, dialogs fit within the viewport, and source filters wrap rather than forcing page-level horizontal scrolling. Horizontal scrolling remains intentionally scoped to the research toolbar. Windows forced-colors mode receives explicit system-color focus outlines and control boundaries. The browser suite includes a 320px reflow check and a forced-colors keyboard-focus check; these automated checks do not replace manual screen-reader or contrast testing.
