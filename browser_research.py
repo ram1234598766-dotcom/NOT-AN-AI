@@ -2,7 +2,7 @@
 import argparse
 import asyncio
 import json
-from urllib.parse import quote, urlsplit, parse_qs, urljoin
+from urllib.parse import quote, urlsplit, parse_qs, urljoin, urldefrag
 import re
 import ipaddress
 import socket
@@ -42,7 +42,8 @@ def source_url(raw):
                 or p.port not in (None, 443) or p.hostname == "google.com"
                 or p.hostname.endswith(".google.com")):
             return ""
-        return url
+        # Fragments identify sections, not independent sources.
+        return urldefrag(url).url
     except (ValueError, UnicodeError):
         return ""
 
