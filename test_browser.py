@@ -59,7 +59,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 elif payload.get("action") == "update":
                     item = next(item for item in self.saved_sources if item["id"] == payload["id"])
                     item["note"] = payload.get("note", "")
-                    item["read_at"] = 2 if payload.get("read") else None
+                    item["read_at"] = (item.get("read_at") or 2) if payload.get("read") else None
                     if "tags" in payload:
                         item["tags"] = payload["tags"]
                     data = {"ok": True, "source": {**item, "id": str(item["id"])}}
