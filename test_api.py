@@ -28,6 +28,9 @@ class ApiTests(unittest.TestCase):
   for path in ('/api/tools','/api/v1/tools'):
    result=self.call(path)
    self.assertEqual(result['count'],len(result['tools']))
+   self.assertEqual([item['name'] for item in result['tools']],['document-export','document-tools','document-diagnostics','text-diff','text-replace','text-tools','calculator-and-help','local-knowledge','web-search','research-planner','wikipedia-research'])
+   online=[item['name'] for item in result['tools'] if item['network_required']]
+   self.assertEqual(online,['web-search','research-planner','wikipedia-research'])
    self.assertEqual(result['tools'][0]['name'],'document-export')
    self.assertTrue(all({'name','network_required','mode'} <= set(item) for item in result['tools']))
    self.assertTrue(all(item['mode'] in ('offline','online') for item in result['tools']))
