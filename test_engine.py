@@ -1,7 +1,7 @@
 import unittest,sqlite3
 from knowledge import handle as knowledge
 from engine import calculate,rank,respond
-from agent import answer
+from agent import answer,research_report
 from unittest.mock import patch
 class Tests(unittest.TestCase):
  def test_arithmetic(self):
@@ -36,6 +36,16 @@ class Tests(unittest.TestCase):
    self.assertIn('Gravity',knowledge(c,'/FIND gravity')['answer'])
    self.assertIn('Mixed Case',knowledge(c,'/KNOWLEDGE')['answer'])
    self.assertIn('Deleted',knowledge(c,'/FORGET Mixed Case')['answer'])
+ def test_research_report(self):
+  rows=[{'title':'A','text':'Same passage','url':'https://en.wikipedia.org/wiki/A'},{'title':'B','text':'same passage','url':'https://en.wikipedia.org/wiki/B'},{'title':'C','text':'Other passage','url':'https://en.wikipedia.org/wiki/C'}]
+  report=research_report(rows)
+  self.assertEqual(len(report['sources']),2)
+  self.assertIn('Other passage',report['answer'])
+  self.assertEqual(research_report([])['sources'],[])
+ def test_explicit_research(self):
+  with patch('agent.research',return_value=([],False)) as lookup:
+   self.assertEqual(answer('/research gravity')['mode'],'Wikipedia research')
+   lookup.assert_called_once_with('gravity')
  def test_help(self):self.assertEqual(respond('hello')['sources'],[])
  def test_rank(self):
   p=[{'title':'Gravity','extract':'Gravity attracts objects. Light travels fast.','fullurl':'https://en.wikipedia.org/wiki/Gravity'}]
