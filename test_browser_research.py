@@ -179,6 +179,16 @@ class BrowserResearchTests(unittest.TestCase):
         with self.assertRaises(asyncio.CancelledError):
             browser_research.successful_batches([good, asyncio.CancelledError()])
 
+    def test_injected_search_runner_preserves_order(self):
+        import asyncio
+        async def fake(context, query):
+            if query == "first":
+                await asyncio.sleep(0.01)
+            return [{"url": "https://example.com/" + query}]
+        batches = asyncio.run(browser_research.gather_searches(None, ["first", "second"], fake))
+        self.assertEqual([batch[0]["url"] for batch in batches],
+                         ["https://example.com/first", "https://example.com/second"])
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
