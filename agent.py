@@ -6,6 +6,7 @@ from contracts import ToolRegistry
 from http.server import BaseHTTPRequestHandler
 from bounded_server import BoundedThreadingHTTPServer
 from api_routes import normalize_api_path
+from capabilities import list_capabilities
 from pathlib import Path
 from engine import respond,rank
 from knowledge import handle as knowledge_handle
@@ -100,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path)
   route=normalize_api_path(path.path)
+  if route=='/api/capabilities':
+   return self.json({'capabilities':list_capabilities(),'count':len(list_capabilities())})
   if route=='/api/health':
    try:
     with db() as connection:
