@@ -1,7 +1,25 @@
 import unittest
-from chrome_research_command import run
+from datetime import date
+from chrome_research_command import publication_date_signal, run
 
 class ChromeResearchCommandTests(unittest.TestCase):
+    def test_publication_date_signal_is_explicit_and_does_not_claim_credibility(self):
+        today = date(2026, 12, 28)
+        self.assertEqual(publication_date_signal(None, today), {
+            "publication_age_days": None,
+            "publication_date_assessment": "not-provided",
+        })
+        self.assertEqual(publication_date_signal("not-a-date", today)["publication_date_assessment"], "unparseable")
+        self.assertEqual(publication_date_signal("2026-12-20", today), {
+            "publication_age_days": 8,
+            "publication_date_assessment": "within-30-days",
+        })
+        self.assertEqual(publication_date_signal("2025-12-27", today)["publication_date_assessment"], "older-than-one-year")
+        self.assertEqual(publication_date_signal("2027-01-02", today), {
+            "publication_age_days": -5,
+            "publication_date_assessment": "future-dated",
+        })
+
     def test_explicit_search_options_and_sources(self):
         calls = []
         def search(question, **options):
