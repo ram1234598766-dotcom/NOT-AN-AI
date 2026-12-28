@@ -172,6 +172,18 @@ class ApiTests(unittest.TestCase):
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/collections'),[])
 
+ def test_research_collection_names_are_unique(self):
+  first=self.call('/api/collections',{'name':'Unique name'})['id']
+  with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/collections',{'name':'Unique name'})
+  self.assertEqual(caught.exception.code,409)
+  self.assertEqual(json.load(caught.exception)['code'],'collection_name_conflict')
+  second=self.call('/api/collections',{'name':'Another name'})['id']
+  with self.assertRaises(urllib.error.HTTPError) as caught:
+   self.call('/api/collections',{'action':'update','collection_id':second,'name':'Unique name'})
+  self.assertEqual(caught.exception.code,409)
+  self.assertEqual(json.load(caught.exception)['code'],'collection_name_conflict')
+  self.assertEqual([item['id'] for item in self.call('/api/collections')],[second,first])
+
  def test_research_collections_validate_input_and_cascade_source_delete(self):
   for payload in ({'name':''},{'name':'x'*101},{'name':'Valid','description':'x'*501}):
    with self.subTest(payload=payload):
