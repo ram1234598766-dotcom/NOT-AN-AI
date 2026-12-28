@@ -12,6 +12,7 @@ import threading
 # visible Chrome windows for simultaneous automatic research calls.
 _RESEARCH_LOCK = threading.Lock()
 NO_EVIDENCE = "No relevant readable excerpts were found."
+CHALLENGE_TEXT = r"unusual traffic|not a robot|verify you are human|captcha"
 STOP_WORDS = frozenset("a an and are as at be by can do does for from how in is it of on or that the this to was what when where which who why will with".split())
 
 def topic_terms(text):
@@ -111,7 +112,7 @@ async def search_tab(context, query):
             await page.locator("a:has(h3)").first.wait_for(timeout=8000)
         except Error:
             return []
-        if await page.locator("text=/unusual traffic|not a robot|verify you are human|captcha/i").count():
+        if await page.locator(f"text=/{CHALLENGE_TEXT}/i").count():
             return []
         results = []
         for link in (await page.locator("a:has(h3)").all())[:5]:
