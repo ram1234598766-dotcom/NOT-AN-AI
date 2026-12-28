@@ -25,7 +25,10 @@ def run(question, search=None):
     answer = browser_research.summarize(
         [{"url": s["url"], "snippet": s["text"]} for s in sources], question)
     evidence = answer != browser_research.NO_EVIDENCE
+    disagreements = browser_research.possible_disagreements(
+        [{"url": source["url"], "snippet": source["text"]} for source in sources], question)
     return {"answer": answer, "sources": sources, "evidence": evidence,
+            "possible_disagreements": disagreements,
             "mode": "Chrome search excerpts (not independently verified)"}
 
 def main():
