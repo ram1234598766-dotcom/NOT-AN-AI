@@ -257,8 +257,8 @@ class Handler(BaseHTTPRequestHandler):
    except ValueError:return self.error('invalid_conversation','Invalid conversation')
    with db() as c:
     if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.error('conversation_not_found','Conversation not found',404)
-    rows=c.execute('SELECT role,content,mode,sources FROM chat_messages WHERE conversation=? ORDER BY id',(cid,)).fetchall()
-   self.json([{'role':r,'content':t,'mode':m,'sources':json.loads(s or '[]')} for r,t,m,s in rows])
+    rows=c.execute('SELECT role,content,mode,sources,comparisons FROM chat_messages WHERE conversation=? ORDER BY id',(cid,)).fetchall()
+   self.json([{'role':r,'content':t,'mode':m,'sources':json.loads(s or '[]'),'comparisons':json.loads(comparisons or '[]')} for r,t,m,s,comparisons in rows])
   else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=normalize_api_path(urllib.parse.urlsplit(self.path).path)
@@ -435,7 +435,7 @@ class Handler(BaseHTTPRequestHandler):
    if not isinstance(q,str) or not q.strip() or len(q)>20000:raise ValueError('Enter a question of up to 20,000 characters')
    result=answer(q)
    with db() as c:
-    c.executemany('INSERT INTO chat_messages(conversation,role,content,mode,sources,created) VALUES(?,?,?,?,?,?)',[(cid,'user',q,None,None,time.time()),(cid,'assistant',result['answer'],result['mode'],json.dumps(result['sources']),time.time())])
+    c.executemany('INSERT INTO chat_messages(conversation,role,content,mode,sources,comparisons,created) VALUES(?,?,?,?,?,?,?)',[(cid,'user',q,None,None,None,time.time()),(cid,'assistant',result['answer'],result['mode'],json.dumps(result['sources']),json.dumps(result.get('possible_disagreements',[])),time.time())])
     c.execute("UPDATE conversations SET title=? WHERE id=? AND title='New conversation'",(q[:60],cid))
    self.json(result)
   except (ValueError,TypeError,json.JSONDecodeError) as e:self.error('invalid_request',str(e))
