@@ -166,3 +166,11 @@ Reproducible release verification commands are documented in README.md. The base
 - Server shutdown waits for active request threads.
 - Integrated the bounded server into production startup and API test setup.
 - Added tests for overload rejection, handler release and invalid limits.
+
+
+## API routing extraction
+
+- Added `api_routes.py` with a pure versioned-path normalization function.
+- GET and POST handlers now share the same route normalization helper.
+- Existing unversioned routes remain unchanged; `/api/v1/*` aliases map to existing implementations.
+- Added unit tests for versioned, unversioned, unrelated and nested paths.
