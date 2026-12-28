@@ -93,6 +93,11 @@ def render(title, description="", sources=None):
         provenance_fields = (("query", "Research query"), ("retrieved_at", "Retrieved"), ("published_at", "Published"), ("snippet_origin", "Excerpt origin"), ("source_category", "Domain category"))
         if any(key in provenance and provenance[key] is not None and (not isinstance(provenance[key], str) or len(provenance[key]) > 300) for key, _ in provenance_fields):
             raise ValueError("Source provenance fields must be short text values")
+        evidence = provenance.get("evidence_signal")
+        if evidence is not None:
+            allowed_evidence = {"claim_type", "classification_basis", "note", "publication_date_assessment", "publication_date_note", "excerpt_assessment"}
+            if not isinstance(evidence, dict) or set(evidence) - allowed_evidence or any(not isinstance(value, str) or len(value) > 500 for value in evidence.values()):
+                raise ValueError("Source evidence signal is invalid")
         if len(source_title) > 240 or len(url) > 2048 or len(note) > 4000 or len(excerpt) > 1000 or len(tags) > 12:
             raise ValueError("A source exceeds the supported export limits")
         write("%s. %s" % (index, source_title), 12, True, 76, 3)
@@ -104,6 +109,11 @@ def render(title, description="", sources=None):
             value = provenance.get(key)
             if value:
                 write(label + ": " + " ".join(value.split()), 9, False, 94, 2)
+        if evidence:
+            for key, label in (("claim_type", "Language signal"), ("classification_basis", "Classification note"), ("note", "Evidence limitation")):
+                value = evidence.get(key)
+                if value:
+                    write(label + ": " + " ".join(value.split()), 9, False, 94, 2)
         if note.strip():
             write("Reading notes: " + note.strip(), 10, False, 88, 3)
         if excerpt.strip():
