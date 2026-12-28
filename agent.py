@@ -37,7 +37,7 @@ def _source_provenance(value):
 def _validated_source_provenance(value):
  if value is None:return None
  if not isinstance(value,dict):raise ValueError('Source provenance must be an object')
- allowed={'query','retrieved_at','published_at','snippet_origin','source_category'}
+ allowed={'query','retrieved_at','published_at','snippet_origin','source_category','evidence_signal'}
  if set(value)-allowed:raise ValueError('Source provenance contains unsupported fields')
  query=value.get('query','')
  retrieved=value.get('retrieved_at','')
@@ -49,7 +49,13 @@ def _validated_source_provenance(value):
  if published is not None and (not isinstance(published,str) or len(published)>80):raise ValueError('Provenance publication date is invalid')
  if origin not in ('search','page'):raise ValueError('Provenance excerpt origin is invalid')
  if category not in ('government-domain','academic-domain','general'):raise ValueError('Provenance source category is invalid')
- return json.dumps({'query':query,'retrieved_at':retrieved,'published_at':published,'snippet_origin':origin,'source_category':category},separators=(',',':'))
+ evidence=value.get('evidence_signal')
+ if evidence is not None:
+  if not isinstance(evidence,dict) or set(evidence)-{'claim_type','classification_basis','note','publication_date_assessment','publication_date_note','excerpt_assessment'}:raise ValueError('Evidence signal is invalid')
+  if any(not isinstance(item,str) or len(item)>500 for item in evidence.values()):raise ValueError('Evidence signal fields must be short text values')
+  if evidence.get('claim_type') not in ('recommendation-or-opinion','requires-verification','explanatory-or-supporting-detail','factual-sounding-claim','unclassified'):raise ValueError('Evidence claim type is invalid')
+  evidence={key:evidence[key] for key in ('claim_type','classification_basis','note','publication_date_assessment','publication_date_note','excerpt_assessment') if key in evidence}
+ return json.dumps({'query':query,'retrieved_at':retrieved,'published_at':published,'snippet_origin':origin,'source_category':category,'evidence_signal':evidence},separators=(',',':'))
 
 def search_history(c,q):
  q=q.strip()
