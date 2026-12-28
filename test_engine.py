@@ -51,4 +51,31 @@ class Tests(unittest.TestCase):
   p=[{'title':'Gravity','extract':'Gravity attracts objects. Light travels fast.','fullurl':'https://en.wikipedia.org/wiki/Gravity'}]
   self.assertEqual(rank('what is gravity',p)[0]['text'],'Gravity attracts objects.')
   self.assertEqual(rank('banana',p),[])
+
+ def test_registry_wires_existing_local_tools(self):
+  from agent import TOOL_REGISTRY,LOCAL_TOOL_ORDER
+  self.assertEqual(TOOL_REGISTRY.names(),list(LOCAL_TOOL_ORDER)+['web-search','research-planner','wikipedia-research'])
+  self.assertEqual(answer('/offline calculate 6*7')['answer'],'42')
+ def test_registry_forced_web_dispatch(self):
+  from agent import TOOL_REGISTRY
+  expected={'answer':'search dispatched','sources':[],'mode':'Web search'}
+  with patch.object(TOOL_REGISTRY,'run',return_value=expected) as dispatch:
+   self.assertEqual(answer('/web test query'),expected)
+   dispatch.assert_called_once_with('web-search','test query',False)
+ def test_registry_forced_planner_dispatch(self):
+  from agent import TOOL_REGISTRY
+  expected={'answer':'plan dispatched','sources':[],'mode':'Research planner'}
+  with patch.object(TOOL_REGISTRY,'run',return_value=expected) as dispatch:
+   self.assertEqual(answer('/plan test topic'),expected)
+   dispatch.assert_called_once_with('research-planner','test topic',False)
+ def test_registry_offline_blocks_network(self):
+  from agent import TOOL_REGISTRY
+  with patch('agent.web_report',side_effect=AssertionError('network called')):
+   result=answer('/offline calculate 2+2')
+   self.assertEqual(result['answer'],'4')
+  with patch.object(TOOL_REGISTRY,'run',wraps=TOOL_REGISTRY.run) as dispatch:
+   result=answer('/offline explain a distant galaxy')
+   self.assertEqual(result['mode'],'offline only')
+   self.assertEqual(dispatch.call_count,1)
+
 if __name__=='__main__':unittest.main()
