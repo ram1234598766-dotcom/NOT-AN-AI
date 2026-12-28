@@ -64,7 +64,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                         item["tags"] = payload["tags"]
                     data = {"ok": True, "source": item}
                 else:
-                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": []}
+                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": [], "collections": []}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
         elif "/api/collections/" in url and url.endswith("/export.pdf"):
@@ -234,6 +234,10 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#savedSourceSearch").fill("not-a-tag")
         self.assertFalse(p.locator("#savedSourcesList .saved-source").is_visible())
         p.locator("#savedSourceSearch").fill("")
+        p.locator("#savedSourceTagFilter").select_option("physics")
+        self.assertTrue(p.locator("#savedSourcesList .saved-source").is_visible())
+        p.locator("#savedSourceTagFilter").select_option("")
+        self.assertTrue(p.locator("#savedSourcesList .saved-source").is_visible())
         p.locator("#savedSourcesList button", has_text="Remove").click()
         p.get_by_text("No saved sources yet. Save a source from a research reply.").wait_for()
         self.assertFalse(self.errors)
