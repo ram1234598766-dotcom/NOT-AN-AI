@@ -458,3 +458,24 @@ class LiveBackendBrowserTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_narrow_screen_reflow_and_forced_colors(self):
+        p = self.page
+        p.set_viewport_size({"width": 320, "height": 720})
+        p.wait_for_timeout(100)
+        dimensions = p.evaluate("""() => ({
+            viewport: document.documentElement.clientWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth
+        })""")
+        self.assertLessEqual(
+            dimensions["document"], dimensions["viewport"],
+            f"320px layout should not create page-level horizontal overflow: {dimensions}"
+        )
+        p.emulate_media(forced_colors="active")
+        focus = p.locator("#prompt")
+        if focus.count():
+            focus.focus()
+            outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
+            self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
