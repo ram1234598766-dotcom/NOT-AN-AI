@@ -1,5 +1,5 @@
-import argparse,json,sqlite3,time,urllib.parse,urllib.request
-from schema import initialize
+import argparse,json,logging,sqlite3,time,urllib.parse,urllib.request
+from config import load_config\nfrom schema import initialize
 from contracts import ToolRegistry
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
@@ -39,7 +39,7 @@ def research(q):
   if row:return json.loads(row[0]),True
  url='https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','generator':'search','gsrsearch':q,'gsrlimit':5,'prop':'extracts|info','exintro':1,'explaintext':1,'inprop':'url','format':'json','formatversion':2})
  req=urllib.request.Request(url,headers={'User-Agent':'NOT-AN-AI/12.0 local research client'})
- with urllib.request.urlopen(req,timeout=10) as r:
+ with urllib.request.urlopen(req,timeout=CONFIG.research_timeout_seconds) as r:
   raw=r.read(2000001)
   if len(raw)>2000000:raise ValueError('Research response too large')
   data=json.loads(raw)
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
    try:n=int(raw_length or '0')
    except ValueError:return self.error('invalid_content_length','Invalid Content-Length',400)
    if n<=0:return self.error('invalid_request','Request body is required',400)
-   if n>100000:return self.error('request_too_large','Request body exceeds 100,000 bytes',413)
+   if n>CONFIG.request_max_bytes:return self.error('request_too_large',f'Request body exceeds {CONFIG.request_max_bytes:,} bytes',413)
    raw=self.rfile.read(n)
    if len(raw)!=n:return self.error('incomplete_request','Request body was incomplete',400)
    try:data=json.loads(raw)
@@ -173,11 +173,15 @@ def valid_port(value):
  return port
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--port',type=valid_port,default=8080,help='local HTTP port (0 selects an available port)');args=p.parse_args()
+ p=argparse.ArgumentParser()
+ p.add_argument('--port',type=valid_port,default=CONFIG.port,help='local HTTP port (0 selects an available port)')
+ args=p.parse_args()
+ logging.basicConfig(level=getattr(logging,CONFIG.log_level),format='%(asctime)s %(levelname)s %(name)s %(message)s')
  with db():pass
- server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
- print('Open http://127.0.0.1:'+str(server.server_port),flush=True)
- try:server.serve_forever()
- except KeyboardInterrupt:pass
- finally:server.server_close()
+ with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
+  print('Open http://127.0.0.1:'+str(server.server_port),flush=True)
+  try:server.serve_forever()
+  except KeyboardInterrupt:logging.info('Shutdown requested; closing server and waiting for active requests')
+  finally:server.server_close()
+
 if __name__=='__main__':main()
