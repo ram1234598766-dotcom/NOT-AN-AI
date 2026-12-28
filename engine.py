@@ -25,7 +25,7 @@ def terms(s): return set(re.findall(r'[^\W_]+',normalize_text(s)))-STOP
 def classify_local_intent(text):
  normalized=normalize_text(text).strip(' ?!.')
  if normalized in {'hello','hi','help','what can you do'}: return 'help'
- if re.fullmatch(r'(?:calculate\\s+|=\\s*)?[\\d\\s.+*/%()\\-]+',normalized) and any(c.isdigit() for c in normalized): return 'calculator'
+ if re.fullmatch(r'(?:calculate\s+|=\s*)?[\d\s.+*/%()\-]+',normalized) and any(c.isdigit() for c in normalized): return 'calculator'
  return None
 def rank(q,pages):
  words=terms(q); out=[]
