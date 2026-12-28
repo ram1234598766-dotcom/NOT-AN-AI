@@ -27,6 +27,22 @@ class ApiTests(unittest.TestCase):
   deleted=self.call('/api/saved-sources',{'action':'delete','id':rows[0]['id']})
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/saved-sources'),[])
+ def test_saved_source_reader_notes_and_progress(self):
+  created=self.call('/api/saved-sources',{'title':'Reader test','url':'https://example.org/reader','text':'Source excerpt'})
+  source_id=created['source']['id']
+  updated=self.call('/api/saved-sources',{'action':'update','id':source_id,'note':'My key points','read':True})
+  self.assertEqual(updated['source']['note'],'My key points')
+  self.assertIsNotNone(updated['source']['read_at'])
+  rows=self.call('/api/saved-sources')
+  self.assertEqual(rows[0]['note'],'My key points')
+  self.assertIsNotNone(rows[0]['read_at'])
+  reset=self.call('/api/saved-sources',{'action':'update','id':source_id,'note':'Revised notes','read':False})
+  self.assertEqual(reset['source']['note'],'Revised notes')
+  self.assertIsNone(reset['source']['read_at'])
+  for invalid in ({'note':'x'*4001,'read':False},{'note':'ok','read':'yes'}):
+   with self.assertRaises(urllib.error.HTTPError) as caught:
+    self.call('/api/saved-sources',{'action':'update','id':source_id,**invalid})
+   self.assertEqual(caught.exception.code,400)
  def test_saved_sources_reject_unsafe_or_invalid_urls(self):
   for url in ('javascript:alert(1)','file:///etc/passwd','https://user:pass@example.org/','not a url',''):
    with self.subTest(url=url):
