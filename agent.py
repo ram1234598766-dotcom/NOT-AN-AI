@@ -48,7 +48,7 @@ def answer(q):
  if offline:q=q[9:].strip()
  if not q:raise ValueError('Enter a question')
  with db() as c:
-  if q.startswith(('/learn ','/forget ','/find ')) or q=='/knowledge':result=knowledge_handle(c,q)
+  if q.casefold().startswith(('/learn ','/forget ','/find ')) or q.casefold()=='/knowledge':result=knowledge_handle(c,q)
   else:result=text_handle(q) or respond(q) or knowledge_handle(c,q)
  if result is not None:return result
  if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
