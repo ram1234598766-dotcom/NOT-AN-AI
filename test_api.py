@@ -28,7 +28,8 @@ class ApiTests(unittest.TestCase):
   self.assertEqual(deleted,{'ok':True,'deleted':True})
   self.assertEqual(self.call('/api/saved-sources'),[])
  def test_saved_source_provenance_survives_updates_and_collections(self):
-  provenance={'query':'quantum computing','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain','evidence_signal':{'claim_type':'explanatory-or-supporting-detail','classification_basis':'A causal connector was detected; this is not verification.','note':'Language-pattern classification only; it does not establish truth.','publication_date_assessment':'older-than-one-year','publication_date_note':'Recency is not credibility.','excerpt_assessment':'topic-relevant'}}
+  citation={'url':'https://doi.org/10.1234/original','identifier':'10.1234/original','relationship':'doi-identifier-in-excerpt','reference_context':'The report cites DOI 10.1234/original for the underlying method.','matched_search_result_count':2,'matched_search_result_domains':['archive.example','journal.example'],'matched_search_results':[{'title':'Underlying method','url':'https://journal.example/article','domain':'journal.example','match_basis':'visible-identifier'}],'matched_search_result':True,'match_basis':'visible-identifier','matched_title':'Underlying method','matched_search_result_url':'https://journal.example/article'}
+  provenance={'query':'quantum computing','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain','evidence_signal':{'claim_type':'explanatory-or-supporting-detail','classification_basis':'A causal connector was detected; this is not verification.','note':'Language-pattern classification only; it does not establish truth.','publication_date_assessment':'older-than-one-year','publication_date_note':'Recency is not credibility.','excerpt_assessment':'topic-relevant','explicit_citation_references':[citation],'explicit_citation_reference_count':10,'explicit_citation_references_omitted':9,'explicit_citation_trail_note':'Visible references do not prove support or original-source status.'}}
   created=self.call('/api/saved-sources',{'title':'Provenance source','url':'https://research.example.org/paper','text':'Evidence excerpt','provenance':provenance})
   self.assertEqual(created['source']['provenance'],provenance)
   source_id=created['source']['id']
@@ -38,7 +39,7 @@ class ApiTests(unittest.TestCase):
   collection_id=self.call('/api/collections',{'name':'Provenance collection'})['id']
   self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source_id})
   self.assertEqual(self.call('/api/collections')[0]['sources'][0]['provenance'],provenance)
-  for invalid in ('not an object',{'unexpected':'value'},{'snippet_origin':'browser'},{'source_category':'trusted'},{'query':'x'*301},{'published_at':'x'*81},{'evidence_signal':{'claim_type':'truth-score'}},{'evidence_signal':{'claim_type':'factual-sounding-claim','unexpected':'bad'}}):
+  for invalid in ('not an object',{'unexpected':'value'},{'snippet_origin':'browser'},{'source_category':'trusted'},{'query':'x'*301},{'published_at':'x'*81},{'evidence_signal':{'claim_type':'truth-score'}},{'evidence_signal':{'claim_type':'factual-sounding-claim','unexpected':'bad'}},{'evidence_signal':{'explicit_citation_references':'not-a-list'}},{'evidence_signal':{'explicit_citation_references':[{'url':'https://example.org','unexpected':'field'}]}},{'evidence_signal':{'explicit_citation_reference_count':10,'explicit_citation_references_omitted':1,'explicit_citation_references':[citation]}},{'evidence_signal':{'explicit_citation_references_omitted':-1}}):
    with self.subTest(invalid=invalid):
     with self.assertRaises(urllib.error.HTTPError) as caught:
      self.call('/api/saved-sources',{'title':'Invalid provenance','url':'https://example.org/invalid-'+str(len(str(invalid))),'provenance':invalid})
@@ -273,7 +274,7 @@ class ApiTests(unittest.TestCase):
     self.assertEqual(caught.exception.code,400)
 
  def test_collection_pdf_export_returns_real_pdf_attachment(self):
-  provenance={'query':'PDF export research','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain','evidence_signal':{'claim_type':'requires-verification','classification_basis':'Strong predictive wording was detected.','note':'This is a language heuristic, not a truth verdict.'}}
+  provenance={'query':'PDF export research','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain','evidence_signal':{'claim_type':'requires-verification','classification_basis':'Strong predictive wording was detected.','note':'This is a language heuristic, not a truth verdict.','explicit_citation_references':[{'url':'https://doi.org/10.1234/export','identifier':'10.1234/export','relationship':'doi-identifier-in-excerpt','reference_context':'The source cites DOI 10.1234/export.','matched_search_result_count':2,'matched_search_result_domains':['archive.example','journal.example'],'matched_search_results':[{'title':'Underlying export paper','url':'https://journal.example/export','domain':'journal.example','match_basis':'visible-identifier'}]}],'explicit_citation_reference_count':10,'explicit_citation_references_omitted':9,'explicit_citation_trail_note':'Visible references do not prove claim support or original-source status.'}}
   source=self.call('/api/saved-sources',{'title':'PDF source','url':'https://example.org/pdf','text':'A short excerpt.','provenance':provenance})['source']
   self.call('/api/saved-sources',{'action':'update','id':source['id'],'note':'Keep this note','read':False,'tags':['science','revision']})
   collection_id=self.call('/api/collections',{'name':'PDF collection','description':'Export description'})['id']
@@ -291,6 +292,10 @@ class ApiTests(unittest.TestCase):
   self.assertIn(b'Excerpt origin: page',pdf)
   self.assertIn(b'Language signal: requires-verification',pdf)
   self.assertIn(b'language heuristic, not a truth verdict',pdf)
+  self.assertIn(b'Explicit references visible in excerpt',pdf)
+  self.assertIn(b'https://doi.org/10.1234/export',pdf)
+  self.assertIn(b'Candidate result matches: 2',pdf)
+  self.assertIn(b'9 additional visible reference(s) omitted',pdf)
   with urllib.request.urlopen(self.base+'/api/collections/'+str(collection_id)+'/export.pdf?notes=0&excerpts=0&tags=0',timeout=5) as response:custom_pdf=response.read()
   self.assertNotIn(b'Reading notes:',custom_pdf)
   self.assertNotIn(b'Excerpt:',custom_pdf)
