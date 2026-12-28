@@ -139,3 +139,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Conversation navigation now distinguishes an empty history from a failed history request; failed loads expose an explicit retry action. Search with no matches explains how to recover by changing or clearing the query. A browser regression test covers the no-match state.
+
+
+- Conversation switching now preserves non-empty composer text in a per-conversation local draft and restores the destination conversation's draft. Successful submission clears that conversation's saved draft; failed requests retain the draft for recovery. Browser coverage verifies switching in both directions.
