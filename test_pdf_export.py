@@ -25,11 +25,14 @@ class PdfExportTests(unittest.TestCase):
         self.assertIn(b"\\(action\\)", pdf)
 
     def test_page_breaks_and_xref_offsets(self):
-        pdf = render("Long collection", sources=[{
-            "title": "Long source",
-            "url": "https://example.org/long",
-            "text": " ".join(["research"] * 1800),
-        }])
+        pdf = render("Long collection", sources=[
+            {
+                "title": "Long source %d" % index,
+                "url": "https://example.org/long/%d" % index,
+                "text": ("research " * 100)[:1000],
+            }
+            for index in range(10)
+        ])
         self.assertRegex(pdf, rb"/Count [2-9][0-9]*")
         xref = pdf.index(b"xref\n")
         lines = pdf[xref:].splitlines()
