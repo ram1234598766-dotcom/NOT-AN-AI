@@ -349,6 +349,53 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(reference["matched_search_result_url"], publisher_result["url"])
         self.assertEqual(reference["match_basis"], "visible-identifier")
 
+    def test_doi_citation_reports_distinct_matching_results_and_domains(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://news.example/report",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        results = [
+            {
+                "url": "https://publisher-one.example/article/42",
+                "title": "Underlying article",
+                "text": "DOI 10.9999/underlying.2024.",
+            },
+            {
+                "url": "https://publisher-two.example/record/42",
+                "title": "Underlying article mirror",
+                "text": "DOI 10.9999/underlying.2024.",
+            },
+            {
+                "url": "https://publisher-one.example/article/42",
+                "title": "Duplicate result",
+                "text": "DOI 10.9999/underlying.2024.",
+            },
+            {
+                "url": "https://unrelated.example/article",
+                "title": "Unrelated article",
+                "text": "No matching identifier here.",
+            },
+        ]
+        trail = explicit_citation_trail(source, results)
+        reference = trail["explicit_citation_references"][0]
+        self.assertEqual(reference["matched_search_result_count"], 2)
+        self.assertEqual(
+            reference["matched_search_result_domains"],
+            ["publisher-one.example", "publisher-two.example"],
+        )
+
+    def test_unmatched_citation_has_zero_matching_results(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://news.example/report",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        trail = explicit_citation_trail(source, [])
+        reference = trail["explicit_citation_references"][0]
+        self.assertEqual(reference["matched_search_result_count"], 0)
+        self.assertEqual(reference["matched_search_result_domains"], [])
+
     def test_citing_source_does_not_match_its_own_doi_reference(self):
         from chrome_research_command import explicit_citation_trail
         source = {
