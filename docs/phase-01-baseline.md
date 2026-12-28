@@ -137,3 +137,13 @@ Reproducible release verification commands are documented in README.md. The base
 - Backup remains explicit and local; no automatic scheduling or remote upload was introduced.
 
 - Added `python backup.py backups/agent-backup.sqlite3` as an explicit local backup command using the validated configured database path.
+
+
+## Safe database restore
+
+- Added `restore.py` to restore a selected local backup to the configured database path.
+- Restore validates SQLite integrity, required tables and schema version before replacement.
+- Replacement is built in a temporary file in the destination directory and applied atomically.
+- Existing database remains untouched when the source backup is invalid or incompatible.
+- Restore refuses to proceed when destination WAL/SHM sidecars exist; application shutdown is required.
+- Added `test_restore.py` for successful recovery, invalid backup preservation, future schema rejection, sidecar refusal and path validation.
