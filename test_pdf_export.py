@@ -104,11 +104,15 @@ class PdfExportTests(unittest.TestCase):
                       "https://user:pass@example.org/path",
                       "https://example.org:8443/path", "https://[invalid",
                       "https:///missing-host", "https://example.org/" + "x" * 2048,
+                      "https://example.org/a b", "https://example.org/a\nb",
+                      "https://example.org/a\tb", "https://example.org/a\\\\b",
+                      "https://example.org/é", "https://example.org/a\x7fb",
                       None, 42):
             with self.subTest(value=value):
                 self.assertEqual(_safe_link_url(value), "")
         for value in ("https://example.org/path",
-                      "https://example.org:443/path?q=1"):
+                      "https://example.org:443/path?q=1",
+                      "https://example.org/caf%C3%A9"):
             with self.subTest(value=value):
                 self.assertEqual(_safe_link_url(value), value)
 
