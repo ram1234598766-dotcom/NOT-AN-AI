@@ -110,3 +110,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Saved-source library adds a collection-membership filter and explicit sorting by newest, oldest, title, or most recently read. Collection and tag filters compose with text search; bulk selection remains scoped to visible rows, and sorting reorders existing DOM nodes without reloading or mutating saved records.
 
 - The saved-source reader now provides Previous/Next navigation over the currently visible, filtered and sorted library rows. Position is announced as “Source n of total”; boundary buttons are disabled, and Left/Right arrow shortcuts work only while the reader is open and focus is outside editable controls.
+
+- Saved-source filters now announce visible/total result counts and provide a one-action clear-filters control. When a filter hides a source, its bulk-selection checkbox is cleared so a later broader filter cannot silently re-include it in a bulk update. The select-visible action and selection count stay scoped to the current visible result set.
