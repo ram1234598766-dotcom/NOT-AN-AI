@@ -219,3 +219,5 @@ Collection detail also offers a direct **Download collection PDF** action. The l
 The saved-source dialog supports local text search, tag and collection filters, reading-status filtering (All / Read / Unread), and sorting by saved date, title, or recent reading activity. Filters compose; Clear filters resets them together. Bulk read/unread actions apply only to selected visible rows, and rows hidden by a filter are automatically deselected.
 The reader protects unsaved notes and tag edits: Previous/Next navigation is temporarily disabled while edits are pending, and becomes available again after a successful local save.
 The reader also prevents accidental closure while edits are pending: its close control is disabled and Escape is intercepted until the user saves their changes.
+
+The reader's reading-progress action also saves any pending note and tag edits in the same update, so changing read/unread status cannot silently discard those edits. Reader navigation resolves source IDs consistently even when API responses serialize identifiers as strings.
