@@ -91,7 +91,7 @@ def summarize(results, question):
             host = ""
         if not host:
             continue
-        for sentence in re.split(r"(?<=[.!?])\\s+", text):
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
             sentence = " ".join(sentence.split())
             if not 25 <= len(sentence) <= 500:
                 continue
