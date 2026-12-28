@@ -135,6 +135,22 @@ _DISAGREEMENT_PAIRS = (
     ("support", "oppose"), ("causes", "prevents"),
 )
 
+def context_qualifiers(sentence):
+    """Extract visible qualifiers that can change how two claims compare."""
+    text = sentence.casefold()
+    values = set(re.findall(
+        r"\\b(?:19|20)\\d{2}\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:%|percent|°c|°f|celsius|fahrenheit|kg|g|mg|km|m|cm|mm|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\\b",
+        text))
+    for label, pattern in (
+        ("conditional", r"\\b(?:if|when|under|during|without|with|only|unless)\\b"),
+        ("population", r"\\b(?:adults?|children|infants?|students?|patients?|men|women|older adults?|young people)\\b"),
+        ("setting", r"\\b(?:in vitro|in vivo|laboratory|clinical|field study|simulation)\\b"),
+    ):
+        if re.search(pattern, text):
+            values.add(label)
+    return values
+
+
 def possible_disagreements(results, question, limit=3):
     """Return cautious lexical disagreement hints, never semantic verdicts."""
     words = topic_terms(question)
@@ -174,14 +190,28 @@ def possible_disagreements(results, question, limit=3):
             if key in seen:
                 continue
             seen.add(key)
+            left_context = context_qualifiers(left["text"])
+            right_context = context_qualifiers(right["text"])
+            context_differs = left_context != right_context
             hints.append({
-                "type": "possible-disagreement",
+                "type": ("possible-contextual-difference" if context_differs
+                         else "possible-disagreement"),
                 "signal": f"opposing terms: {opposing[0]} / {opposing[1]}",
+                "context_signals": {
+                    "first": sorted(left_context),
+                    "second": sorted(right_context),
+                    "differs": context_differs,
+                },
                 "statements": [
                     {"text": left["text"], "url": left["url"]},
                     {"text": right["text"], "url": right["url"]},
                 ],
-                "caveat": "Lexical heuristic only; context may explain the difference.",
+                "caveat": (
+                    "Visible dates, units, conditions, populations, or settings differ; "
+                    "these claims may not be directly comparable. Heuristic only."
+                    if context_differs else
+                    "Lexical heuristic only; context may explain the difference."
+                ),
             })
             if len(hints) >= limit:
                 return hints
