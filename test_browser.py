@@ -370,6 +370,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.locator("#collectionDetailTitle").inner_text(), "Physics revision")
         self.assertEqual(p.locator("#collectionDetailDescription").inner_text(), "Mechanics references and worked examples")
         self.assertEqual(p.locator("#collectionSources .saved-source").count(), 1)
+        collection_provenance = p.locator("#collectionSources .saved-source-provenance")
+        self.assertIn("research query: example topic", collection_provenance.inner_text().lower())
+        self.assertIn("excerpt origin: page", collection_provenance.inner_text().lower())
         p.locator("#collectionSearch").fill("zebra")
         self.assertTrue(p.locator("#collectionSearch").evaluate("(el) => typeof el.oninput === 'function'"))
         p.evaluate("updateCollectionSearch()")
@@ -399,7 +402,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#exportIncludeTags").uncheck()
         p.locator("#exportIncludeExcerpts").uncheck()
         p.locator("#exportIncludeNotes").check()
-        p.get_by_role("button", name="Export collection as Markdown").click()
+        with p.expect_download(timeout=5000) as markdown_download:
+            p.get_by_role("button", name="Export collection as Markdown").click()
+        markdown_text = Path(markdown_download.value.path()).read_text(encoding="utf-8")
+        self.assertIn("Research query: example topic", markdown_text)
+        self.assertIn("Excerpt origin: page", markdown_text)
         with p.expect_download(timeout=5000) as download_info:
             p.locator("#collectionExportPdf").click()
         self.assertEqual(download_info.value.suggested_filename, "physics-revision.pdf")
