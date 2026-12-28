@@ -31,7 +31,8 @@ def _safe_link_url(value):
     """Return an HTTPS URL suitable for a PDF link annotation, or empty text."""
     if (not isinstance(value, str) or len(value) > 2048 or not value.isascii()
             or any(ord(char) <= 32 or ord(char) == 127 or char == "\\"
-                   for char in value)):
+                   for char in value)
+            or re.search(r"%(?![0-9A-Fa-f]{2})", value)):
         return ""
     try:
         parsed = urlsplit(value)
