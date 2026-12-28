@@ -1,0 +1,82 @@
+"""Deterministic browser smoke tests for the static workspace.
+Run with a static server on 127.0.0.1:8765 and Playwright Chromium installed.
+API responses are mocked; this suite does not test the Python server.
+"""
+import unittest
+from playwright.sync_api import sync_playwright
+
+BASE = "http://127.0.0.1:8765"
+
+class WorkspaceBrowserTests(unittest.TestCase):
+    def setUp(self):
+        self.p = sync_playwright().start()
+        self.browser = self.p.chromium.launch()
+        self.page = self.browser.new_page()
+        self.errors = []
+        self.asks = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        self.page.route("**/api/**", self.api)
+        self.page.goto(BASE, wait_until="domcontentloaded")
+        self.page.locator("#chats button").wait_for()
+        self.page.locator("#messages h1").wait_for()
+
+    def api(self, route):
+        request = route.request
+        url = request.url
+        if "/api/update" in url:
+            data = {"ok": False, "message": "No updates"}
+        elif "/api/history" in url:
+            data = []
+        elif "/api/search" in url:
+            data = [{"conversation": 1, "snippet": "Saved arithmetic"}]
+        elif "/api/ask" in url:
+            self.asks.append(request.post_data_json)
+            data = {"answer": "Local result", "sources": [], "mode": "offline"}
+        elif "/api/conversations" in url:
+            data = {"id": 2} if request.method == "POST" else [{"id": 1, "title": "First chat"}, {"id": 2, "title": "Second chat"}]
+        else:
+            route.fulfill(status=404, json={"error": "Unexpected request"})
+            return
+        route.fulfill(json=data)
+
+    def tearDown(self):
+        self.browser.close()
+        self.p.stop()
+
+    def test_offline_submission_and_reuse(self):
+        p = self.page
+        p.locator("#offlineOnly").check()
+        p.locator("#input").fill("2+3")
+        p.locator("#form button").click()
+        p.get_by_text("Local result").wait_for()
+        self.assertEqual(self.asks[0]["q"], "/offline 2+3")
+        self.assertEqual(p.locator("#messages").get_attribute("aria-busy"), "false")
+        p.get_by_role("button", name="Reuse message").click()
+        self.assertEqual(p.locator("#input").input_value(), "/offline 2+3")
+        self.assertFalse(self.errors)
+
+    def test_conversation_search_and_draft(self):
+        p = self.page
+        p.locator("#input").fill("Draft text")
+        p.locator("#saveDraft").click()
+        p.locator("#input").fill("")
+        p.locator("#restoreDraft").click()
+        self.assertEqual(p.locator("#input").input_value(), "Draft text")
+        p.locator("#search").fill("arithmetic")
+        p.get_by_role("button", name="Saved arithmetic").wait_for()
+        p.locator("#search").press("Escape")
+        self.assertEqual(p.locator("#search").input_value(), "")
+        self.assertFalse(self.errors)
+
+    def test_settings_and_command_guide(self):
+        p = self.page
+        p.locator("#settings").click()
+        self.assertTrue(p.locator("#settingsDialog").evaluate("(e) => e.open"))
+        p.locator("#closeSettings").click()
+        p.locator("#helpTools").click()
+        self.assertTrue(p.locator("#guideTitle").is_visible())
+        p.get_by_role("button", name="Close").click()
+        self.assertFalse(self.errors)
+
+if __name__ == "__main__":
+    unittest.main()
