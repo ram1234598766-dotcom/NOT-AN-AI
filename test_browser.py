@@ -55,9 +55,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item = next(item for item in self.saved_sources if item["id"] == payload["id"])
                     item["note"] = payload.get("note", "")
                     item["read_at"] = 2 if payload.get("read") else None
+                    if "tags" in payload:
+                        item["tags"] = payload["tags"]
                     data = {"ok": True, "source": item}
                 else:
-                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None}
+                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": []}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
         elif "/api/collections" in url:
@@ -79,6 +81,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item = next(item for item in self.collections if item["id"] == payload["collection_id"])
                     item["sources"] = [entry for entry in item["sources"] if entry["id"] != payload["source_id"]]
                     data = {"ok": True, "action": "remove"}
+                elif payload.get("action") == "bulk-tags":
+                    collection = next(item for item in self.collections if item["id"] == payload["collection_id"])
+                    updated = []
+                    for source in collection["sources"]:
+                        if source["id"] in payload["source_ids"]:
+                            tags = list(source.get("tags", []))
+                            tag = " ".join(payload["tag"].strip().split()).casefold()
+                            if payload.get("operation", "add") == "remove":
+                                tags = [value for value in tags if value.casefold() != tag]
+                            elif tag not in tags:
+                                tags.append(tag)
+                            source["tags"] = tags
+                            updated.append({"id": source["id"], "tags": tags})
+                    data = {"ok": True, "updated": updated, "count": len(updated), "operation": payload.get("operation", "add")}
                 elif payload.get("action") == "delete":
                     self.collections = []
                     data = {"ok": True, "deleted": True}
