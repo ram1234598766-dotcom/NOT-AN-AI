@@ -21,14 +21,24 @@ def backup_database(source_path, destination_path):
     )
     os.close(descriptor)
     temporary = Path(temporary_name)
+    source_connection = None
+    backup_connection = None
     try:
-        with sqlite3.connect(source, timeout=10) as source_connection:
-            with sqlite3.connect(temporary, timeout=10) as backup_connection:
-                source_connection.backup(backup_connection)
-                result = backup_connection.execute("PRAGMA integrity_check").fetchone()
-                if not result or result[0] != "ok":
-                    raise sqlite3.DatabaseError("Backup integrity check failed")
+        source_connection = sqlite3.connect(source, timeout=10)
+        backup_connection = sqlite3.connect(temporary, timeout=10)
+        source_connection.backup(backup_connection)
+        result = backup_connection.execute("PRAGMA integrity_check").fetchone()
+        if not result or result[0] != "ok":
+            raise sqlite3.DatabaseError("Backup integrity check failed")
+        backup_connection.close()
+        backup_connection = None
+        source_connection.close()
+        source_connection = None
         os.replace(temporary, destination)
         return destination
     finally:
+        if backup_connection is not None:
+            backup_connection.close()
+        if source_connection is not None:
+            source_connection.close()
         temporary.unlink(missing_ok=True)
