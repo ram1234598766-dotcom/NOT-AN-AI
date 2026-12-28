@@ -109,6 +109,39 @@ def classify_excerpt(text):
     else:
         kind, basis = "factual-sounding-claim", "The excerpt reads as a descriptive statement; this is not verification."
     return {"claim_type": kind, "classification_basis": basis}
+def source_material_hint(title, url, text):
+    """Suggest a material type from visible metadata; never assert primary-source status."""
+    title_text = title if isinstance(title, str) else ""
+    url_text = url if isinstance(url, str) else ""
+    excerpt = text if isinstance(text, str) else ""
+    combined = " ".join((title_text, url_text, excerpt)).casefold()
+    path = browser_research.urlsplit(url_text).path.casefold() if url_text else ""
+    host = (browser_research.urlsplit(url_text).hostname or "").casefold() if url_text else ""
+    if (browser_research.re.search(r"\b(?:dataset|data set|raw data|statistics|open data|data repository)\b", combined)
+            or browser_research.re.search(r"/(?:dataset|datasets|data|statistics)(?:/|$)", path)):
+        kind = "dataset-or-record-candidate"
+        basis = "Dataset, data-record, or statistics wording/path was detected."
+    elif (browser_research.re.search(r"\b(?:news|breaking|press release|editorial|opinion|commentary|explainer|blog)\b", combined)
+          or browser_research.re.search(r"/(?:news|press-release|opinion|editorial|blog|blogs)(?:/|$)", path)):
+        kind = "news-or-commentary-candidate"
+        basis = "News, commentary, press-release, or explainer wording/path was detected."
+    elif (browser_research.re.search(r"\b(?:research article|original research|research paper|clinical trial|case report|study participants|methods and results)\b", combined)
+          or any(token in host for token in ("arxiv.org", "pubmed.ncbi.nlm.nih.gov", "doi.org", "biorxiv.org", "medrxiv.org"))):
+        kind = "research-publication-candidate"
+        basis = "Research-publication wording or a scholarly-publication host was detected."
+    elif browser_research.re.search(r"\b(?:review article|systematic review|meta-analysis|literature review)\b", combined):
+        kind = "review-or-synthesis-candidate"
+        basis = "Review or evidence-synthesis wording was detected."
+    else:
+        kind = "unclear"
+        basis = "No sufficiently specific material-type marker was detected."
+    return {
+        "source_material_hint": kind,
+        "source_material_basis": basis,
+        "source_material_note": "Heuristic metadata and wording only. A candidate label does not confirm original research, peer review, editorial independence, or primary-source status.",
+    }
+
+
 def source_signals(sources, question):
     """Expose observable research signals; deliberately do not score trustworthiness."""
     terms = browser_research.topic_terms(question)
@@ -141,6 +174,7 @@ def source_signals(sources, question):
             "topic_term_count": len(matched),
             "excerpt_characters": len(source.get("text", "")),
             **classify_excerpt(source.get("text", "")),
+            **source_material_hint(source.get("title", ""), source.get("url", ""), source.get("text", "")),
             "claim_type_note": "Language-pattern classification only; it does not establish truth, reliability, completeness, or independent corroboration.",
             "excerpt_assessment": (
                 "empty" if not source.get("text", "").strip() else
@@ -212,6 +246,9 @@ def run(question, search=None):
             "publication_date_assessment": signal["publication_date_assessment"],
             "publication_date_note": signal["publication_date_note"],
             "excerpt_assessment": signal["excerpt_assessment"],
+            "source_material_hint": signal["source_material_hint"],
+            "source_material_basis": signal["source_material_basis"],
+            "source_material_note": signal["source_material_note"],
         }
         source["provenance"]["evidence_signal"] = source["evidence_signal"]
     distinct_hosts = set()
