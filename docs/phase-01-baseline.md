@@ -98,3 +98,12 @@ API validation and routing errors now include a stable `code` alongside the exis
 Commit 166f332 passed all three GitHub Actions workflows: Python checks, Browser JavaScript syntax and Browser interactions. The latter includes mocked interface tests and a real HTTP server backed by an isolated temporary SQLite database.
 
 Reproducible release verification commands are documented in README.md. The baseline checklist is complete, but Phase 1 remains open against the roadmap definition of completion: existing command compatibility, clean installation, and continued database usability need broader release-level verification. No complete security review has been performed.
+
+## Centralized configuration and server lifecycle
+
+- Added `config.py` with validated environment-backed settings for database path, loopback HTTP port, maximum request size, research timeout and log level.
+- `agent.py` now loads settings once at startup, uses the configured database/request/research limits, and logs HTTP access locally.
+- Server startup uses a context manager. Ctrl+C exits the serving loop, closes the socket and waits for active request threads (`daemon_threads=False`).
+- Added `test_config.py` for defaults, environment overrides and invalid values.
+- README documents supported settings and lifecycle behavior.
+- These latest commits have not yet returned GitHub Actions results; do not treat this work as CI-verified until all workflows pass on the exact commit.
