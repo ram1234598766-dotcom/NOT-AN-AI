@@ -245,7 +245,8 @@ class Handler(BaseHTTPRequestHandler):
     with db() as c:
      c.execute('INSERT INTO saved_sources(title,url,excerpt,created) VALUES(?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt',(title.strip(),parsed.geturl(),excerpt,time.time()))
      row=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources WHERE url=?',(parsed.geturl(),)).fetchone()
-    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6],'tags':_saved_source_tags(c,row[0])}})
+     source_tags=_saved_source_tags(c,row[0])
+    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6],'tags':source_tags}})
    if path=='/api/collections':
     action=data.get('action','create')
     if action=='create':
