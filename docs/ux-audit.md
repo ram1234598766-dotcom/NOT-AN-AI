@@ -150,3 +150,12 @@ Checked items are code-level affordances, not certification. Manual and automate
 - The live calculator test now checks the HTTP status and exact JSON answer before checking rendered and persisted output. Failure diagnostics include the server response and browser errors.
 - The temporary live server now shuts down before its temporary database directory is removed.
 - These changes restore missing regression coverage and improve diagnosis; they do not establish the cause of the earlier calculator failure or certify the interface. Final CI and manual accessibility walkthroughs remain outstanding.
+
+
+## Active conversation startup recovery — 28 December 2026
+
+- The browser CI failure was isolated to the post-reload assertion: the calculator API returned 56 and the first rendering passed, but startup skipped loading the already-active conversation.
+- Initial hydration now explicitly loads the active conversation and its saved draft without overwriting that draft with an empty composer.
+- The Send button remains disabled during initial history hydration, avoiding submission against a partially loaded conversation.
+- Added a browser regression for restoring both persisted history and an unsent draft. Existing live calculator persistence test remains unchanged.
+- CI and manual accessibility verification remain required before Phase 2 can be marked complete.
