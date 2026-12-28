@@ -100,7 +100,7 @@ class LiveBackendBrowserTests(unittest.TestCase):
     def test_calculation_persists_after_reload(self):
         import agent
         with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "DB", Path(tmp) / "browser.db"):
-            server = agent.ThreadingHTTPServer(("127.0.0.1", 0), agent.Handler)
+            server = agent.BoundedThreadingHTTPServer(("127.0.0.1", 0), agent.Handler, agent.CONFIG.max_concurrent_requests)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             self.addCleanup(thread.join)
