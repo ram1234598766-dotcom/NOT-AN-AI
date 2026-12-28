@@ -103,7 +103,7 @@ def render(title, description="", sources=None):
         for key, label in provenance_fields:
             value = provenance.get(key)
             if value:
-                write(label + ": " + value.replace("\r", " ").replace("\n", " "), 9, False, 94, 2)
+                write(label + ": " + " ".join(value.splitlines()), 9, False, 94, 2)
         if note.strip():
             write("Reading notes: " + note.strip(), 10, False, 88, 3)
         if excerpt.strip():
