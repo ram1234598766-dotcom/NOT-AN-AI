@@ -49,6 +49,19 @@ class BackupTests(unittest.TestCase):
             backup_database(missing, self.destination)
         self.assertFalse(self.destination.exists())
 
+    def test_failed_backup_preserves_existing_destination(self):
+        invalid_source = self.root / "invalid.sqlite3"
+        invalid_source.write_bytes(b"not a sqlite database")
+        previous = b"keep the prior destination untouched"
+        self.destination.write_bytes(previous)
+        with self.assertRaises(sqlite3.DatabaseError):
+            backup_database(invalid_source, self.destination)
+        self.assertEqual(self.destination.read_bytes(), previous)
+        self.assertEqual(
+            list(self.destination.parent.glob(self.destination.name + ".*.tmp")),
+            [],
+        )
+
     def test_missing_destination_directory_is_reported(self):
         with self.assertRaises(FileNotFoundError):
             backup_database(self.source, self.root / "missing" / "backup.sqlite3")
