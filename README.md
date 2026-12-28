@@ -79,3 +79,16 @@ SQLite access is managed by `storage.open_database`. Connections are initialized
 The readiness endpoint is available at `GET /api/health` and `GET /api/v1/health`. It performs a lightweight local SQLite query and returns only service/database readiness state; it does not disclose filesystem paths, environment values or database contents. A database failure returns HTTP 503 with a stable error code.
 
 Existing `/api/*` routes remain supported. The equivalent `/api/v1/*` route prefix is also accepted for current API operations, allowing clients to adopt a versioned URL without breaking older clients. Unsupported API versions remain not found.
+
+
+## Verified SQLite backups
+
+The `backup.backup_database(source_path, destination_path)` helper uses SQLite's online backup API to create a consistent snapshot, including when the source database is active. It checks the copied database with `PRAGMA integrity_check`, writes to a temporary file in the destination directory, and atomically replaces the destination only after verification. It refuses identical source/destination paths and reports missing source or destination directories. Backups are opt-in and are not uploaded or scheduled automatically.
+
+Example from Python:
+
+```python
+from backup import backup_database
+
+backup_database("agent.db", "backups/agent-backup.sqlite3")
+```
