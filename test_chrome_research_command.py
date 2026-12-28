@@ -9,6 +9,8 @@ class ChromeResearchCommandTests(unittest.TestCase):
             "The result changes because temperature increases.": "explanatory-or-supporting-detail",
             "Quantum computing uses quantum mechanical principles.": "factual-sounding-claim",
             "This method is guaranteed to work for everyone.": "requires-verification",
+            "The never-ending computation uses quantum states.": "factual-sounding-claim",
+            "The system will eliminate all errors.": "requires-verification",
             "": "unclassified",
         }
         for excerpt, expected in cases.items():
