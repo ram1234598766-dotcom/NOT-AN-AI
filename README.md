@@ -192,7 +192,7 @@ Use **Save source** on a research result to keep its title, validated HTTP(S) UR
 
 ### Saved-source reading mode
 
-The Saved sources library includes instant local search across saved titles, website URLs/hostnames, excerpts and personal notes, plus a focused reader for stored excerpts. Each saved item can hold a private local note (up to 4,000 characters) and a read/unread state. The reader links to the original HTTP(S) page for full content; it does not scrape pages, bypass site access controls, or claim that a provider excerpt is a complete document. Notes and reading progress are stored in the local SQLite database.
+The Saved sources library includes instant local search across saved titles, website URLs/hostnames, excerpts and personal notes, plus a focused reader for stored excerpts. Each saved item can hold up to 12 searchable tags (32 characters each), a private local note (up to 4,000 characters), and a read/unread state. Tags are normalized and stored in SQLite; saved-library search includes them. The reader links to the original HTTP(S) page for full content; it does not scrape pages, bypass site access controls, or claim that a provider excerpt is a complete document. Notes and reading progress are stored in the local SQLite database.
 
 
 ## Research collections
