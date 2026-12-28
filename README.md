@@ -203,3 +203,8 @@ Use **Collections** beside Saved sources to group saved research into named loca
 ## Collection search
 
 Inside a research collection, use **Search this collection** to filter its loaded sources instantly by title, URL, personal note, excerpt, or saved tags. The visible-match count updates as you type. Filtering is performed in the browser against the collection already loaded from the local SQLite-backed API; it does not issue additional requests or change collection membership.
+
+
+## Bulk tag management
+
+Open a collection, select its source cards, enter a tag, and choose **Add tag** or **Remove tag** to apply it to the selected sources together. The operation is scoped to membership in the open collection, supports up to 100 selected sources per request, and is validated and committed atomically in local SQLite. Each source retains the existing limit of 12 tags (32 characters per tag); invalid selections or additions that would exceed the limit are rejected without partial updates.
