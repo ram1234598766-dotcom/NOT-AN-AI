@@ -41,3 +41,15 @@ python -m unittest discover -v
 python -m compileall -q .
 ```
 Browser tests require a real browser runtime and a temporary database.
+
+## Follow-up implementation
+- Integrated ordered registry dispatch for local handlers and explicit web/planner tools.
+- Added offline-mode regression tests that mock all online handlers.
+- Changed default conversation creation to atomic INSERT OR IGNORE, preventing duplicate legacy migration under concurrent startup.
+- Added a four-thread SQLite initialization regression test.
+- Existing HTTP API and tool handler signatures retained.
+
+## Remaining validation
+- Confirm latest Python CI run passes before marking Phase 1 complete.
+- Real browser interaction tests remain pending; syntax checks are not interaction tests.
+- The registry is a static internal registry, not a third-party plugin loader.
