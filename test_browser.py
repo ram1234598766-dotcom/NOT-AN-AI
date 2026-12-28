@@ -67,7 +67,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                         item["tags"] = payload["tags"]
                     data = {"ok": True, "source": {**item, "id": str(item["id"])}}
                 else:
-                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": [], "collections": []}
+                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "provenance": payload.get("provenance") or {}, "tags": [], "collections": []}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
         elif "/api/collections/" in url and url.split("?")[0].endswith("/export.pdf"):
@@ -121,7 +121,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 route.fulfill(status=503, json={"error": "temporary_unavailable", "message": "The local service is temporarily unavailable."})
                 return
             if request.post_data_json.get("q", "").startswith("/research"):
-                data = {"answer": "Research summary", "sources": [{"title": "Zebra encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel."}, {"title": "Alpha research notes", "url": "https://docs.example.org/research", "text": "A second useful excerpt."}, {"title": "Middle archive", "url": "https://archive.example.net/topic", "text": "An archived source excerpt."}], "mode": "Wikipedia research"}
+                data = {"answer": "Research summary", "sources": [{"title": "Zebra encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel.", "provenance": {"query": "example topic", "retrieved_at": "2026-12-28T12:00:00+00:00", "published_at": "2026-10-12", "snippet_origin": "page", "source_category": "academic-domain"}}, {"title": "Alpha research notes", "url": "https://docs.example.org/research", "text": "A second useful excerpt."}, {"title": "Middle archive", "url": "https://archive.example.net/topic", "text": "An archived source excerpt."}], "mode": "Wikipedia research"}
             else:
                 data = {"answer": "Local result", "sources": [], "mode": "offline"}
         elif "/api/conversations" in url:
@@ -229,6 +229,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#savedSourcesButton").click()
         p.get_by_role("heading", name="Saved research sources").wait_for()
         p.get_by_text("1 source saved locally.").wait_for()
+        self.assertEqual(self.saved_sources[0]["provenance"]["query"], "example topic")
+        self.assertIn("Research query: example topic", p.locator("#savedSourcesList .saved-source-provenance").inner_text())
+        self.assertIn("Excerpt origin: page", p.locator("#savedSourcesList .saved-source-provenance").inner_text())
         self.assertEqual(p.locator("#savedSourcesList a").inner_text(), "Zebra encyclopedia entry")
         p.locator("#savedSourceSearch").fill("wikipedia")
         self.assertTrue(p.locator("#savedSourcesList .saved-source").is_visible())
