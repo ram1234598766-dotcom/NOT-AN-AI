@@ -237,6 +237,12 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(source_url("https://example.com/a#other"),
                          "https://example.com/a")
 
+    def test_source_urls_reject_local_and_nonpublic_ip_hosts(self):
+        for url in ("https://127.0.0.1/admin", "https://10.0.0.2/", "https://[::1]/",
+                    "https://printer.local/", "https://service.internal/"):
+            with self.subTest(url=url):
+                self.assertEqual(source_url(url), "")
+
     def test_google_redirect(self):
         self.assertEqual(source_url("/url?q=https%3A%2F%2Fexample.com"), "https://example.com")
         self.assertEqual(source_url("http://example.com"), "")
