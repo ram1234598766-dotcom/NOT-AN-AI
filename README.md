@@ -52,4 +52,4 @@ The live-backend browser test starts its own Python server with a temporary SQLi
 
 ## HTTP request validation
 
-The local API accepts JSON object bodies up to 100,000 bytes. It rejects unsupported transfer encoding, malformed content lengths, incomplete bodies, invalid JSON and oversized payloads before dispatching an operation. Clients receive a stable machine-readable `code` alongside the human-readable `error`; oversized requests use HTTP 413. The server remains bound to loopback by default.
+The local API accepts JSON object bodies up to 100,000 bytes. It rejects unsupported transfer encoding, malformed content lengths, incomplete bodies, invalid JSON and oversized payloads before dispatching an operation. Clients receive a stable machine-readable `code` alongside the human-readable `error`; oversized requests use HTTP 413. Unexpected request failures are logged server-side and return a sanitized HTTP 500 response without exposing internal exception details. The server remains bound to loopback by default.
