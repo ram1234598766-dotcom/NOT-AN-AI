@@ -297,6 +297,23 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertNotIn("localhost", str(refs))
         self.assertIn("does not prove", trail["explicit_citation_trail_note"])
 
+    def test_doi_citation_matches_publisher_result_by_visible_identifier(self):
+        from chrome_research_command import explicit_citation_trail
+        source = {
+            "url": "https://news.example/report",
+            "text": "The report cites DOI 10.9999/underlying.2024.",
+        }
+        publisher_result = {
+            "url": "https://publisher.example/article/42",
+            "title": "Underlying research article",
+            "text": "Article metadata lists DOI 10.9999/underlying.2024.",
+        }
+        trail = explicit_citation_trail(source, [publisher_result])
+        reference = trail["explicit_citation_references"][0]
+        self.assertTrue(reference["matched_search_result"])
+        self.assertEqual(reference["matched_title"], "Underlying research article")
+        self.assertEqual(reference["matched_search_result_url"], publisher_result["url"])
+
     def test_explicit_citation_trail_is_attached_to_source_evidence(self):
         rows = [{
             "title": "Report",
