@@ -25,6 +25,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.errors = []
         self.asks = []
         self.fail_next_ask = False
+        self.search_results = [{"conversation": 1, "snippet": "Saved arithmetic"}]
         self.saved_sources = []
         self.collections = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -43,7 +44,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         elif "/api/history" in url:
             data = []
         elif "/api/search" in url:
-            data = [{"conversation": 1, "snippet": "Saved arithmetic"}]
+            data = self.search_results
         elif "/api/saved-sources" in url:
             if request.method == "GET":
                 data = self.saved_sources
@@ -152,6 +153,13 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_role("button", name="Saved arithmetic").wait_for()
         p.locator("#search").press("Escape")
         self.assertEqual(p.locator("#search").input_value(), "")
+        self.assertFalse(self.errors)
+
+    def test_conversation_search_empty_state_is_actionable(self):
+        p = self.page
+        self.search_results = []
+        p.locator("#search").fill("nothing matches")
+        p.get_by_text("No matching messages. Try another phrase or clear the search to browse conversations.").wait_for()
         self.assertFalse(self.errors)
 
     def test_new_conversation_and_toolbar(self):
