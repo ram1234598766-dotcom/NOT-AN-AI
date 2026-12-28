@@ -1,5 +1,31 @@
 # **NOT-AN-AI — Comprehensive development plan**
 
+## Implementation status — 28 December 2026
+
+This plan is actively being executed against the existing repository. Status below reflects committed work, not aspirational capabilities.
+
+| Phase | Status | Current evidence / gate |
+| --- | --- | --- |
+| 1. Foundation and reliability | **In progress — final verification** | Existing Python/SQLite foundation, validated configuration, API request validation and stable error codes, transactional migrations, tool contracts, bounded server, health endpoint, browser integration coverage, and documented release verification are implemented. Final browser regression gate is being repaired and rerun before Phase 1 is closed. |
+| 2. Professional interface | **In progress as incremental UX work; formal phase gate pending** | Responsive research workspace, source library, collections, exports, filters, reader navigation, keyboard interactions and unsaved-edit protection have been delivered incrementally. Formal Phase 2 audit and acceptance pass remains. |
+| 3–10 | **Not started as formal phases** | Existing features may overlap with later goals; they do not count as phase completion until their acceptance criteria and benchmarks are implemented. |
+
+### Phase 1 completion checklist
+
+- [x] Preserve the existing Python and SQLite architecture; avoid a destructive rewrite.
+- [x] Add validated startup configuration and bounded request handling.
+- [x] Add stable machine-readable API error codes with sanitized failure responses.
+- [x] Make schema initialization and migrations transactional, with rollback tests.
+- [x] Add a static tool registry and enforce tool execution contracts.
+- [x] Add local health reporting and browser-to-backend persistence coverage.
+- [x] Document clean-install, unit-test, browser-test and release-verification commands.
+- [ ] Obtain a green result for all current Python, browser syntax and browser interaction CI checks on the same final Phase 1 commit.
+- [ ] Re-run the full test suite after the outstanding browser regression is fixed.
+
+**Current execution rule:** do not mark Phase 1 complete or claim Phase 2 formally started until the final two checks pass. Continue preserving model-free operation, local-first storage, loopback-only defaults, explicit approval for external actions, and Python 3.10+ compatibility.
+
+---
+
 ## **1. Project vision**
 
 Build **NOT-AN-AI** into a powerful, privacy-conscious, model-free personal computing assistant that combines rule-based reasoning, classical machine learning, information retrieval, deterministic programming, and intelligent workflow orchestration.
@@ -780,4 +806,4 @@ Before adding more individual commands, the highest-value next steps are:
 7. Create a permanent evaluation benchmark.
 8. Implement permission-aware task execution.
 
-**My architectural decision:** retain the current Python and SQLite foundation and migrate incrementally rather than immediately replacing everything with React, FastAPI, or cloud services. The exact migration choices, timeline, and performance targets are proposed and should be validated against the repository and available hardware. No implementation or testing was performed as part of this planning response.
+**My architectural decision:** retain the current Python and SQLite foundation and migrate incrementally rather than immediately replacing everything with React, FastAPI, or cloud services. The exact migration choices, timeline, and performance targets are proposed and should be validated against the repository and available hardware. This document began as a planning artifact. Implementation has since proceeded in the repository; see the dated implementation status near the top for verified progress and outstanding gates.
