@@ -85,6 +85,62 @@ def original_record_locator_hint(title, url, text):
     }
 
 
+
+def explicit_citation_trail(source, sources):
+    """Extract only URLs/identifiers explicitly visible in an excerpt."""
+    text = source.get("text", "") if isinstance(source.get("text", ""), str) else ""
+    url_candidates = browser_research.re.findall(
+        r"https://[^\s<>\"']+", text, flags=browser_research.re.I)
+    doi_candidates = browser_research.re.findall(
+        r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", text,
+        flags=browser_research.re.I)
+    references = []
+    seen = set()
+    result_by_key = {
+        source_key(item.get("url", "")): item
+        for item in sources if item.get("url")
+    }
+    for raw in url_candidates:
+        cleaned = raw.rstrip(".,;:!?)\u005d}")
+        safe_url = browser_research.source_url(cleaned)
+        if not safe_url:
+            continue
+        key = source_key(safe_url)
+        if not key or key in seen or key == source_key(source.get("url", "")):
+            continue
+        seen.add(key)
+        matched = result_by_key.get(key)
+        references.append({
+            "url": safe_url,
+            "relationship": "explicit-url-in-excerpt",
+            "matched_search_result": bool(matched),
+            "matched_title": matched.get("title", "") if matched else "",
+        })
+    for raw in doi_candidates:
+        identifier = raw.rstrip(".,;:)")
+        safe_url = "https://doi.org/" + identifier
+        key = source_key(safe_url)
+        if key in seen:
+            continue
+        seen.add(key)
+        matched = result_by_key.get(key)
+        references.append({
+            "url": safe_url,
+            "relationship": "doi-identifier-in-excerpt",
+            "identifier": identifier,
+            "matched_search_result": bool(matched),
+            "matched_title": matched.get("title", "") if matched else "",
+        })
+    return {
+        "explicit_citation_references": references[:8],
+        "explicit_citation_reference_count": min(len(references), 8),
+        "explicit_citation_trail_note": (
+            "Only URLs and DOI identifiers visible in the excerpt are listed. "
+            "A visible reference does not prove that the target supports the report, "
+            "is the original work, or was actually consulted by its author."
+        ),
+    }
+
 def source_relationship_signals(source, sources):
     """Describe visible cross-domain overlap; never infer publisher relationships."""
     own_host = source_key(source["url"])[0]
@@ -254,6 +310,7 @@ def source_signals(sources, question):
             **classify_excerpt(source.get("text", "")),
             **source_material_hint(source.get("title", ""), source.get("url", ""), source.get("text", "")),
             **original_record_locator_hint(source.get("title", ""), source.get("url", ""), source.get("text", "")),
+            **explicit_citation_trail(source, sources),
             "claim_type_note": "Language-pattern classification only; it does not establish truth, reliability, completeness, or independent corroboration.",
             "excerpt_assessment": (
                 "empty" if not source.get("text", "").strip() else
@@ -333,6 +390,9 @@ def run(question, search=None):
             "original_record_identifiers": signal["original_record_identifiers"],
             "original_record_locator_basis": signal["original_record_locator_basis"],
             "original_record_locator_note": signal["original_record_locator_note"],
+            "explicit_citation_references": signal["explicit_citation_references"],
+            "explicit_citation_reference_count": signal["explicit_citation_reference_count"],
+            "explicit_citation_trail_note": signal["explicit_citation_trail_note"],
             "exact_excerpt_match_domains": signal["exact_excerpt_match_domains"],
             "similar_title_domains": signal["similar_title_domains"],
             "relationship_note": signal["relationship_note"],
