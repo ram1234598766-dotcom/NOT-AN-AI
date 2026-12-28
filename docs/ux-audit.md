@@ -113,3 +113,4 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 - Saved-source filters now announce visible/total result counts and provide a one-action clear-filters control. When a filter hides a source, its bulk-selection checkbox is cleared so a later broader filter cannot silently re-include it in a bulk update. The select-visible action and selection count stay scoped to the current visible result set.
 - Added a reading-status filter (All / Read / Unread) that composes with text, tag and collection filters. Clear filters resets every filter, and hidden rows remain excluded from bulk selection.
+- Reader navigation now protects pending note/tag edits: Previous and Next are disabled while the current reader content differs from the saved record, with an inline explanation. Saving locally restores navigation; this prevents accidental loss when moving through a filtered reading sequence.
