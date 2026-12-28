@@ -156,3 +156,13 @@ Reproducible release verification commands are documented in README.md. The base
 - Rejects Transfer-Encoding, incomplete bodies, invalid UTF-8/JSON and non-object payloads with stable error codes.
 - Integrated the parser into the existing handler without changing public routes or response shape.
 - Added isolated unit tests for accepted and rejected request forms.
+
+
+## Bounded HTTP concurrency
+
+- Added `bounded_server.py`, a ThreadingHTTPServer subclass with a bounded semaphore.
+- Configurable maximum simultaneous handlers: 1–64, default 8.
+- Excess connections receive a bounded HTTP 503 `server_busy` response and are closed.
+- Server shutdown waits for active request threads.
+- Integrated the bounded server into production startup and API test setup.
+- Added tests for overload rejection, handler release and invalid limits.
