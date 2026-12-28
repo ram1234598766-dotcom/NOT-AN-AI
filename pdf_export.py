@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 def safe_filename(title):
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", str(title).strip()).strip(".-")
-    return (name[:80] or "research-collection") + ".pdf"
+    return (name[:80].rstrip(".-") or "research-collection") + ".pdf"
 
 
 def _literal(value):
