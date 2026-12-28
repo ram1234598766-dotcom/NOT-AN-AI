@@ -25,7 +25,7 @@ def near_duplicate_domains(source, sources, threshold=0.85):
     own_sentences = [
         browser_research.topic_terms(sentence)
         for sentence in browser_research.re.split(
-            r"(?<=[.!?])\\s+", source.get("text", ""))
+            r"(?<=[.!?])\s+", source.get("text", ""))
     ]
     own_sentences = [tokens for tokens in own_sentences if len(tokens) >= 6]
     matches = set()
@@ -34,7 +34,7 @@ def near_duplicate_domains(source, sources, threshold=0.85):
         if not other_host or other_host == host:
             continue
         for sentence in browser_research.re.split(
-                r"(?<=[.!?])\\s+", other.get("text", "")):
+                r"(?<=[.!?])\s+", other.get("text", "")):
             tokens = browser_research.topic_terms(sentence)
             if len(tokens) < 6:
                 continue
