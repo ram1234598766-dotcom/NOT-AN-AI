@@ -14,6 +14,7 @@ class PdfExportTests(unittest.TestCase):
                 "note": "Remember (action) and \\reaction.",
                 "text": "A useful excerpt.",
                 "tags": ["mechanics", "exam prep"],
+                "provenance": {"query": "Newton laws", "retrieved_at": "2026-12-28T12:00:00+00:00", "published_at": "2026-10-12", "snippet_origin": "page", "source_category": "academic-domain"},
             }],
         )
         self.assertTrue(pdf.startswith(b"%PDF-1.4"))
@@ -22,6 +23,11 @@ class PdfExportTests(unittest.TestCase):
         self.assertIn(b"Newton's laws", pdf)
         self.assertIn(b"https://example.org/newton", pdf)
         self.assertIn(b"Tags: mechanics, exam prep", pdf)
+        self.assertIn(b"Research query: Newton laws", pdf)
+        self.assertIn(b"Retrieved: 2026-12-28T12:00:00+00:00", pdf)
+        self.assertIn(b"Published: 2026-10-12", pdf)
+        self.assertIn(b"Excerpt origin: page", pdf)
+        self.assertIn(b"Domain category: academic-domain", pdf)
         self.assertIn(b"\\(action\\)", pdf)
 
     def test_page_breaks_and_xref_offsets(self):
