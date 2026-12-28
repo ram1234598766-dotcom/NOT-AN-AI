@@ -1,51 +1,94 @@
-"""Local model-free research assistant."""
-import json, sqlite3, urllib.parse, urllib.request, webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import argparse,json,sqlite3,time,urllib.parse,urllib.request
+from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent
-DB = ROOT / "history.sqlite3"
+from engine import respond,rank
+ROOT=Path(__file__).resolve().parent
+DB=ROOT/'agent.db'
 def db():
-    c = sqlite3.connect(DB)
-    c.execute("CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, role TEXT, body TEXT)")
-    return c
-
-def research(query):
-    url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action":"query","generator":"search","gsrsearch":query,"gsrlimit":3,"prop":"extracts|info","exintro":1,"explaintext":1,"exsentences":3,"inprop":"url","format":"json"})
-    req = urllib.request.Request(url, headers={"User-Agent":"NOT-AN-AI/1.0 (local research assistant)"})
-    with urllib.request.urlopen(req, timeout=10) as response:
-        data = json.load(response)
-    pages = sorted(data.get("query",{}).get("pages",{}).values(), key=lambda p:p.get("index",99))
-    return [{"title":p["title"],"text":p.get("extract",""),"url":p.get("fullurl","")} for p in pages]
-
+ c=sqlite3.connect(DB,timeout=10)
+ c.execute('PRAGMA journal_mode=WAL')
+ c.execute('PRAGMA foreign_keys=ON')
+ c.execute('CREATE TABLE IF NOT EXISTS conversations(id INTEGER PRIMARY KEY,title TEXT NOT NULL,created REAL NOT NULL)')
+ c.execute('CREATE TABLE IF NOT EXISTS chat_messages(id INTEGER PRIMARY KEY,conversation INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,role TEXT NOT NULL,content TEXT NOT NULL,mode TEXT,sources TEXT,created REAL NOT NULL)')
+ c.execute('CREATE TABLE IF NOT EXISTS cache_v2(q TEXT PRIMARY KEY,data TEXT,saved REAL)')
+ c.execute('CREATE TABLE IF NOT EXISTS messages(role TEXT,content TEXT)')
+ if not c.execute('SELECT 1 FROM conversations WHERE id=1').fetchone():
+  c.execute('INSERT INTO conversations VALUES(1,?,?)',('New conversation',time.time()))
+  c.execute('INSERT INTO chat_messages(conversation,role,content,created) SELECT 1,role,content,? FROM messages ORDER BY rowid',(time.time(),))
+ return c
+def research(q):
+ with db() as c:
+  row=c.execute('SELECT data FROM cache_v2 WHERE q=? AND saved>?',(q,time.time()-86400)).fetchone()
+  if row:return json.loads(row[0]),True
+ url='https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','generator':'search','gsrsearch':q,'gsrlimit':5,'prop':'extracts|info','exintro':1,'explaintext':1,'inprop':'url','format':'json','formatversion':2})
+ req=urllib.request.Request(url,headers={'User-Agent':'NOT-AN-AI/12.0 local research client'})
+ with urllib.request.urlopen(req,timeout=10) as r:data=json.loads(r.read(2000001))
+ out=rank(q,data.get('query',{}).get('pages',[]))
+ with db() as c:
+  c.execute('DELETE FROM cache_v2 WHERE saved<?',(time.time()-86400,))
+  c.execute('INSERT OR REPLACE INTO cache_v2 VALUES(?,?,?)',(q,json.dumps(out),time.time()))
+ return out,False
 class Handler(BaseHTTPRequestHandler):
-    def send(self, code, body, mime="application/json"):
-        if isinstance(body, (dict,list)): body=json.dumps(body)
-        if isinstance(body,str): body=body.encode()
-        self.send_response(code); self.send_header("Content-Type",mime); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
-    def do_GET(self):
-        if self.path == "/": self.send(200,(ROOT/"index.html").read_bytes(),"text/html; charset=utf-8")
-        elif self.path == "/history":
-            with db() as c: self.send(200,c.execute("SELECT role,body FROM messages ORDER BY id DESC LIMIT 50").fetchall()[::-1])
-        else: self.send(404,{"error":"Not found"})
-    def do_POST(self):
-        if self.path != "/ask": return self.send(404,{"error":"Not found"})
-        try:
-            n=int(self.headers.get("Content-Length",0))
-            if not 0<n<=8192: return self.send(400,{"error":"Invalid message size"})
-            q=json.loads(self.rfile.read(n))["message"].strip()
-            if not q: return self.send(400,{"error":"Empty question"})
-            with db() as c: c.execute("INSERT INTO messages(role,body) VALUES('user',?)",(q,))
-            try:
-                sources=research(q)
-                answer="\n\n".join(p["text"] for p in sources if p["text"]) or "No matching evidence found."
-            except Exception: sources=[]; answer="Research unavailable. Check your connection and retry."
-            with db() as c: c.execute("INSERT INTO messages(role,body) VALUES('assistant',?)",(answer,))
-            self.send(200,{"answer":answer,"sources":sources})
-        except (ValueError,KeyError): self.send(400,{"error":"Invalid request"})
-
-if __name__=="__main__":
-    server=ThreadingHTTPServer(("127.0.0.1",8080),Handler)
-    print("Open http://127.0.0.1:8080")
-    try: server.serve_forever()
-    except KeyboardInterrupt: server.server_close()
+ def json(self,data,status=200):
+  raw=json.dumps(data).encode()
+  self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
+ def do_GET(self):
+  path=urllib.parse.urlsplit(self.path)
+  if path.path=='/':
+   raw=(ROOT/'index.html').read_bytes()
+   self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'");self.end_headers();self.wfile.write(raw)
+  elif path.path=='/api/conversations':
+   with db() as c:rows=c.execute('SELECT id,title FROM conversations ORDER BY id DESC').fetchall()
+   self.json([{'id':i,'title':t} for i,t in rows])
+  elif path.path=='/api/history':
+   try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
+   except ValueError:return self.json({'error':'Invalid conversation'},400)
+   with db() as c:
+    if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.json({'error':'Conversation not found'},404)
+    rows=c.execute('SELECT role,content,mode,sources FROM chat_messages WHERE conversation=? ORDER BY id',(cid,)).fetchall()
+   self.json([{'role':r,'content':t,'mode':m,'sources':json.loads(s or '[]')} for r,t,m,s in rows])
+  else:self.json({'error':'Not found'},404)
+ def do_POST(self):
+  path=urllib.parse.urlsplit(self.path).path
+  if path not in ('/api/ask','/api/conversations','/api/delete'):return self.json({'error':'Not found'},404)
+  if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.json({'error':'Origin rejected'},403)
+  try:
+   n=int(self.headers.get('Content-Length','0'))
+   if not 0<n<=20000:raise ValueError('Invalid request size')
+   data=json.loads(self.rfile.read(n))
+   if not isinstance(data,dict):raise ValueError('Expected a JSON object')
+   if path=='/api/conversations':
+    with db() as c:cid=c.execute('INSERT INTO conversations(title,created) VALUES(?,?)',('New conversation',time.time())).lastrowid
+    return self.json({'id':cid,'title':'New conversation'})
+   cid=data.get('conversation',1)
+   if type(cid) is not int or cid<1:raise ValueError('Invalid conversation')
+   with db() as c:
+    if not c.execute('SELECT 1 FROM conversations WHERE id=?',(cid,)).fetchone():return self.json({'error':'Conversation not found'},404)
+    if path=='/api/delete':
+     if cid==1:
+      c.execute('DELETE FROM chat_messages WHERE conversation=1')
+      c.execute('UPDATE conversations SET title=? WHERE id=1',('New conversation',))
+     else:c.execute('DELETE FROM conversations WHERE id=?',(cid,))
+     return self.json({'ok':True})
+   q=data.get('q','')
+   if not isinstance(q,str) or not q.strip() or len(q)>500:raise ValueError('Enter a question of up to 500 characters')
+   q=q.strip();result=respond(q)
+   if result is None:
+    try:
+     sources,cached=research(q)
+     result={'answer':sources[0]['text'] if sources else 'No relevant passage found. Try more specific terms.','sources':sources,'mode':'Wikipedia cache' if cached else 'Wikipedia research'}
+    except Exception:result={'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
+   with db() as c:
+    c.executemany('INSERT INTO chat_messages(conversation,role,content,mode,sources,created) VALUES(?,?,?,?,?,?)',[(cid,'user',q,None,None,time.time()),(cid,'assistant',result['answer'],result['mode'],json.dumps(result['sources']),time.time())])
+    c.execute("UPDATE conversations SET title=? WHERE id=? AND title='New conversation'",(q[:60],cid))
+   self.json(result)
+  except (ValueError,TypeError,json.JSONDecodeError) as e:self.json({'error':str(e)},400)
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8080);args=p.parse_args()
+ with db():pass
+ server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+ print('Open http://127.0.0.1:'+str(server.server_port),flush=True)
+ try:server.serve_forever()
+ except KeyboardInterrupt:pass
+ finally:server.server_close()
+if __name__=='__main__':main()
