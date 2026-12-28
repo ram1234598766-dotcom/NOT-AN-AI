@@ -117,15 +117,14 @@ def citation_reference_context(text, start, end, max_chars=280):
     start = max(0, min(len(text), start))
     end = max(start, min(len(text), end))
     left_boundaries = list(browser_research.re.finditer(
-        r"(?<=[.!?])\\s+", text[:start]))
+        r"(?<=[.!?])\s+", text[:start]))
     left = left_boundaries[-1].end() if left_boundaries else 0
     right_match = browser_research.re.search(
-        r"(?<=[.!?])\\s+", text[end:])
+        r"(?<=[.!?])\s+", text[end:])
     right = end + right_match.start() if right_match else len(text)
     context = " ".join(text[left:right].split()).strip()
     if len(context) <= max_chars:
         return context
-    # Keep the citation itself in view, with a balanced bounded window.
     token_start = max(0, start - left)
     token_end = max(token_start, end - left)
     before = max(0, token_start - max_chars // 2)
@@ -146,14 +145,15 @@ def citation_reference_context(text, start, end, max_chars=280):
 def explicit_citation_trail(source, sources):
     """Extract only URLs/identifiers explicitly visible in an excerpt."""
     text = source.get("text", "") if isinstance(source.get("text", ""), str) else ""
-    url_candidates = browser_research.re.findall(
+    url_matches = browser_research.re.finditer(
         r"https://[^\s<>\"']+", text, flags=browser_research.re.I)
-    doi_candidates = browser_research.re.findall(
+    doi_matches = browser_research.re.finditer(
         r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", text,
         flags=browser_research.re.I)
     references = []
     seen = set()
-    for raw in url_candidates:
+    for match in url_matches:
+        raw = match.group(0)
         cleaned = raw.rstrip(".,;:!?)\u005d}")
         safe_url = browser_research.source_url(cleaned)
         if not safe_url:
@@ -172,9 +172,7 @@ def explicit_citation_trail(source, sources):
             "matched_title": matched.get("title", "") if matched else "",
             "matched_search_result_url": matched.get("url", "") if matched else "",
         })
-    for match in browser_research.re.finditer(
-            r"\\b10\\.\\d{4,9}/[-._;()/:A-Z0-9]+\\b", text,
-            flags=browser_research.re.I):
+    for match in doi_matches:
         raw = match.group(0)
         identifier = raw.rstrip(".,;:)")
         safe_url = "https://doi.org/" + identifier
@@ -202,6 +200,7 @@ def explicit_citation_trail(source, sources):
             "is the original work, or was actually consulted by its author."
         ),
     }
+
 
 def source_relationship_signals(source, sources):
     """Describe visible cross-domain overlap; never infer publisher relationships."""
