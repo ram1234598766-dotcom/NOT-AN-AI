@@ -258,7 +258,8 @@ class ApiTests(unittest.TestCase):
     self.assertEqual(caught.exception.code,400)
 
  def test_collection_pdf_export_returns_real_pdf_attachment(self):
-  source=self.call('/api/saved-sources',{'title':'PDF source','url':'https://example.org/pdf','text':'A short excerpt.'})['source']
+  provenance={'query':'PDF export research','retrieved_at':'2026-12-28T12:00:00+00:00','published_at':'2026-10-12','snippet_origin':'page','source_category':'academic-domain'}
+  source=self.call('/api/saved-sources',{'title':'PDF source','url':'https://example.org/pdf','text':'A short excerpt.','provenance':provenance})['source']
   self.call('/api/saved-sources',{'action':'update','id':source['id'],'note':'Keep this note','read':False,'tags':['science','revision']})
   collection_id=self.call('/api/collections',{'name':'PDF collection','description':'Export description'})['id']
   self.call('/api/collections',{'action':'add','collection_id':collection_id,'source_id':source['id']})
@@ -271,10 +272,13 @@ class ApiTests(unittest.TestCase):
   self.assertIn(b'PDF collection',pdf)
   self.assertIn(b'PDF source',pdf)
   self.assertIn(b'Tags: revision, science',pdf)
+  self.assertIn(b'Research query: PDF export research',pdf)
+  self.assertIn(b'Excerpt origin: page',pdf)
   with urllib.request.urlopen(self.base+'/api/collections/'+str(collection_id)+'/export.pdf?notes=0&excerpts=0&tags=0',timeout=5) as response:custom_pdf=response.read()
   self.assertNotIn(b'Reading notes:',custom_pdf)
   self.assertNotIn(b'Excerpt:',custom_pdf)
   self.assertNotIn(b'Tags:',custom_pdf)
+  self.assertIn(b'Research query: PDF export research',custom_pdf)
   with self.assertRaises(urllib.error.HTTPError) as caught:
    urllib.request.urlopen(self.base+'/api/collections/99999/export.pdf',timeout=5)
   self.assertEqual(caught.exception.code,404)
