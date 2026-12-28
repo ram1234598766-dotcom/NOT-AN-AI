@@ -371,6 +371,9 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertIn("increase", hints[0]["signal"])
         self.assertEqual(len(hints[0]["statements"]), 2)
         self.assertIn("Lexical heuristic", hints[0]["caveat"])
+        self.assertEqual(hints[0]["comparison_signals"]["different_hosts"], ["one.example", "two.example"])
+        self.assertIn("quantum", hints[0]["comparison_signals"]["shared_topic_terms"])
+        self.assertEqual(hints[0]["context_signals"]["shared"], [])
 
     def test_opposing_claims_with_different_context_are_labelled_contextual(self):
         rows = [
@@ -384,6 +387,10 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual(hints[0]["type"], "possible-contextual-difference")
         self.assertTrue(hints[0]["context_signals"]["differs"])
         self.assertIn("may not be directly comparable", hints[0]["caveat"])
+        self.assertEqual(hints[0]["context_signals"]["first_only"], ["2022", "adults", "20 percent"])
+        self.assertEqual(hints[0]["context_signals"]["second_only"], ["10 percent", "2025", "children"])
+        self.assertEqual(hints[0]["comparison_signals"]["shared_topic_terms"], ["computing", "quantum"])
+        self.assertEqual(hints[0]["statements"][0]["host"], "one.example")
 
     def test_matching_context_keeps_possible_disagreement_label(self):
         rows = [
