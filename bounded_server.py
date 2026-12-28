@@ -23,7 +23,7 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
                     b"Content-Type: application/json; charset=utf-8\r\n"
                     b"Cache-Control: no-store\r\n"
                     b"Connection: close\r\n"
-                    b"Content-Length: 66\r\n\r\n"
+                    b"Content-Length: 62\r\n\r\n"
                     b'{"error":"Server is busy; retry shortly","code":"server_busy"}'
                 )
             except OSError:
