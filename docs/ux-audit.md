@@ -118,3 +118,12 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Reader close protection now complements navigation protection: the Close control is disabled while notes or tags are dirty, and the dialog intercepts Escape with a save-first explanation. This avoids silently discarding pending reader edits through either navigation or dismissal.
 
 - Reading-progress changes now persist pending notes and tags together with the read/unread state. The reader rehydrates its fields from the refreshed saved-source record and compares source identifiers consistently across numeric/string API representations.
+
+
+## 6. Phase 2 implementation update — 28 December 2026
+
+- Added a dedicated 320–420 CSS-pixel reflow layer: composer actions stack, dialogs stay inside the viewport, source filters wrap, and message cards use the available width.
+- Added Windows forced-colors support using system color tokens for keyboard focus, control boundaries and links.
+- Added browser regression coverage for 320px page-level horizontal overflow and keyboard focus visibility in forced-colors mode.
+- The research toolbar intentionally remains horizontally scrollable; this is contained within the toolbar and is not page-level overflow.
+- Verification is pending on the commit containing these changes. The 320px check does not certify all viewport sizes, and forced-colors emulation does not replace a manual Windows High Contrast walkthrough.
