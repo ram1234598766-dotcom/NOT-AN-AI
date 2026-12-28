@@ -102,8 +102,17 @@ def summarize(results, question):
             key = sentence.casefold()
             entry = grouped.setdefault(key, {"score": score, "sentence": sentence, "hosts": {}})
             entry["hosts"].setdefault(host, url)
-    candidates = sorted(grouped.values(),
-                        key=lambda item: (-item["score"], -len(item["hosts"]), item["sentence"].casefold()))
+    def evidence_rank(item):
+        # Deterministic, explainable ranking: topic coverage first, then useful
+        # detail, then distinct hosts. Length is capped so verbosity alone
+        # cannot dominate; exact repeats remain grouped, not treated as truth.
+        content_terms = topic_terms(item["sentence"])
+        detail = min(len(content_terms), 40)
+        length_band = min(len(item["sentence"]), 240)
+        return (-item["score"], -detail, -length_band,
+                -len(item["hosts"]), item["sentence"].casefold())
+
+    candidates = sorted(grouped.values(), key=evidence_rank)
     output = []
     for item in candidates[:5]:
         urls = list(item["hosts"].values())[:3]
