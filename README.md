@@ -208,3 +208,8 @@ Inside a research collection, use **Search this collection** to filter its loade
 ## Bulk tag management
 
 Open a collection, select its source cards, enter a tag, and choose **Add tag** or **Remove tag** to apply it to the selected sources together. The operation is scoped to membership in the open collection, supports up to 100 selected sources per request, and is validated and committed atomically in local SQLite. Each source retains the existing limit of 12 tags (32 characters per tag); invalid selections or additions that would exceed the limit are rejected without partial updates.
+
+
+### Collection PDF download
+
+Collection detail also offers a direct **Download collection PDF** action. The local Python service builds a paginated PDF from the collection's saved title, description, source URLs, tags, notes and excerpts; the browser downloads the resulting `application/pdf` attachment. The generator uses only Python's standard library and built-in Helvetica fonts, so no external service or package is required. Text is selectable. Characters outside the PDF's WinAnsi font encoding are replaced with `?`; use the Markdown export when preserving full Unicode text is essential. Exports are capped at 200 sources per collection.
