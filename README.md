@@ -178,3 +178,8 @@ The header distinguishes **Local service** readiness (checked through the local 
 ## Mobile conversation navigation
 
 On narrow screens, the conversation list opens as a slide-in drawer with a dimmed backdrop. Opening it moves focus to history search and keeps keyboard Tab navigation within the drawer; Escape, the backdrop, or choosing a conversation closes it. Focus returns to the menu toggle on Escape/backdrop dismissal. The page is prevented from scrolling behind the open drawer, and the drawer closes when the viewport returns to desktop width.
+
+
+### Research evidence cards
+
+Research replies group validated HTTP(S) references in a collapsible Sources panel. Each entry shows its title, host, and a short excerpt when supplied by the research provider. Links open in a separate tab with `noopener noreferrer`; malformed URLs and unsupported schemes are omitted. The UI displays provider-supplied excerpts as evidence context, not as independently verified claims.
