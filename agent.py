@@ -96,21 +96,30 @@ class Handler(BaseHTTPRequestHandler):
   return self.json({'error':message,'code':code},status)
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path)
-  if path.path=='/api/update':
+  route=path.path.replace('/api/v1/','/api/',1) if path.path.startswith('/api/v1/') else path.path
+  if route=='/api/health':
+   try:
+    with db() as connection:
+     connection.execute('SELECT 1').fetchone()
+    return self.json({'ok':True,'service':'not-an-ai','database':'ok'})
+   except sqlite3.Error:
+    logging.exception('Health check database operation failed')
+    return self.error('database_unavailable','Local database unavailable',503)
+  if route=='/api/update':
    return self.json(update_api.check())
-  if path.path=='/':
+  if route=='/':
    raw=(ROOT/'index.html').read_bytes()
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'");self.end_headers();self.wfile.write(raw)
-  elif path.path=='/api/conversations':
+  elif route=='/api/conversations':
    with db() as c:rows=c.execute('SELECT id,title FROM conversations ORDER BY id DESC').fetchall()
    self.json([{'id':i,'title':t} for i,t in rows])
-  elif path.path=='/api/search':
+  elif route=='/api/search':
    q=urllib.parse.parse_qs(path.query).get('q',[''])[0]
    try:
     with db() as c: results=search_history(c,q)
    except ValueError as e:return self.error('invalid_request',str(e))
    return self.json(results)
-  elif path.path=='/api/history':
+  elif route=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
    except ValueError:return self.error('invalid_conversation','Invalid conversation')
    with db() as c:
@@ -120,6 +129,8 @@ class Handler(BaseHTTPRequestHandler):
   else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=urllib.parse.urlsplit(self.path).path
+  if path.startswith('/api/v1/'):
+   path='/api/'+path[len('/api/v1/'):]
   if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
