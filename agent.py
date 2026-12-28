@@ -160,6 +160,12 @@ class Handler(BaseHTTPRequestHandler):
     c.execute("UPDATE conversations SET title=? WHERE id=? AND title='New conversation'",(q[:60],cid))
    self.json(result)
   except (ValueError,TypeError,json.JSONDecodeError) as e:self.error('invalid_request',str(e))
+  except sqlite3.Error as e:
+   self.log_error('Database operation failed: %s',e)
+   self.error('database_error','A local database operation failed',500)
+  except Exception as e:
+   self.log_error('Request failed: %s',e)
+   self.error('internal_error','The request could not be completed',500)
 def valid_port(value):
  try: port=int(value)
  except ValueError: raise argparse.ArgumentTypeError('port must be an integer between 0 and 65535') from None
