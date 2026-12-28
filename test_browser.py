@@ -483,12 +483,16 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p = self.page
         self.history_rows = [
             {"role": "user", "content": "7*8", "sources": [], "mode": None},
-            {"role": "assistant", "content": "56", "sources": [], "mode": "local calculator"},
+            {"role": "assistant", "content": "56", "sources": [], "mode": "local calculator", "comparisons": [{"type": "possible-contextual-difference", "signal": "opposing terms", "context_signals": {"first": ["2022"], "second": ["2025"], "shared": [], "first_only": ["2022"], "second_only": ["2025"], "differs": True}, "comparison_signals": {"shared_topic_terms": ["example"], "different_hosts": ["one.example", "two.example"]}, "statements": [{"text": "First statement", "url": "https://one.example/a", "host": "one.example"}, {"text": "Second statement", "url": "https://two.example/b", "host": "two.example"}], "caveat": "Heuristic only."}]},
         ]
         p.evaluate("localStorage.setItem('draft:1', 'unfinished draft')")
         p.reload()
         p.locator("#chats button").first.wait_for()
         self.assertEqual(p.locator("#messages article.assistant div").last.inner_text(), "56")
+        comparison_panel = p.locator("details.comparison-panel")
+        comparison_panel.locator("summary").click()
+        self.assertIn("Possible context difference", comparison_panel.inner_text())
+        self.assertIn("First statement", comparison_panel.inner_text())
         self.assertEqual(p.locator("#input").input_value(), "unfinished draft")
         self.assertTrue(p.locator("#form button").is_enabled())
         self.assertFalse(self.errors)
