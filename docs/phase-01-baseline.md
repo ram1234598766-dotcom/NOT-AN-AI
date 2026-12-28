@@ -3,7 +3,7 @@
 Date: 2026-12-28
 
 ## Scope
-Inspected repository root, README.md and beginning of agent.py on main. This is a preliminary audit, not a complete security or runtime review.
+Inspected repository root, README.md and beginning of agent.py on main. This is a repository baseline audit, not a complete security or runtime review.
 
 ## Observed structure
 - agent.py: HTTP server, SQLite initialization, history search, Wikipedia research and imports for feature handlers.
@@ -30,9 +30,9 @@ Inspected repository root, README.md and beginning of agent.py on main. This is 
 - [x] Add browser interaction smoke tests.
 - [x] Define typed response and tool contracts.
 - [x] Extract database initialization with migration tests.
-- [x] Add configuration validation and structured errors (implementation and regression tests added; latest CI pending).
-- [x] Verify existing database migration and rollback behavior (regression tests added; CI pending).
-- [ ] Document reproducible test and release commands.
+- [x] Add configuration validation and structured errors (implementation and regression tests verified in CI).
+- [x] Verify existing database migration and rollback behavior (regression tests verified in CI).
+- [x] Document reproducible test and release commands.
 
 ## Validation
 No local checkout or test execution was performed in this audit. Run:
@@ -49,7 +49,7 @@ Browser tests require a real browser runtime and a temporary database.
 - Added a four-thread SQLite initialization regression test.
 - Existing HTTP API and tool handler signatures retained.
 
-## Remaining validation
+## Earlier validation
 - Latest Python, browser syntax and browser interaction CI passed on commit a50884f.
 - Mocked browser interaction tests passed; live backend/browser integration coverage is being added.
 - The registry is a static internal registry, not a third-party plugin loader.
@@ -77,18 +77,24 @@ The first browser interaction run exposed a strict locator error: the mock retur
 
 ## Live backend integration
 
-Added a Chromium test that starts the actual Python HTTP server with an isolated temporary SQLite database, submits an offline calculation, reloads the page and verifies that the response persists. Unlike the earlier smoke tests, this test does not mock the API. CI validation is pending for the new test.
+Added a Chromium test that starts the actual Python HTTP server with an isolated temporary SQLite database, submits an offline calculation, reloads the page and verifies that the response persists. Unlike the earlier smoke tests, this test does not mock the API. Verified in CI on commit 166f332.
 
 ## Server configuration validation
 
 - The HTTP port is now validated before opening the database or starting the server.
 - Valid ports are 0 through 65535; 0 requests an operating-system-selected port.
-- Regression tests cover boundary values and invalid inputs. CI confirmation is pending.
+- Regression tests cover boundary values and invalid inputs. Verified in CI on commit 166f332.
 
 ## Atomic migration rollback
 
-Schema initialization now acquires a write transaction when needed and uses a savepoint for nested caller transactions. Added regression tests for failed legacy imports, schema/version rollback and caller-controlled rollback. The new tests require CI confirmation before this milestone is considered verified.
+Schema initialization now acquires a write transaction when needed and uses a savepoint for nested caller transactions. Added regression tests for failed legacy imports, schema/version rollback and caller-controlled rollback. Verified in CI on commit 166f332.
 
 ## Structured HTTP errors
 
-API validation and routing errors now include a stable `code` alongside the existing human-readable `error` field. Regression tests verify status codes and backward-compatible messages. The new changes await CI verification.
+API validation and routing errors now include a stable `code` alongside the existing human-readable `error` field. Regression tests verify status codes and backward-compatible messages. Verified in CI on commit 166f332.
+
+## Current verification and remaining Phase 1 work
+
+Commit 166f332 passed all three GitHub Actions workflows: Python checks, Browser JavaScript syntax and Browser interactions. The latter includes mocked interface tests and a real HTTP server backed by an isolated temporary SQLite database.
+
+Reproducible release verification commands are documented in README.md. The baseline checklist is complete, but Phase 1 remains open against the roadmap definition of completion: existing command compatibility, clean installation, and continued database usability need broader release-level verification. No complete security review has been performed.
