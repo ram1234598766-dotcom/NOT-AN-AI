@@ -1,0 +1,34 @@
+import json,tempfile,threading,unittest,urllib.request
+from pathlib import Path
+from unittest.mock import patch
+import agent
+class ApiTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.patch=patch.object(agent,'DB',Path(self.tmp.name)/'test.db');self.patch.start()
+  with agent.db():pass
+  self.server=agent.ThreadingHTTPServer(('127.0.0.1',0),agent.Handler)
+  self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
+  self.base='http://127.0.0.1:'+str(self.server.server_port)
+ def tearDown(self):
+  self.server.shutdown();self.server.server_close();self.thread.join();self.patch.stop();self.tmp.cleanup()
+ def call(self,path,data=None):
+  req=urllib.request.Request(self.base+path,data=json.dumps(data).encode() if data is not None else None,headers={'Content-Type':'application/json'})
+  with urllib.request.urlopen(req,timeout=5) as r:return json.load(r)
+ def test_ui(self):
+  with urllib.request.urlopen(self.base,timeout=5) as r:self.assertIn(b'NOT-AN-AI',r.read())
+ def test_conversation_isolation_and_persistence(self):
+  cid=self.call('/api/conversations',{})['id']
+  self.assertEqual(self.call('/api/ask',{'q':'2+3*4','conversation':cid})['answer'],'14')
+  self.assertEqual(self.call('/api/history'),[])
+  rows=self.call('/api/history?conversation='+str(cid))
+  self.assertEqual([r['content'] for r in rows],['2+3*4','14'])
+  self.assertEqual(rows[1]['mode'],'local calculator')
+  self.assertEqual(self.call('/api/conversations')[0]['title'],'2+3*4')
+ def test_migration(self):
+  self.server.shutdown()
+  Path(agent.DB).unlink(missing_ok=True)
+  with agent.db() as c:
+   c.execute('DELETE FROM chat_messages');c.execute('DELETE FROM conversations');c.execute('INSERT INTO messages VALUES (?,?)',('user','legacy'))
+  with agent.db() as c:self.assertEqual(c.execute('SELECT content FROM chat_messages').fetchall(),[('legacy',)])
+  with agent.db() as c:self.assertEqual(c.execute('SELECT count(*) FROM chat_messages').fetchone()[0],1)
+if __name__=='__main__':unittest.main()
