@@ -218,6 +218,22 @@ class BrowserResearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             queries("  ")
 
+    def test_source_category_uses_exact_domain_suffix_boundaries(self):
+        cases = {
+            "https://www.gov.in/page": "government-domain",
+            "https://data.nic.in/": "government-domain",
+            "https://dept.example.gov/report": "government-domain",
+            "https://university.ac.in/course": "academic-domain",
+            "https://school.edu/resource": "academic-domain",
+            "https://example.gov.com/": "general",
+            "https://fakegov.com/": "general",
+            "https://example.com/": "general",
+            "not a url": "general",
+        }
+        for url, expected in cases.items():
+            with self.subTest(url=url):
+                self.assertEqual(browser_research.source_category(url), expected)
+
     def test_source_urls_reject_credentials_and_relative_links(self):
         self.assertEqual(source_url("https://user@example.com/path"), "")
         self.assertEqual(source_url("/search?q=gravity"), "")
