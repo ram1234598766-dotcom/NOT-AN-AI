@@ -224,7 +224,7 @@ def explicit_citation_trail(source, sources):
         matched = matched_candidates[0] if matched_candidates else None
         matched_domains = sorted({
             safe_source_host(item.get("url", ""))
-            for item in matched_candidates if item.get("url")
+            for item in matched_candidates if safe_source_host(item.get("url", ""))
         })
         references.append({
             "url": safe_url,
