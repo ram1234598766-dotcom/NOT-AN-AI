@@ -123,3 +123,8 @@ python restore.py backups/agent-backup.sqlite3
 ```
 
 The restore utility checks SQLite integrity, required application tables, and schema compatibility. It builds a temporary replacement in the destination directory and only replaces the configured database after the restored copy passes validation. Invalid backups leave the existing database untouched. The operation is local and does not upload database contents.
+
+
+## HTTP request validation
+
+Incoming POST bodies are parsed by `http_validation.py`. The parser rejects unsupported transfer encodings, missing or malformed content lengths, empty/incomplete bodies, oversized requests, invalid JSON, and non-object JSON values. The configured byte limit is checked before reading the body. Errors preserve stable API error codes and HTTP statuses.
