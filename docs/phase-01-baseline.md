@@ -107,3 +107,13 @@ Reproducible release verification commands are documented in README.md. The base
 - Added `test_config.py` for defaults, environment overrides and invalid values.
 - README documents supported settings and lifecycle behavior.
 - These latest commits have not yet returned GitHub Actions results; do not treat this work as CI-verified until all workflows pass on the exact commit.
+
+
+## Managed SQLite connections
+
+- Added `storage.py` as the shared SQLite connection lifecycle boundary.
+- Connections apply WAL and foreign-key settings and run versioned schema initialization.
+- Context exit commits successful work, rolls back failed work and always closes the connection.
+- `agent.py` now uses this boundary for request and research database access.
+- Added `test_storage.py` for close, persistence and rollback behavior.
+- CI status for the newest changes must be checked before calling this verified.
