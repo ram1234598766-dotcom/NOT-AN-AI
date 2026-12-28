@@ -105,3 +105,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Saved research library now supports selecting visible search results and applying bulk read/unread status updates. The API validates unique source IDs and applies each batch in one SQLite transaction; failed batches do not partially update progress.
 
 - Saved-source browsing includes a tag filter populated from the current local library. Filtering composes with text search, and bulk selection applies only to currently visible results. Saved-source API responses also include collection membership names, retrieved in one grouped query rather than per-row lookups.
+
+
+- Saved-source library adds a collection-membership filter and explicit sorting by newest, oldest, title, or most recently read. Collection and tag filters compose with text search; bulk selection remains scoped to visible rows, and sorting reorders existing DOM nodes without reloading or mutating saved records.
