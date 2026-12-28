@@ -86,6 +86,7 @@ def summarize(results, question):
         url = result.get("url", "")
         try:
             host = (urlsplit(url).hostname or "").casefold().rstrip(".")
+            host = host[4:] if host.startswith("www.") else host
         except ValueError:
             host = ""
         if not host:
