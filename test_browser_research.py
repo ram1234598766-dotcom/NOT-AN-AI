@@ -213,6 +213,16 @@ class BrowserResearchTests(unittest.TestCase):
     def test_query_whitespace(self):
         self.assertEqual(queries("  gravity   force ", 1), ["gravity force"])
 
+    def test_queries_expand_by_question_intent(self):
+        self.assertEqual(queries("compare solar and wind energy", 3), [
+            "compare solar and wind energy",
+            "compare solar and wind energy official sources",
+            "compare solar and wind energy comparison key differences",
+        ])
+        self.assertIn("latest updates", queries("latest space mission news", 3)[2])
+        self.assertIn("step by step", queries("how photosynthesis works", 3)[2])
+        self.assertIn("causes and reasons", queries("why seasons change", 3)[2])
+        self.assertEqual(queries("  explain gravity  ", 1), ["explain gravity"])
     def test_queries(self):
         self.assertEqual(len(queries("gravity", 3)), 3)
         with self.assertRaises(ValueError):
