@@ -127,3 +127,12 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Added browser regression coverage for 320px page-level horizontal overflow and keyboard focus visibility in forced-colors mode.
 - The research toolbar intentionally remains horizontally scrollable; this is contained within the toolbar and is not page-level overflow.
 - Verification is pending on the commit containing these changes. The 320px check does not certify all viewport sizes, and forced-colors emulation does not replace a manual Windows High Contrast walkthrough.
+
+
+## Request failure recovery — 28 December 2026
+
+- Failed requests preserve the submitted text in the composer.
+- A dedicated retry action resubmits the original text and restores the offline-only selection captured at submission time.
+- Retry is hidden on a new submission and after success; the user can instead edit the preserved draft and submit a new request.
+- Added a browser regression test that injects one temporary 503 response, retries, and verifies identical request text/mode and cleared busy state.
+- Verification is pending for the final commit containing this workflow.
