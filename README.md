@@ -250,3 +250,7 @@ Conversation history now shows a helpful empty state when there are no conversat
 ## Conversation draft protection
 
 Composer text is saved locally to the current conversation when switching conversations, then that conversation's saved draft is restored when returning. A successful request clears that conversation's saved draft; a failed request keeps the text available for retry or editing. Drafts remain in this browser's local storage and are not synchronized.
+
+### Citation reference context
+
+When a research excerpt visibly contains an HTTPS URL or DOI, the citation trail also shows a short, bounded sentence context copied from that same excerpt. Long sentences are clipped to a maximum of 280 characters while keeping the citation visible. This helps readers understand how the excerpt presents the reference; it does not verify the cited work, establish that it supports the surrounding claim, or show that the source author consulted it. Context is not fetched from the linked destination.
