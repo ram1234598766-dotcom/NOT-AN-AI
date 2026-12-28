@@ -121,7 +121,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 route.fulfill(status=503, json={"error": "temporary_unavailable", "message": "The local service is temporarily unavailable."})
                 return
             if request.post_data_json.get("q", "").startswith("/research"):
-                data = {"answer": "Research summary", "sources": [{"title": "Zebra encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel.", "provenance": {"query": "example topic", "retrieved_at": "2026-12-28T12:00:00+00:00", "published_at": "2026-10-12", "snippet_origin": "page", "source_category": "academic-domain"}}, {"title": "Alpha research notes", "url": "https://docs.example.org/research", "text": "A second useful excerpt."}, {"title": "Middle archive", "url": "https://archive.example.net/topic", "text": "An archived source excerpt."}], "mode": "Wikipedia research"}
+                data = {"answer": "Research summary", "sources": [{"title": "Zebra encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel.", "provenance": {"query": "example topic", "retrieved_at": "2026-12-28T12:00:00+00:00", "published_at": "2026-10-12", "snippet_origin": "page", "source_category": "academic-domain"}, "evidence_signal": {"claim_type": "explanatory-or-supporting-detail", "classification_basis": "A causal connector was detected; this is not verification.", "note": "Language-pattern classification only; it does not establish truth.", "publication_date_assessment": "older-than-one-year"}}, {"title": "Alpha research notes", "url": "https://docs.example.org/research", "text": "A second useful excerpt."}, {"title": "Middle archive", "url": "https://archive.example.net/topic", "text": "An archived source excerpt."}], "mode": "Wikipedia research"}
             else:
                 data = {"answer": "Local result", "sources": [], "mode": "offline"}
         elif "/api/conversations" in url:
@@ -206,6 +206,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(panel.locator("a").all_inner_texts(), ["Zebra encyclopedia entry", "Alpha research notes", "Middle archive"])
         self.assertEqual(panel.locator(".source-host").first.inner_text().lower(), "en.wikipedia.org")
         self.assertIn("concise source excerpt", panel.locator("p").first.inner_text())
+        self.assertIn("language signal: explanatory or supporting detail", panel.locator(".source-evidence-label").first.inner_text().lower())
+        self.assertIn("does not establish truth", panel.locator(".source-evidence-note").first.inner_text())
+        self.assertIn("publication date: older than one year", panel.locator(".source-date-signal").first.inner_text().lower())
         self.assertEqual(panel.locator("a").first.get_attribute("target"), "_blank")
         self.assertEqual(panel.locator("a").first.get_attribute("rel"), "noopener noreferrer")
         panel.locator(".source-filter").fill("docs.example.org")
