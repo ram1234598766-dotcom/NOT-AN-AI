@@ -158,13 +158,28 @@ class ApiTests(unittest.TestCase):
    for q in ('/offline /web test','/offline /plan test','/offline /research test','/offline 2+3'):
     result=self.call('/api/ask',{'q':q})
     self.assertTrue(result['answer'])
+ def test_claim_comparisons_persist_in_conversation_history(self):
+  comparison={'type':'possible-contextual-difference','signal':'opposing terms','context_signals':{'first':['2022'],'second':['2025'],'shared':[],'first_only':['2022'],'second_only':['2025'],'differs':True},'comparison_signals':{'shared_topic_terms':['example'],'different_hosts':['one.example','two.example']},'statements':[{'text':'First statement','url':'https://one.example/a','host':'one.example'},{'text':'Second statement','url':'https://two.example/b','host':'two.example'}],'caveat':'Heuristic only.'}
+  created=self.call('/api/conversations',{})
+  cid=created['id']
+  result={'answer':'Comparison summary','sources':[],'possible_disagreements':[comparison],'mode':'Research'}
+  with patch.object(agent,'answer',return_value=result):
+   response=self.call('/api/ask',{'q':'compare these claims','conversation':cid})
+  self.assertEqual(response['possible_disagreements'],[comparison])
+  history=self.call('/api/history?conversation='+str(cid))
+  self.assertEqual(history[-1]['comparisons'],[comparison])
+  self.assertEqual(history[-1]['sources'],[])
+  self.assertEqual(history[0]['comparisons'],[])
+
  def test_migration(self):
   self.server.shutdown()
   Path(agent.DB).unlink(missing_ok=True)
   with agent.db() as c:
    c.execute('DELETE FROM chat_messages');c.execute('DELETE FROM conversations');c.execute('INSERT INTO messages VALUES (?,?)',('user','legacy'))
   with agent.db() as c:self.assertEqual(c.execute('SELECT content FROM chat_messages').fetchall(),[('legacy',)])
-  with agent.db() as c:self.assertEqual(c.execute('SELECT count(*) FROM chat_messages').fetchone()[0],1)
+  with agent.db() as c:
+   self.assertEqual(c.execute('SELECT count(*) FROM chat_messages').fetchone()[0],1)
+   self.assertIn('comparisons',{row[1] for row in c.execute('PRAGMA table_info(chat_messages)')})
  def test_health_endpoint_reports_database_readiness(self):
   self.assertEqual(self.call('/api/health'),{'ok':True,'service':'not-an-ai','database':'ok'})
   self.assertEqual(self.call('/api/v1/health'),{'ok':True,'service':'not-an-ai','database':'ok'})
