@@ -290,7 +290,7 @@ class BrowserResearchTests(unittest.TestCase):
             {"url": "https://research.edu/paper", "snippet": sentence},
         ]
         result = summarize(rows, "quantum computing")
-        self.assertIn("seen on 2 distinct domains", result)
+        self.assertIn("identical excerpt found on 2 distinct domains", result)
         self.assertIn("https://example.com/a", result)
         self.assertIn("https://research.edu/paper", result)
 
@@ -301,7 +301,7 @@ class BrowserResearchTests(unittest.TestCase):
             {"url": "https://example.com/b", "snippet": sentence},
         ]
         result = summarize(rows, "quantum computing")
-        self.assertNotIn("seen on 2 distinct domains", result)
+        self.assertNotIn("identical excerpt found on 2 distinct domains", result)
 
     def test_same_domain_does_not_count_as_independent_corroboration(self):
         sentence = "Quantum computing uses quantum mechanical principles."
@@ -310,7 +310,7 @@ class BrowserResearchTests(unittest.TestCase):
             {"url": "https://www.example.com/b", "snippet": sentence},
         ]
         result = summarize(rows, "quantum computing")
-        self.assertNotIn("seen on 2 distinct domains", result)
+        self.assertNotIn("identical excerpt found on 2 distinct domains", result)
 
     def test_possible_disagreement_flags_opposing_direction_terms(self):
         rows = [
