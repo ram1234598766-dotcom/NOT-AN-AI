@@ -24,6 +24,10 @@ CONFIG=load_config()
 DB=CONFIG.database_path
 def db():
  return open_database(DB,timeout=10)
+
+def _saved_source_tags(connection, source_id):
+ return [row[0] for row in connection.execute('SELECT tag FROM saved_source_tags WHERE source_id=? ORDER BY tag COLLATE NOCASE',(source_id,)).fetchall()]
+
 def search_history(c,q):
  q=q.strip()
  if not q or len(q)>100: raise ValueError('Enter 1 to 100 search characters')
@@ -162,7 +166,7 @@ class Handler(BaseHTTPRequestHandler):
    return self.json(results)
   elif route=='/api/saved-sources':
    with db() as c:rows=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
-   return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at} for i,t,u,e,created,note,read_at in rows])
+   return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i)} for i,t,u,e,created,note,read_at in rows])
   elif route=='/api/collections':
    with db() as c:
     rows=c.execute('SELECT id,name,description,created,updated FROM research_collections ORDER BY updated DESC,id DESC').fetchall()
@@ -172,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
        FROM collection_sources cs JOIN saved_sources s ON s.id=cs.source_id
        WHERE cs.collection_id=? ORDER BY cs.added DESC,s.id DESC''',(collection_id,)).fetchall()
      collections.append({'id':collection_id,'name':name,'description':description,'created':created,'updated':updated,
-       'sources':[{'id':i,'title':t,'url':u,'text':e,'created':created_at,'note':note,'read_at':read_at}
+       'sources':[{'id':i,'title':t,'url':u,'text':e,'created':created_at,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i)}
         for i,t,u,e,created_at,note,read_at in sources]})
    return self.json(collections)
   elif route=='/api/history':
@@ -209,14 +213,25 @@ class Handler(BaseHTTPRequestHandler):
      source_id=data.get('id')
      note=data.get('note','')
      read=data.get('read',False)
+     tags=data.get('tags')
      if type(source_id) is not int or source_id<1:raise ValueError('Invalid saved source ID')
      if not isinstance(note,str) or len(note)>4000:raise ValueError('Reading notes must be up to 4,000 characters')
      if type(read) is not bool:raise ValueError('Read status must be true or false')
+     if tags is not None:
+      if not isinstance(tags,list) or len(tags)>12 or any(not isinstance(tag,str) or not tag.strip() or len(tag.strip())>32 for tag in tags):raise ValueError('Use up to 12 non-empty tags, each no longer than 32 characters')
+      normalized=[];seen=set()
+      for tag in tags:
+       value=' '.join(tag.strip().split()).casefold()
+       if value not in seen:normalized.append(value);seen.add(value)
      with db() as c:
       cursor=c.execute('UPDATE saved_sources SET note=?,read_at=? WHERE id=?',(note,time.time() if read else None,source_id))
       if cursor.rowcount!=1:return self.error('saved_source_not_found','Saved source not found',404)
+      if tags is not None:
+       c.execute('DELETE FROM saved_source_tags WHERE source_id=?',(source_id,))
+       c.executemany('INSERT INTO saved_source_tags(source_id,tag) VALUES(?,?)',[(source_id,tag) for tag in normalized])
       row=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources WHERE id=?',(source_id,)).fetchone()
-     return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6]}})
+      source_tags=_saved_source_tags(c,source_id)
+     return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6],'tags':source_tags}})
     if action!='save':raise ValueError('Unsupported saved source action')
     title=data.get('title','Untitled source')
     url=data.get('url','')
@@ -230,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
     with db() as c:
      c.execute('INSERT INTO saved_sources(title,url,excerpt,created) VALUES(?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt',(title.strip(),parsed.geturl(),excerpt,time.time()))
      row=c.execute('SELECT id,title,url,excerpt,created,note,read_at FROM saved_sources WHERE url=?',(parsed.geturl(),)).fetchone()
-    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6]}})
+    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4],'note':row[5],'read_at':row[6],'tags':_saved_source_tags(c,row[0])}})
    if path=='/api/collections':
     action=data.get('action','create')
     if action=='create':
