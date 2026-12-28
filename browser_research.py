@@ -189,7 +189,12 @@ async def _research_async(question, limit=3, read_pages=False):
         browser = await p.chromium.launch(channel="chrome", headless=False)
         try:
             context = await browser.new_context(service_workers="block")
-            batches = await asyncio.gather(*(search_tab(context, q) for q in queries(question, limit)))
+            batches = await asyncio.gather(
+                *(search_tab(context, q) for q in queries(question, limit)),
+                return_exceptions=True,
+            )
+            # One failed tab must not discard successful independent searches.
+            batches = [batch for batch in batches if isinstance(batch, list)]
             results = merge_results(batches)
             if read_pages:
                 await read_sources(context, results)
