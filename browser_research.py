@@ -5,6 +5,11 @@ from urllib.parse import quote, urlsplit, parse_qs, urljoin
 import re
 import ipaddress
 import socket
+import threading
+
+# A local HTTP server may receive concurrent requests. Never open multiple
+# visible Chrome windows for simultaneous automatic research calls.
+_RESEARCH_LOCK = threading.Lock()
 
 def safe_host(url):
     try:
@@ -75,7 +80,7 @@ def read_sources(browser, results, max_pages=3):
         finally:
             page.close()
 
-def research(question, limit=3, read_pages=False):
+def _research(question, limit=3, read_pages=False):
     from playwright.sync_api import sync_playwright
     results, seen = [], set()
     with sync_playwright() as p:
@@ -103,6 +108,16 @@ def research(question, limit=3, read_pages=False):
         finally:
             browser.close()
     return results
+
+def research(question, limit=3, read_pages=False):
+    """Validate first and allow at most one visible Chrome session per process."""
+    queries(question, limit)
+    if not _RESEARCH_LOCK.acquire(blocking=False):
+        raise RuntimeError("Chrome research is already running")
+    try:
+        return _research(question, limit, read_pages)
+    finally:
+        _RESEARCH_LOCK.release()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
