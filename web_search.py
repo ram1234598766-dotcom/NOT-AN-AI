@@ -93,10 +93,16 @@ def search(query, providers=None):
     return results[:8], errors
 
 def report(query):
-    results, errors = search(query, ['google','duckduckgo'])
+    query = ' '.join(query.split())
+    if not query or len(query)>300:
+        raise ValueError('Enter a web search of 1 to 300 characters')
+    google_url = 'https://www.google.com/search?' + urllib.parse.urlencode({'q':query})
+    link = {'title':'Open this search on Google','url':google_url,'text':'Opens Google in a new browser tab. Google has not been queried by this link yet.'}
+    results, errors = search(query, ['duckduckgo'])
     if not results:
-        return {'answer':'No web results retrieved. '+ '; '.join(errors),'sources':[],'mode':'Web search'}
-    lines = ['Search results for: '+query, 'These are search snippets, not independently verified facts.']
+        detail = '; '.join(errors) if errors else 'No results returned.'
+        return {'answer':'Automatic search unavailable: '+detail+'\\nOpen the Google search link below to search manually.','sources':[link],'mode':'Web search'}
+    lines = ['Search results for: '+query, 'These are search snippets, not independently verified facts. Use the Google link to open the same search in your browser.']
     for i, item in enumerate(results,1):
-        lines.append(str(i)+'. '+item['title']+'\n'+item['text']+'\n'+item['url'])
-    return {'answer':'\n\n'.join(lines),'sources':results,'mode':'Web search'}
+        lines.append(str(i)+'. '+item['title']+'\\n'+item['text']+'\\n'+item['url'])
+    return {'answer':'\\n\\n'.join(lines),'sources':[link]+results,'mode':'Web search'}
