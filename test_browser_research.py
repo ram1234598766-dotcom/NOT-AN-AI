@@ -289,6 +289,18 @@ class BrowserResearchTests(unittest.TestCase):
         rows[0]["snippet"] = "Quantum computing uses quantum mechanical principles."
         self.assertIn("Quantum computing", summarize(rows, "quantum computing"))
 
+    def test_long_question_requires_proportional_topic_coverage(self):
+        question = "quantum computing algorithms applications error correction hardware simulation chemistry optimization"
+        rows = [{
+            "url": "https://weak.example/page",
+            "snippet": "Quantum computing is a broad field with many interesting ideas and applications in modern science."
+        }]
+        self.assertEqual(summarize(rows, question), browser_research.NO_EVIDENCE)
+        rows[0]["snippet"] = (
+            "Quantum computing algorithms use error correction and hardware simulation "
+            "to study applications in chemistry and optimization."
+        )
+        self.assertNotEqual(summarize(rows, question), browser_research.NO_EVIDENCE)
     def test_summary_prefers_informative_excerpts_when_topic_overlap_ties(self):
         rows = [
             {"url": "https://brief.example/a",
