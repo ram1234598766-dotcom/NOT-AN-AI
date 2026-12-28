@@ -94,6 +94,9 @@ async def read_sources(browser, results, max_pages=3):
             page = await browser.new_page()
             await page.route("**/*", route_request)
             await page.goto(result["url"], wait_until="domcontentloaded", timeout=15000)
+            # A verification page is not evidence from the destination.
+            if await has_challenge(page):
+                return
             text = await page.locator("body").inner_text(timeout=5000)
             if text.strip():
                 result["snippet"] = text[:12000]
