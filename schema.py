@@ -1,7 +1,7 @@
 """Versioned, backward-compatible SQLite schema initialization."""
 import time
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def initialize(connection):
@@ -51,6 +51,14 @@ def initialize(connection):
             connection.execute("PRAGMA user_version=3")
         if version < 4:
             connection.execute("PRAGMA user_version=4")
+        connection.execute("""CREATE TABLE IF NOT EXISTS saved_source_tags(
+            source_id INTEGER NOT NULL REFERENCES saved_sources(id) ON DELETE CASCADE,
+            tag TEXT NOT NULL COLLATE NOCASE,
+            PRIMARY KEY(source_id,tag)
+        )""")
+        connection.execute("CREATE INDEX IF NOT EXISTS idx_saved_source_tags_tag ON saved_source_tags(tag)")
+        if version < 5:
+            connection.execute("PRAGMA user_version=5")
         connection.execute("RELEASE SAVEPOINT schema_init")
         if owned:
             connection.commit()
