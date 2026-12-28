@@ -60,6 +60,7 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Made Research the primary toolbar action without removing commands.
 - Improved mobile wrapping, sidebar overlay, horizontal tool scrolling and touch sizing.
 - Added skip navigation, focus rings and reduced-motion support.
+- Added a searchable keyboard command palette (Ctrl+K / Cmd+K) with command selection and Escape dismissal.
 - Preserved command semantics, content, limits, local storage and API behavior.
 
 ### Structural refactors
