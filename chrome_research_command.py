@@ -87,12 +87,19 @@ def original_record_locator_hint(title, url, text):
 
 
 
-def citation_target_match(reference_url, identifier, sources):
-    """Match an explicit identifier/URL against current results without topic inference."""
+def citation_target_match(reference_url, identifier, sources, exclude_url=""):
+    """Match an explicit identifier/URL against other current results only."""
     target_key = source_key(reference_url) if reference_url else None
+    excluded_key = source_key(exclude_url) if exclude_url else None
     normalized_identifier = (identifier or "").casefold().strip()
     for candidate in sources:
         candidate_url = candidate.get("url", "")
+        if excluded_key and candidate_url:
+            try:
+                if source_key(candidate_url) == excluded_key:
+                    continue
+            except ValueError:
+                pass
         if target_key and candidate_url:
             try:
                 if source_key(candidate_url) == target_key:
@@ -189,7 +196,7 @@ def explicit_citation_trail(source, sources):
         if not key or key in seen or key == source_key(source.get("url", "")):
             continue
         seen.add(key)
-        matched = citation_target_match(safe_url, "", sources)
+        matched = citation_target_match(safe_url, "", sources, source.get("url", ""))
         references.append({
             "url": safe_url,
             "reference_context": citation_reference_context(
@@ -208,7 +215,7 @@ def explicit_citation_trail(source, sources):
         if key in seen:
             continue
         seen.add(key)
-        matched = citation_target_match(safe_url, identifier, sources)
+        matched = citation_target_match(safe_url, identifier, sources, source.get("url", ""))
         references.append({
             "url": safe_url,
             "reference_context": citation_reference_context(
