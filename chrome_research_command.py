@@ -204,6 +204,15 @@ def run(question, search=None):
     disagreements = browser_research.possible_disagreements(
         [{"url": source["url"], "snippet": source["text"]} for source in sources], question)
     signals = source_signals(sources, question)
+    for source, signal in zip(sources, signals):
+        source["evidence_signal"] = {
+            "claim_type": signal["claim_type"],
+            "classification_basis": signal["classification_basis"],
+            "note": signal["claim_type_note"],
+            "publication_date_assessment": signal["publication_date_assessment"],
+            "publication_date_note": signal["publication_date_note"],
+            "excerpt_assessment": signal["excerpt_assessment"],
+        }
     distinct_hosts = set()
     category_counts = {}
     for source in sources:
