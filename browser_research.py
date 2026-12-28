@@ -16,8 +16,26 @@ def source_url(raw):
 
 def summarize(results, question):
     words = set(re.findall(r"\w+", question.casefold()))
-    ranked = sorted((r for r in results if r.get("snippet")), key=lambda r: -len(words & set(re.findall(r"\w+", r["snippet"].casefold()))))
-    return "\n".join(f"{r['snippet']} [{i}] {r['url']}" for i, r in enumerate(ranked[:5], 1)) or "No readable search excerpts were found."
+    candidates = []
+    for r in results:
+        text = r.get("snippet", "")
+        for sentence in re.split(r"(?<=[.!?])\\s+", text):
+            sentence = " ".join(sentence.split())
+            if 25 <= len(sentence) <= 500:
+                score = len(words & set(re.findall(r"\\w+", sentence.casefold())))
+                if score:
+                    candidates.append((score, sentence, r["url"]))
+    candidates.sort(key=lambda x: -x[0])
+    seen = set()
+    output = []
+    for score, sentence, url in candidates:
+        if sentence.casefold() in seen:
+            continue
+        seen.add(sentence.casefold())
+        output.append(f"{sentence} [{len(output)+1}] {url}")
+        if len(output) == 5:
+            break
+    return "\\n".join(output) or "No relevant readable excerpts were found."
 
 def queries(question, limit=3):
     question = " ".join(question.split())[:300]
