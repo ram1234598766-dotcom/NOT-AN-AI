@@ -15,6 +15,39 @@ def source_key(url):
     return host, port if port not in (None, 443) else None, path, parsed.query
 
 
+
+def near_duplicate_domains(source, sources, threshold=0.85):
+    """Find other domains with strongly overlapping excerpt sentences.
+
+    This is a lexical similarity hint, not proof of copying or independence.
+    """
+    host = source_key(source["url"])[0]
+    own_sentences = [
+        browser_research.topic_terms(sentence)
+        for sentence in browser_research.re.split(
+            r"(?<=[.!?])\\s+", source.get("text", ""))
+    ]
+    own_sentences = [tokens for tokens in own_sentences if len(tokens) >= 6]
+    matches = set()
+    for other in sources:
+        other_host = source_key(other["url"])[0]
+        if not other_host or other_host == host:
+            continue
+        for sentence in browser_research.re.split(
+                r"(?<=[.!?])\\s+", other.get("text", "")):
+            tokens = browser_research.topic_terms(sentence)
+            if len(tokens) < 6:
+                continue
+            for own in own_sentences:
+                union = own | tokens
+                similarity = len(own & tokens) / len(union) if union else 0
+                if similarity >= threshold:
+                    matches.add(other_host)
+                    break
+            if other_host in matches:
+                break
+    return len(matches)
+
 def source_signals(sources, question):
     """Expose observable research signals; deliberately do not score trustworthiness."""
     terms = browser_research.topic_terms(question)
@@ -54,6 +87,8 @@ def source_signals(sources, question):
             ),
             "domain_hint": source.get("source_category", "general"),
             "matching_domains_in_results": len(matching_hosts),
+            "near_duplicate_excerpt_domains": near_duplicate_domains(source, sources),
+            "similarity_note": "Near-duplicate matches use token Jaccard similarity >= 0.85 across excerpts; this is a heuristic, not proof of copying or source independence.",
             "limitations": "Signals describe this search result, not source credibility or factual accuracy.",
         })
     return signals
