@@ -22,6 +22,24 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertTrue(result["evidence"])
         self.assertIn("not independently verified", result["mode"])
 
+    def test_source_signals_are_transparent_and_not_a_trust_score(self):
+        rows = [
+            {"title": "A", "url": "https://www.research.edu/a",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+            {"title": "B", "url": "https://research.edu/b",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+            {"title": "C", "url": "https://example.com/c",
+             "snippet": "Quantum computing uses quantum mechanical principles."},
+        ]
+        result = run("quantum computing", lambda *a, **k: rows)
+        self.assertEqual(len(result["source_signals"]), 3)
+        first = result["source_signals"][0]
+        self.assertEqual(first["domain_hint"], "academic-domain")
+        self.assertEqual(first["matched_topic_terms"], ["computing", "quantum"])
+        self.assertEqual(first["matching_domains_in_results"], 1)
+        self.assertIn("not source credibility", first["limitations"])
+        self.assertNotIn("trust_score", first)
+
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
             self.fail("Invalid input must not start Chrome")
