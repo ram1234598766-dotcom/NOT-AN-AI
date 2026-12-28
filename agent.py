@@ -1,6 +1,7 @@
 import argparse,json,logging,sqlite3,sys,time,urllib.parse,urllib.request
 from config import load_config
 from storage import open_database
+from http_validation import RequestValidationError,read_json_object
 from contracts import ToolRegistry
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
@@ -134,18 +135,10 @@ class Handler(BaseHTTPRequestHandler):
   if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
-   if self.headers.get('Transfer-Encoding'):
-    return self.error('unsupported_transfer_encoding','Transfer-Encoding is not supported',400)
-   raw_length=self.headers.get('Content-Length')
-   try:n=int(raw_length or '0')
-   except ValueError:return self.error('invalid_content_length','Invalid Content-Length',400)
-   if n<=0:return self.error('invalid_request','Request body is required',400)
-   if n>CONFIG.request_max_bytes:return self.error('request_too_large',f'Request body exceeds {CONFIG.request_max_bytes:,} bytes',413)
-   raw=self.rfile.read(n)
-   if len(raw)!=n:return self.error('incomplete_request','Request body was incomplete',400)
-   try:data=json.loads(raw)
-   except json.JSONDecodeError:return self.error('invalid_json','Request body must contain valid JSON',400)
-   if not isinstance(data,dict):raise ValueError('Expected a JSON object')
+   try:
+    data=read_json_object(self.rfile,self.headers,CONFIG.request_max_bytes)
+   except RequestValidationError as e:
+    return self.error(e.code,str(e),e.status)
    if path=='/api/update/apply':
     if self.headers.get('Origin')!='http://'+self.headers.get('Host',''):return self.error('browser_origin_required','Browser origin required',403)
     result=update_api.apply(data.get('sha'))
