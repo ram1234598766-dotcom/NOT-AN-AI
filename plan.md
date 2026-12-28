@@ -816,3 +816,10 @@ Before adding more individual commands, the highest-value next steps are:
 8. Implement permission-aware task execution.
 
 **My architectural decision:** retain the current Python and SQLite foundation and migrate incrementally rather than immediately replacing everything with React, FastAPI, or cloud services. The exact migration choices, timeline, and performance targets are proposed and should be validated against the repository and available hardware. This document began as a planning artifact. Implementation has since proceeded in the repository; see the dated implementation status near the top for verified progress and outstanding gates.
+
+### Phase 2 — request recovery implementation
+
+- [x] Preserve the user's draft when a request fails.
+- [x] Provide a direct retry action that restores the original offline-only mode.
+- [x] Add a browser regression test for transient request failure, retry, and busy-state reset.
+- [ ] Verify Python, browser syntax, and browser interaction workflows on the final request-recovery commit.
