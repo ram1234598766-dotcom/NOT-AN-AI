@@ -78,6 +78,12 @@ class ApiTests(unittest.TestCase):
  def test_health_endpoint_reports_database_readiness(self):
   self.assertEqual(self.call('/api/health'),{'ok':True,'service':'not-an-ai','database':'ok'})
   self.assertEqual(self.call('/api/v1/health'),{'ok':True,'service':'not-an-ai','database':'ok'})
+ def test_health_endpoint_sanitizes_database_failures(self):
+  with patch.object(agent,'db',side_effect=agent.sqlite3.OperationalError('private database path')):
+   req=urllib.request.Request(self.base+'/api/v1/health')
+   with self.assertRaises(urllib.error.HTTPError) as caught:urllib.request.urlopen(req,timeout=5)
+   self.assertEqual(caught.exception.code,503)
+   self.assertEqual(json.load(caught.exception),{'error':'Local database unavailable','code':'database_unavailable'})
  def test_versioned_api_aliases_preserve_existing_behavior(self):
   created=self.call('/api/v1/conversations',{})
   cid=created['id']
