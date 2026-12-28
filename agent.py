@@ -1,4 +1,4 @@
-import argparse,json,logging,sqlite3,time,urllib.parse,urllib.request
+import argparse,json,logging,sqlite3,sys,time,urllib.parse,urllib.request
 from config import load_config
 from schema import initialize
 from contracts import ToolRegistry
@@ -89,6 +89,10 @@ def answer(q):
   report['mode']='Wikipedia cache' if cached else 'Wikipedia research'
   return report
  except Exception:return {'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
+class JsonLogFormatter(logging.Formatter):
+ def format(self,record):
+  return json.dumps({'timestamp':self.formatTime(record,'%Y-%m-%dT%H:%M:%S'),'level':record.levelname,'logger':record.name,'message':record.getMessage()})
+
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,format,*args):
   logging.info('http %s - %s',self.address_string(),format%args)
@@ -180,7 +184,7 @@ def main():
  p=argparse.ArgumentParser()
  p.add_argument('--port',type=valid_port,default=CONFIG.port,help='local HTTP port (0 selects an available port)')
  args=p.parse_args()
- logging.basicConfig(level=getattr(logging,CONFIG.log_level),format='%(asctime)s %(levelname)s %(name)s %(message)s')
+ log_handler=logging.StreamHandler(sys.stderr)\n log_handler.setFormatter(JsonLogFormatter())\n logging.basicConfig(level=getattr(logging,CONFIG.log_level),handlers=[log_handler],force=True)
  with db():pass
  with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
   server.daemon_threads=False
