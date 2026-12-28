@@ -1,4 +1,5 @@
-import unittest
+import unittest,sqlite3
+from knowledge import handle as knowledge
 from engine import calculate,rank,respond
 from agent import answer
 from unittest.mock import patch
@@ -15,6 +16,13 @@ class Tests(unittest.TestCase):
    self.assertEqual(answer('/offline calculate 2+2')['answer'],'4')
  def test_empty_offline(self):
   with self.assertRaises(ValueError):answer('/offline ')
+ def test_knowledge(self):
+  with sqlite3.connect(':memory:') as c:
+   self.assertIn('Saved',knowledge(c,'/learn Physics\nGravity attracts objects.')['answer'])
+   self.assertIn('Gravity attracts',knowledge(c,'/find gravity')['answer'])
+   self.assertIn('Physics',knowledge(c,'/knowledge')['answer'])
+   self.assertIn('Deleted',knowledge(c,'/forget Physics')['answer'])
+   self.assertIn('No local',knowledge(c,'/find gravity')['answer'])
  def test_help(self):self.assertEqual(respond('hello')['sources'],[])
  def test_rank(self):
   p=[{'title':'Gravity','extract':'Gravity attracts objects. Light travels fast.','fullurl':'https://en.wikipedia.org/wiki/Gravity'}]
