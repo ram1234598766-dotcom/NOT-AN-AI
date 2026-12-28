@@ -236,6 +236,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_role("button", name="Add source").click()
         p.get_by_role("link", name="Zebra encyclopedia entry").wait_for()
         p.locator("#collectionSearch").fill("zebra")
+        p.get_by_text("1 of 1 sources match.").wait_for()
         self.assertTrue(p.locator("#collectionSources .saved-source").is_visible())
         p.locator("#collectionSearch").fill("no-match")
         self.assertFalse(p.locator("#collectionSources .saved-source").is_visible())
