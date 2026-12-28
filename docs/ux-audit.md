@@ -90,3 +90,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Collection detail now includes instant local filtering across source title, URL, notes, excerpts and tags, with a live match count. Filtering operates on the already-loaded collection and does not change membership or issue extra requests. The reader-close flow refreshes the saved-source list before reopening it so tag edits are reflected in the visible search index.
+
+
+- Collection detail supports selecting source cards and applying a tag addition or removal in one scoped operation. Selection count and action availability are exposed in the UI; the API validates collection membership, unique IDs, a 100-source batch ceiling, tag length and the per-source 12-tag limit before committing all changes atomically.
