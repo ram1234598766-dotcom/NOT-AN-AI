@@ -58,6 +58,44 @@ def research_report(passages):
  lines=['Relevant encyclopedia passages (not independently verified):']
  for p in unique:lines.append(p.get('title','Source')+': '+p['text'])
  return {'answer':'\n\n'.join(lines),'sources':unique}
+def _contract_result(result):
+ if result is None:return None
+ normalized=dict(result)
+ normalized['sources']=[
+  {key:str(source.get(key,'')) for key in ('title','url','text') if key in source}
+  for source in result.get('sources',[]) if isinstance(source,dict)
+ ]
+ return normalized
+
+def _wikipedia_tool(q):
+ sources,cached=research(q)
+ report=research_report(sources)
+ report['mode']='Wikipedia cache' if cached else 'Wikipedia research'
+ return report
+
+def _register_tool(registry,name,handler,network=False):
+ registry.register({'name':name,'handler':lambda q: _contract_result(handler(q)),'network':network})
+
+def _build_tool_registry():
+ registry=ToolRegistry()
+ _register_tool(registry,'document-export',export_handle)
+ _register_tool(registry,'document-tools',document_handle)
+ _register_tool(registry,'document-diagnostics',diagnostics_handle)
+ _register_tool(registry,'text-diff',diff_handle)
+ _register_tool(registry,'text-replace',replace_handle)
+ _register_tool(registry,'text-tools',text_handle)
+ _register_tool(registry,'calculator-and-help',respond)
+ def local_knowledge(q):
+  with db() as connection:return knowledge_handle(connection,q)
+ _register_tool(registry,'local-knowledge',local_knowledge)
+ _register_tool(registry,'web-search',web_report,True)
+ _register_tool(registry,'research-planner',plan_report,True)
+ _register_tool(registry,'wikipedia-research',_wikipedia_tool,True)
+ return registry
+
+TOOL_REGISTRY=_build_tool_registry()
+LOCAL_TOOL_ORDER=('document-export','document-tools','document-diagnostics','text-diff','text-replace','text-tools','calculator-and-help','local-knowledge')
+
 def answer(q):
  q=q.strip()
  offline=q.casefold()=='/offline' or q.casefold().startswith('/offline ')
@@ -71,19 +109,13 @@ def answer(q):
  if force_research:q=q[10:].strip()
  if not q:raise ValueError('Enter a research question')
  if offline and (force_research or force_web or force_plan):return {'answer':'Online research is disabled by /offline.','sources':[],'mode':'offline only'}
- if force_plan:return plan_report(q)
- if force_web:return web_report(q)
- with db() as c:
-  if force_research:result=None
-  elif q.casefold().startswith(('/learn ','/forget ','/find ')) or q.casefold()=='/knowledge':result=knowledge_handle(c,q)
-  else:result=export_handle(q) or document_handle(q) or diagnostics_handle(q) or diff_handle(q) or replace_handle(q) or text_handle(q) or respond(q) or knowledge_handle(c,q)
+ if force_plan:return TOOL_REGISTRY.run('research-planner',q,offline)
+ if force_web:return TOOL_REGISTRY.run('web-search',q,offline)
+ if force_research:return TOOL_REGISTRY.run('wikipedia-research',q,offline)
+ result=TOOL_REGISTRY.run_first(LOCAL_TOOL_ORDER,q,offline)
  if result is not None:return result
  if offline:return {'answer':'No local answer available. Rephrase or allow online research.','sources':[],'mode':'offline only'}
- try:
-  sources,cached=research(q)
-  report=research_report(sources)
-  report['mode']='Wikipedia cache' if cached else 'Wikipedia research'
-  return report
+ try:return TOOL_REGISTRY.run('wikipedia-research',q,offline)
  except Exception:return {'answer':'Internet lookup unavailable. Check your connection or retry later.','sources':[],'mode':'offline'}
 class JsonLogFormatter(logging.Formatter):
  def format(self,record):
