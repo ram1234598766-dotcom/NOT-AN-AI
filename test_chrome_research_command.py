@@ -18,7 +18,8 @@ class ChromeResearchCommandTests(unittest.TestCase):
         self.assertEqual(calls, [("quantum computing", {"limit": 3, "read_pages": False})])
         self.assertEqual(len(result["sources"]), 1)
         self.assertIn("https://example.com/a", result["answer"])
-        self.assertEqual(result["mode"], "explicit Chrome research")
+        self.assertTrue(result["evidence"])
+        self.assertIn("not independently verified", result["mode"])
 
     def test_invalid_questions_do_not_search(self):
         def search(*args, **kwargs):
@@ -31,6 +32,12 @@ class ChromeResearchCommandTests(unittest.TestCase):
         result = run("example", lambda *a, **k: [])
         self.assertEqual(result["sources"], [])
         self.assertIn("No relevant", result["answer"])
+        self.assertFalse(result["evidence"])
+
+    def test_irrelevant_sources_are_not_evidence(self):
+        result = run("quantum physics", lambda *a, **k: [{"title": "Other", "url": "https://example.com", "snippet": "A completely unrelated gardening article."}])
+        self.assertTrue(result["sources"])
+        self.assertFalse(result["evidence"])
 
     def test_source_limit(self):
         def search(*args, **kwargs):
