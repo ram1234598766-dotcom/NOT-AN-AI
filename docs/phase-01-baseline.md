@@ -26,10 +26,10 @@ Inspected repository root, README.md and beginning of agent.py on main. This is 
 ## Phase 1 backlog
 - [x] Save development roadmap.
 - [x] Inspect root inventory and server entry point.
-- [ ] Run full unit suite and record baseline.
-- [ ] Add browser interaction smoke tests.
-- [ ] Define typed response and tool contracts.
-- [ ] Extract database initialization with migration tests.
+- [x] Run full unit suite and record baseline (GitHub Actions).
+- [x] Add browser interaction smoke tests.
+- [x] Define typed response and tool contracts.
+- [x] Extract database initialization with migration tests.
 - [ ] Add configuration validation and structured errors.
 - [ ] Verify existing database migration and rollback behavior.
 - [ ] Document reproducible test and release commands.
@@ -50,8 +50,8 @@ Browser tests require a real browser runtime and a temporary database.
 - Existing HTTP API and tool handler signatures retained.
 
 ## Remaining validation
-- Confirm latest Python CI run passes before marking Phase 1 complete.
-- Real browser interaction tests remain pending; syntax checks are not interaction tests.
+- Latest Python, browser syntax and browser interaction CI passed on commit a50884f.
+- Mocked browser interaction tests passed; live backend/browser integration coverage is being added.
 - The registry is a static internal registry, not a third-party plugin loader.
 
 ## Browser interaction baseline
@@ -60,7 +60,7 @@ Browser tests require a real browser runtime and a temporary database.
 - Tests use a static HTTP server and mocked API responses; they do not verify backend/browser integration.
 - CI installs Playwright and Chromium separately from the standard-library Python workflow.
 - Verified previous Python and browser syntax checks passed on commit 008a219.
-- Browser interaction CI must pass before marking this item complete.
+- Browser interaction CI passed on commit a50884f.
 
 Local browser test commands:
 ```sh
@@ -73,4 +73,8 @@ python -m unittest -v test_browser
 
 ## Browser CI correction
 
-The first browser interaction run exposed a strict locator error: the mock returned two conversation buttons. Updated the locator to wait for the first button and registered cleanup immediately after starting Playwright and Chromium, so a setup failure cannot leave a running event loop. Added coverage for creating a conversation and inserting a toolbar command. The corrected run must pass before closing the browser-testing task.
+The first browser interaction run exposed a strict locator error: the mock returned two conversation buttons. Updated the locator to wait for the first button and registered cleanup immediately after starting Playwright and Chromium, so a setup failure cannot leave a running event loop. Added coverage for creating a conversation and inserting a toolbar command. The corrected run passed on commit a50884f.
+
+## Live backend integration
+
+Added a Chromium test that starts the actual Python HTTP server with an isolated temporary SQLite database, submits an offline calculation, reloads the page and verifies that the response persists. Unlike the earlier smoke tests, this test does not mock the API. CI validation is pending for the new test.
