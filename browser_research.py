@@ -39,10 +39,17 @@ def source_url(raw):
         if p.hostname in ("www.google.com", "google.com") and p.path == "/url":
             url = parse_qs(p.query).get("q", [""])[0]
             p = urlsplit(url)
-        if (p.scheme != "https" or p.username or p.password or not p.hostname
-                or p.port not in (None, 443) or p.hostname == "google.com"
-                or p.hostname.endswith(".google.com")):
+        host = p.hostname.casefold().rstrip(".") if p.hostname else ""
+        if (p.scheme != "https" or p.username or p.password or not host
+                or p.port not in (None, 443) or host == "google.com"
+                or host.endswith(".google.com") or host == "localhost"
+                or host.endswith((".localhost", ".local", ".internal"))):
             return ""
+        try:
+            if not ipaddress.ip_address(host).is_global:
+                return ""
+        except ValueError:
+            pass
         # Fragments identify sections, not independent sources.
         return urldefrag(url).url
     except (ValueError, UnicodeError):
