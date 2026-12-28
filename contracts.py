@@ -26,6 +26,14 @@ class ToolRegistry:
             raise ValueError('Tool name must be nonempty and unique')
         self._tools[spec['name']] = spec
 
+    def run_first(self, names: Sequence[str], request: str, offline: bool = False) -> Optional[Response]:
+        """Run handlers in order until one returns a result."""
+        for name in names:
+            result = self.run(name, request, offline)
+            if result is not None:
+                return result
+        return None
+
     def run(self, name: str, request: str, offline: bool = False) -> Optional[Response]:
         spec = self._tools[name]
         if offline and spec['network']:
