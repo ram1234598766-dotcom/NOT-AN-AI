@@ -10,6 +10,14 @@ class BrowserResearchTests(unittest.TestCase):
 
     def test_empty_summary(self):
         self.assertIn("No relevant", summarize([], "question"))
+    def test_invalid_limits(self):
+        for limit in (0, 6, True, 2.5):
+            with self.subTest(limit=limit), self.assertRaises(ValueError):
+                queries("gravity", limit)
+
+    def test_query_whitespace(self):
+        self.assertEqual(queries("  gravity   force ", 1), ["gravity force"])
+
     def test_queries(self):
         self.assertEqual(len(queries("gravity", 3)), 3)
         with self.assertRaises(ValueError):
