@@ -26,6 +26,9 @@ class ChromeResearchCommandTests(unittest.TestCase):
         signal = result["source_signals"][0]
         self.assertEqual(signal["claim_type"], "explanatory-or-supporting-detail")
         self.assertIn("does not establish truth", signal["claim_type_note"])
+        attached = result["sources"][0]["evidence_signal"]
+        self.assertEqual(attached["claim_type"], "explanatory-or-supporting-detail")
+        self.assertIn("not verification", attached["classification_basis"])
     def test_source_signals_include_publication_date_assessment(self):
         today = date.today()
         result = run("quantum computing", lambda *args, **kwargs: [{
