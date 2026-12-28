@@ -44,7 +44,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         elif "/api/ask" in url:
             self.asks.append(request.post_data_json)
             if request.post_data_json.get("q", "").startswith("/research"):
-                data = {"answer": "Research summary", "sources": [{"title": "Example encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel."}], "mode": "Wikipedia research"}
+                data = {"answer": "Research summary", "sources": [{"title": "Zebra encyclopedia entry", "url": "https://en.wikipedia.org/wiki/Example", "text": "A concise source excerpt for testing the evidence panel."}, {"title": "Alpha research notes", "url": "https://docs.example.org/research", "text": "A second useful excerpt."}, {"title": "Middle archive", "url": "https://archive.example.net/topic", "text": "An archived source excerpt."}], "mode": "Wikipedia research"}
             else:
                 data = {"answer": "Local result", "sources": [], "mode": "offline"}
         elif "/api/conversations" in url:
@@ -106,12 +106,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#form button").click()
         p.get_by_text("Research summary").wait_for()
         panel = p.locator("details.source-panel")
-        self.assertEqual(panel.locator("summary").inner_text(), "Sources (1)")
-        self.assertEqual(panel.locator("a").inner_text(), "Example encyclopedia entry")
-        self.assertEqual(panel.locator(".source-host").inner_text(), "en.wikipedia.org")
-        self.assertIn("concise source excerpt", panel.locator("p").inner_text())
-        self.assertEqual(panel.locator("a").get_attribute("target"), "_blank")
-        self.assertEqual(panel.locator("a").get_attribute("rel"), "noopener noreferrer")
+        self.assertEqual(panel.locator("summary").inner_text(), "Sources (3)")
+        self.assertEqual(panel.locator("a").all_inner_texts(), ["Zebra encyclopedia entry", "Alpha research notes", "Middle archive"])
+        self.assertEqual(panel.locator(".source-host").first.inner_text(), "en.wikipedia.org")
+        self.assertIn("concise source excerpt", panel.locator("p").first.inner_text())
+        self.assertEqual(panel.locator("a").first.get_attribute("target"), "_blank")
+        self.assertEqual(panel.locator("a").first.get_attribute("rel"), "noopener noreferrer")
+        panel.locator(".source-filter").fill("docs.example.org")
+        self.assertEqual(panel.locator("summary").inner_text(), "Sources (1 of 3)")
+        self.assertEqual(panel.locator("li:visible a").all_inner_texts(), ["Alpha research notes"])
+        panel.locator(".source-filter").fill("")
+        panel.locator(".source-sort").select_option("title")
+        self.assertEqual(panel.locator("li:visible a").all_inner_texts(), ["Alpha research notes", "Middle archive", "Zebra encyclopedia entry"])
+        panel.locator(".source-sort").select_option("domain")
+        self.assertEqual(panel.locator("li:visible .source-host").all_inner_texts(), ["archive.example.net", "docs.example.org", "en.wikipedia.org"])
         self.assertFalse(self.errors)
 
     def test_mobile_conversation_drawer_open_close_and_focus(self):
