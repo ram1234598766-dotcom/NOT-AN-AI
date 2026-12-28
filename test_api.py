@@ -151,6 +151,20 @@ class ApiTests(unittest.TestCase):
   self.assertEqual([row['content'] for row in history],['6*7','42'])
   self.assertEqual(self.call('/api/conversations')[0]['id'],cid)
 
+ def test_saved_source_tags_are_normalized_persisted_and_validated(self):
+  source_id=self.call('/api/saved-sources',{'title':'Tagged source','url':'https://example.org/tagged'})['source']['id']
+  updated=self.call('/api/saved-sources',{'action':'update','id':source_id,'note':'Notes','read':False,'tags':[' Physics ','mechanics','PHYSICS','exam   prep']})
+  self.assertEqual(updated['source']['tags'],['exam prep','mechanics','physics'])
+  self.assertEqual(self.call('/api/saved-sources')[0]['tags'],['exam prep','mechanics','physics'])
+  self.call('/api/saved-sources',{'action':'update','id':source_id,'note':'Keep tags','read':False})
+  self.assertEqual(self.call('/api/saved-sources')[0]['tags'],['exam prep','mechanics','physics'])
+  for tags in ('physics',[''],['x'*33],['tag']*13):
+   with self.subTest(tags=tags):
+    with self.assertRaises(urllib.error.HTTPError) as caught:self.call('/api/saved-sources',{'action':'update','id':source_id,'note':'','read':False,'tags':tags})
+    self.assertEqual(caught.exception.code,400)
+  self.call('/api/saved-sources',{'action':'update','id':source_id,'note':'','read':False,'tags':[]})
+  self.assertEqual(self.call('/api/saved-sources')[0]['tags'],[])
+
  def test_research_collections_create_membership_update_and_delete(self):
   source=self.call('/api/saved-sources',{'title':'Collection source','url':'https://example.org/collection'})['source']
   created=self.call('/api/collections',{'name':'Physics','description':'Mechanics references'})
