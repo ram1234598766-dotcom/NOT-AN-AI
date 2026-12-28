@@ -119,7 +119,7 @@ async def search_tab(context, query):
             await page.locator("a:has(h3)").first.wait_for(timeout=8000)
         except Error:
             return []
-        if await page.locator(f"text=/{CHALLENGE_TEXT}/i").count():
+        if await has_challenge(page):
             return []
         results = []
         for link in (await page.locator("a:has(h3)").all())[:5]:
