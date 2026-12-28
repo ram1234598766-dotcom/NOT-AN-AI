@@ -23,6 +23,11 @@ class BrowserResearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             queries("  ")
 
+    def test_source_urls_reject_credentials_and_relative_links(self):
+        self.assertEqual(source_url("https://user@example.com/path"), "")
+        self.assertEqual(source_url("/search?q=gravity"), "")
+        self.assertEqual(source_url("https://example.com/article"), "https://example.com/article")
+
     def test_google_redirect(self):
         self.assertEqual(source_url("/url?q=https%3A%2F%2Fexample.com"), "https://example.com")
         self.assertEqual(source_url("http://example.com"), "")
