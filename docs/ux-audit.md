@@ -80,3 +80,5 @@ Checked items are code-level affordances, not certification. Manual and automate
 - Evidence panels now support client-side filtering by title/hostname and sorting by original order, title, or hostname, with a live visible-source count.
 
 - Added a persistent saved-source library: research cards expose Save source; the toolbar opens a local library dialog with safe external links and removal controls. Saved entries use a versioned SQLite migration and validated HTTP(S) URLs.
+
+- Saved-source reader: focused excerpt view, safe original-source link, editable local notes (4,000-character limit), and persisted read/unread progress. Reading status and notes are editable without fetching or scraping external pages.
