@@ -11,6 +11,12 @@ import threading
 # visible Chrome windows for simultaneous automatic research calls.
 _RESEARCH_LOCK = threading.Lock()
 NO_EVIDENCE = "No relevant readable excerpts were found."
+STOP_WORDS = frozenset("a an and are as at be by can do does for from how in is it of on or that the this to was what when where which who why will with".split())
+
+def topic_terms(text):
+    """Return meaningful query terms; fall back for short stopword-only input."""
+    tokens = {word for word in re.findall(r"[^\W_]+", text.casefold()) if not word.isdecimal()}
+    return tokens - STOP_WORDS or tokens
 
 def safe_host(url):
     try:
@@ -34,15 +40,16 @@ def source_url(raw):
     return url
 
 def summarize(results, question):
-    words = set(re.findall(r"\w+", question.casefold()))
+    words = topic_terms(question)
     candidates = []
     for r in results:
         text = r.get("snippet", "")
         for sentence in re.split(r"(?<=[.!?])\s+", text):
             sentence = " ".join(sentence.split())
             if 25 <= len(sentence) <= 500:
-                score = len(words & set(re.findall(r"\w+", sentence.casefold())))
-                if score:
+                score = len(words & topic_terms(sentence))
+                required = min(2, len(words))
+                if required and score >= required:
                     candidates.append((score, sentence, r["url"]))
     candidates.sort(key=lambda x: -x[0])
     seen = set()
