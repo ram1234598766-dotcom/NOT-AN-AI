@@ -33,7 +33,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
     def api(self, route):
         request = route.request
         url = request.url
-        if "/api/update" in url:
+        if "/api/health" in url:\n            data = {"ok": True, "service": "not-an-ai", "database": "ok"}\n        elif "/api/update" in url:
             data = {"ok": False, "message": "No updates"}
         elif "/api/history" in url:
             data = []
@@ -83,6 +83,16 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator('[data-tool="/summarize "]').click()
         self.assertEqual(p.locator("#input").input_value(), "/summarize ")
         self.assertEqual(p.locator("#chats button").nth(1).get_attribute("aria-current"), "true")
+        self.assertFalse(self.errors)
+
+    def test_local_service_and_browser_network_status(self):
+        p = self.page
+        p.get_by_text("Local service: Ready").wait_for()
+        p.get_by_text("Browser network: Online").wait_for()
+        p.evaluate("window.dispatchEvent(new Event('offline'))")
+        p.get_by_text("Browser network: Offline").wait_for()
+        p.evaluate("window.dispatchEvent(new Event('online'))")
+        p.get_by_text("Browser network: Online").wait_for()
         self.assertFalse(self.errors)
 
     def test_command_palette_keyboard_search_and_selection(self):
