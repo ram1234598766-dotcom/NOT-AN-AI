@@ -5,6 +5,7 @@ from http_validation import RequestValidationError,read_json_object
 from contracts import ToolRegistry
 from http.server import BaseHTTPRequestHandler
 from bounded_server import BoundedThreadingHTTPServer
+from api_routes import normalize_api_path
 from pathlib import Path
 from engine import respond,rank
 from knowledge import handle as knowledge_handle
@@ -98,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
   return self.json({'error':message,'code':code},status)
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path)
-  route=path.path.replace('/api/v1/','/api/',1) if path.path.startswith('/api/v1/') else path.path
+  route=normalize_api_path(path.path)
   if route=='/api/health':
    try:
     with db() as connection:
@@ -130,9 +131,7 @@ class Handler(BaseHTTPRequestHandler):
    self.json([{'role':r,'content':t,'mode':m,'sources':json.loads(s or '[]')} for r,t,m,s in rows])
   else:self.error('not_found','Not found',404)
  def do_POST(self):
-  path=urllib.parse.urlsplit(self.path).path
-  if path.startswith('/api/v1/'):
-   path='/api/'+path[len('/api/v1/'):]
+  path=normalize_api_path(urllib.parse.urlsplit(self.path).path)
   if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
