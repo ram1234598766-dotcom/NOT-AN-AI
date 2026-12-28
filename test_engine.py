@@ -25,16 +25,16 @@ class Tests(unittest.TestCase):
    self.assertIn('No local',knowledge(c,'/find gravity')['answer'])
  def test_knowledge_ranking_and_source_limit(self):
   with sqlite3.connect(':memory:') as c:
-   knowledge(c,'/learn General\\n'+'\\n'.join(['Gravity moves matter.']*8))
-   knowledge(c,'/learn Specific\\nGravity affects magnetars.')
+   knowledge(c,'/learn General\n'+'\n'.join(['Gravity moves matter.']*8))
+   knowledge(c,'/learn Specific\nGravity affects magnetars.')
    result=knowledge(c,'/find gravity magnetars')
    self.assertEqual(result['sources'][0]['title'],'Specific')
    self.assertLessEqual(len(result['sources']),5)
    self.assertEqual(knowledge(c,'/find nonexistent')['sources'],[])
  def test_knowledge_tie_order_is_deterministic(self):
   with sqlite3.connect(':memory:') as c:
-   knowledge(c,'/learn Zebra\\nGravity pulls objects.')
-   knowledge(c,'/learn Alpha\\nGravity pulls objects.')
+   knowledge(c,'/learn Zebra\nGravity pulls objects.')
+   knowledge(c,'/learn Alpha\nGravity pulls objects.')
    first=knowledge(c,'/find gravity')
    self.assertEqual(first,knowledge(c,'/find gravity'))
    self.assertEqual([x['title'] for x in first['sources']],['Alpha','Zebra'])
