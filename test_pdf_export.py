@@ -5,6 +5,12 @@ from pdf_export import _safe_link_url, render, safe_filename
 
 
 class PdfExportTests(unittest.TestCase):
+    def test_filename_truncation_removes_trailing_punctuation(self):
+        self.assertEqual(safe_filename("a" * 79 + "." + "suffix"),
+                         "a" * 79 + ".pdf")
+        self.assertEqual(safe_filename("a" * 79 + "-" + "suffix"),
+                         "a" * 79 + ".pdf")
+
     def test_rejects_malformed_percent_escapes(self):
         for url in ("https://example.org/%", "https://example.org/%2",
                     "https://example.org/%GG"):
