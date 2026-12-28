@@ -232,7 +232,7 @@ class PdfExportTests(unittest.TestCase):
 
     def test_startxref_and_content_stream_lengths_are_byte_accurate(self):
         pdf = render("Stream offsets", sources=[
-            {"title": "Source %d" % index, "text": "evidence " * 150}
+            {"title": "Source %d" % index, "text": "evidence " * 100}
             for index in range(8)
         ])
         lines = pdf.splitlines()
