@@ -43,6 +43,21 @@ class ApiTests(unittest.TestCase):
    with self.assertRaises(urllib.error.HTTPError) as caught:
     self.call('/api/saved-sources',{'action':'update','id':source_id,**invalid})
    self.assertEqual(caught.exception.code,400)
+ def test_saved_sources_bulk_progress_is_atomic_and_validated(self):
+  sources=[self.call('/api/saved-sources',{'title':'Bulk '+str(i),'url':'https://example.org/progress-'+str(i)})['source'] for i in range(2)]
+  ids=[source['id'] for source in sources]
+  result=self.call('/api/saved-sources',{'action':'bulk-progress','ids':ids,'read':True})
+  self.assertEqual(result,{'ok':True,'updated':2,'read':True})
+  self.assertTrue(all(row['read_at'] is not None for row in self.call('/api/saved-sources')))
+  self.call('/api/saved-sources',{'action':'bulk-progress','ids':[ids[0]],'read':False})
+  rows={row['id']:row for row in self.call('/api/saved-sources')}
+  self.assertIsNone(rows[ids[0]]['read_at'])
+  self.assertIsNotNone(rows[ids[1]]['read_at'])
+  for invalid in ({'ids':[],'read':True},{'ids':[ids[0],ids[0]],'read':True},{'ids':[True],'read':True},{'ids':[ids[0]],'read':'yes'},{'ids':[999999],'read':True}):
+   with self.subTest(invalid=invalid):
+    with self.assertRaises(urllib.error.HTTPError):self.call('/api/saved-sources',{'action':'bulk-progress',**invalid})
+  self.assertIsNone({row['id']:row for row in self.call('/api/saved-sources')}[ids[0]]['read_at'])
+
  def test_saved_sources_reject_unsafe_or_invalid_urls(self):
   for url in ('javascript:alert(1)','file:///etc/passwd','https://user:pass@example.org/','not a url',''):
    with self.subTest(url=url):
