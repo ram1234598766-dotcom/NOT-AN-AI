@@ -40,6 +40,21 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
         self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_source_tags'").fetchone())
 
+    def test_version_five_database_migrates_source_provenance_without_data_loss(self):
+        initialize(self.db)
+        self.db.execute(
+            "INSERT INTO saved_sources(title,url,excerpt,created) VALUES(?,?,?,?)",
+            ("Existing source", "https://example.org/existing", "Keep this excerpt", 123.0),
+        )
+        self.db.execute("PRAGMA user_version=5")
+        self.db.execute("ALTER TABLE saved_sources DROP COLUMN provenance")
+        initialize(self.db)
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
+        row = self.db.execute(
+            "SELECT title,url,excerpt,created,provenance FROM saved_sources"
+        ).fetchone()
+        self.assertEqual(row, ("Existing source", "https://example.org/existing", "Keep this excerpt", 123.0, "{}"))
+
     def test_legacy_history_is_preserved(self):
         self.db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
         self.db.execute("INSERT INTO messages VALUES('user','hello')")
