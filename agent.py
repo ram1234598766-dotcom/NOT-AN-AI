@@ -283,6 +283,30 @@ class Handler(BaseHTTPRequestHandler):
       cursor=c.execute('DELETE FROM research_collections WHERE id=?',(collection_id,))
       if cursor.rowcount!=1:return self.error('collection_not_found','Collection not found',404)
      return self.json({'ok':True,'deleted':True})
+    if action=='bulk-tags':
+     source_ids=data.get('source_ids')
+     tag=data.get('tag','')
+     operation=data.get('operation','add')
+     if not isinstance(source_ids,list) or not 1<=len(source_ids)<=100 or any(type(source_id) is not int or source_id<1 for source_id in source_ids) or len(set(source_ids))!=len(source_ids):raise ValueError('Select 1 to 100 unique saved source IDs')
+     if not isinstance(tag,str) or not tag.strip() or len(tag.strip())>32:raise ValueError('Tag must contain 1 to 32 characters')
+     if operation not in ('add','remove'):raise ValueError('Tag operation must be add or remove')
+     normalized=' '.join(tag.strip().split()).casefold()
+     with db() as c:
+      if not c.execute('SELECT 1 FROM research_collections WHERE id=?',(collection_id,)).fetchone():
+       return self.error('collection_not_found','Collection not found',404)
+      placeholders=','.join('?' for _ in source_ids)
+      members={row[0] for row in c.execute(f'SELECT source_id FROM collection_sources WHERE collection_id=? AND source_id IN ({placeholders})',(collection_id,*source_ids)).fetchall()}
+      if members!=set(source_ids):return self.error('collection_sources_mismatch','Every selected source must belong to this collection',400)
+      if operation=='add':
+       for source_id in source_ids:
+        existing=_saved_source_tags(c,source_id)
+        if normalized not in existing and len(existing)>=12:raise ValueError('A source can have at most 12 tags; remove a tag before adding another')
+       c.executemany('INSERT OR IGNORE INTO saved_source_tags(source_id,tag) VALUES(?,?)',[(source_id,normalized) for source_id in source_ids])
+      else:
+       c.executemany('DELETE FROM saved_source_tags WHERE source_id=? AND tag=?',[(source_id,normalized) for source_id in source_ids])
+      c.execute('UPDATE research_collections SET updated=? WHERE id=?',(time.time(),collection_id))
+      updated=[{'id':source_id,'tags':_saved_source_tags(c,source_id)} for source_id in source_ids]
+     return self.json({'ok':True,'updated':updated,'count':len(updated),'operation':operation})
     if action in ('add','remove'):
      source_id=data.get('source_id')
      if type(source_id) is not int or source_id<1:raise ValueError('Invalid saved source ID')
