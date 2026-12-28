@@ -160,6 +160,9 @@ class Handler(BaseHTTPRequestHandler):
     with db() as c: results=search_history(c,q)
    except ValueError as e:return self.error('invalid_request',str(e))
    return self.json(results)
+  elif route=='/api/saved-sources':
+   with db() as c:rows=c.execute('SELECT id,title,url,excerpt,created FROM saved_sources ORDER BY created DESC,id DESC LIMIT 500').fetchall()
+   return self.json([{'id':i,'title':t,'url':u,'text':e,'created':created} for i,t,u,e,created in rows])
   elif route=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
    except ValueError:return self.error('invalid_conversation','Invalid conversation')
@@ -170,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
   else:self.error('not_found','Not found',404)
  def do_POST(self):
   path=normalize_api_path(urllib.parse.urlsplit(self.path).path)
-  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply'):return self.error('not_found','Not found',404)
+  if path not in ('/api/ask','/api/conversations','/api/delete','/api/update/apply','/api/saved-sources'):return self.error('not_found','Not found',404)
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.error('origin_rejected','Origin rejected',403)
   try:
    try:
@@ -181,6 +184,27 @@ class Handler(BaseHTTPRequestHandler):
     if self.headers.get('Origin')!='http://'+self.headers.get('Host',''):return self.error('browser_origin_required','Browser origin required',403)
     result=update_api.apply(data.get('sha'))
     return self.json(result,200 if result['ok'] else 409)
+   if path=='/api/saved-sources':
+    action=data.get('action','save')
+    with db() as c:
+     if action=='delete':
+      source_id=data.get('id')
+      if type(source_id) is not int or source_id<1:raise ValueError('Invalid saved source ID')
+      c.execute('DELETE FROM saved_sources WHERE id=?',(source_id,))
+      return self.json({'ok':True,'deleted':c.rowcount==1})
+     if action!='save':raise ValueError('Unsupported saved source action')
+     title=data.get('title','Untitled source')
+     url=data.get('url','')
+     excerpt=data.get('text','')
+     if not isinstance(title,str) or not title.strip() or len(title)>240:raise ValueError('Source title must contain 1 to 240 characters')
+     if not isinstance(url,str) or len(url)>2048:raise ValueError('Source URL must be up to 2,048 characters')
+     parsed=urllib.parse.urlsplit(url)
+     if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:raise ValueError('Only valid public HTTP or HTTPS source URLs can be saved')
+     if not isinstance(excerpt,str):raise ValueError('Source excerpt must be text')
+     excerpt=' '.join(excerpt.split())[:1000]
+     c.execute('INSERT INTO saved_sources(title,url,excerpt,created) VALUES(?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt',(title.strip(),parsed.geturl(),excerpt,time.time()))
+     row=c.execute('SELECT id,title,url,excerpt,created FROM saved_sources WHERE url=?',(parsed.geturl(),)).fetchone()
+    return self.json({'ok':True,'source':{'id':row[0],'title':row[1],'url':row[2],'text':row[3],'created':row[4]}})
    if path=='/api/conversations':
     with db() as c:cid=c.execute('INSERT INTO conversations(title,created) VALUES(?,?)',('New conversation',time.time())).lastrowid
     return self.json({'id':cid,'title':'New conversation'})
