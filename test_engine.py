@@ -62,6 +62,16 @@ class Tests(unittest.TestCase):
    self.assertEqual(answer('/research gravity')['mode'],'Wikipedia research')
    lookup.assert_called_once_with('gravity')
  def test_help(self):self.assertEqual(respond('hello')['sources'],[])
+ def test_local_intent_classifier(self):
+  from engine import classify_local_intent
+  for query in ('hello',' HELP! ','what can you do?'):
+   self.assertEqual(classify_local_intent(query),'help')
+  for query in ('2+2','calculate 6*7','= 8/2'):
+   self.assertEqual(classify_local_intent(query),'calculator')
+  for query in ('research gravity','calculate gravity','...',''):
+   self.assertIsNone(classify_local_intent(query))
+  with self.assertRaises(TypeError):classify_local_intent(None)
+
  def test_unicode_retrieval_normalization(self):
   from engine import normalize_text, terms
   self.assertEqual(normalize_text('  ＰＨＹＳＩＣＳ  '),'physics')
