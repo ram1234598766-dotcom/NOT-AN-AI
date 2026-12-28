@@ -190,8 +190,8 @@ class Handler(BaseHTTPRequestHandler):
      source_id=data.get('id')
      if type(source_id) is not int or source_id<1:raise ValueError('Invalid saved source ID')
      with db() as c:
-      c.execute('DELETE FROM saved_sources WHERE id=?',(source_id,))
-      deleted=c.rowcount==1
+      cursor=c.execute('DELETE FROM saved_sources WHERE id=?',(source_id,))
+      deleted=cursor.rowcount==1
      return self.json({'ok':True,'deleted':deleted})
     if action!='save':raise ValueError('Unsupported saved source action')
     title=data.get('title','Untitled source')
