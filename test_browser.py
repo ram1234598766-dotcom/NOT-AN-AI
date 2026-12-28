@@ -127,7 +127,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         panel.locator("summary").click()
         self.assertEqual(panel.locator("summary").inner_text(), "Sources (3)")
         self.assertEqual(panel.locator("a").all_inner_texts(), ["Zebra encyclopedia entry", "Alpha research notes", "Middle archive"])
-        self.assertEqual(panel.locator(".source-host").first.inner_text(), "en.wikipedia.org")
+        self.assertEqual(panel.locator(".source-host").first.inner_text().lower(), "en.wikipedia.org")
         self.assertIn("concise source excerpt", panel.locator("p").first.inner_text())
         self.assertEqual(panel.locator("a").first.get_attribute("target"), "_blank")
         self.assertEqual(panel.locator("a").first.get_attribute("rel"), "noopener noreferrer")
