@@ -162,6 +162,17 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_text("No matching messages. Try another phrase or clear the search to browse conversations.").wait_for()
         self.assertFalse(self.errors)
 
+    def test_switching_conversations_preserves_each_draft(self):
+        p = self.page
+        p.evaluate("localStorage.setItem('draft:2', 'Second chat saved draft')")
+        p.locator("#input").fill("First chat unsaved draft")
+        p.get_by_role("button", name="Second chat").click()
+        p.wait_for_function("localStorage.getItem('draft:1') === 'First chat unsaved draft'")
+        self.assertEqual(p.locator("#input").input_value(), "Second chat saved draft")
+        p.get_by_role("button", name="First chat").click()
+        self.assertEqual(p.locator("#input").input_value(), "First chat unsaved draft")
+        self.assertFalse(self.errors)
+
     def test_new_conversation_and_toolbar(self):
         p = self.page
         p.locator("#new").click()
