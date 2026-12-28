@@ -25,6 +25,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.errors = []
         self.asks = []
         self.saved_sources = []
+        self.collections = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.route("**/api/**", self.api)
         self.page.goto(BASE, wait_until="domcontentloaded")
@@ -59,6 +60,28 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
+        elif "/api/collections" in url:
+            if request.method == "GET":
+                data = self.collections
+            else:
+                payload = request.post_data_json
+                if payload.get("action", "create") == "create":
+                    item = {"id": 7, "name": payload["name"], "description": payload.get("description", ""), "sources": []}
+                    self.collections = [item]
+                    data = {"ok": True, "id": 7}
+                elif payload.get("action") == "add":
+                    source = next(item for item in self.saved_sources if item["id"] == payload["source_id"])
+                    item = next(item for item in self.collections if item["id"] == payload["collection_id"])
+                    if not any(entry["id"] == source["id"] for entry in item["sources"]):
+                        item["sources"].append(source)
+                    data = {"ok": True, "action": "add"}
+                elif payload.get("action") == "remove":
+                    item = next(item for item in self.collections if item["id"] == payload["collection_id"])
+                    item["sources"] = [entry for entry in item["sources"] if entry["id"] != payload["source_id"]]
+                    data = {"ok": True, "action": "remove"}
+                elif payload.get("action") == "delete":
+                    self.collections = []
+                    data = {"ok": True, "deleted": True}
         elif "/api/ask" in url:
             self.asks.append(request.post_data_json)
             if request.post_data_json.get("q", "").startswith("/research"):
@@ -163,6 +186,29 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#readerClose").click()
         p.locator("#savedSourcesList button", has_text="Remove").click()
         p.get_by_text("No saved sources yet. Save a source from a research reply.").wait_for()
+        self.assertFalse(self.errors)
+
+    def test_research_collections_create_add_and_export(self):
+        p = self.page
+        p.locator("#collectionsButton").click()
+        p.get_by_role("heading", name="Research collections").wait_for()
+        p.locator("#collectionName").fill("Physics revision")
+        p.locator("#collectionDescription").fill("Mechanics references")
+        p.get_by_role("button", name="Create collection").click()
+        p.get_by_role("button", name="Physics revision · 0 sources").wait_for()
+        p.locator("#closeCollections").click()
+        p.locator("#input").fill("/research example topic")
+        p.locator("#form button").click()
+        p.get_by_text("Research summary").wait_for()
+        p.locator("details.source-panel summary").click()
+        p.locator(".save-source").first.click()
+        p.get_by_role("button", name="Saved locally").wait_for()
+        p.locator("#collectionsButton").click()
+        p.get_by_role("button", name="Physics revision · 0 sources").click()
+        p.locator("#collectionSourceSelect").select_option("1")
+        p.get_by_role("button", name="Add source").click()
+        p.get_by_role("link", name="Zebra encyclopedia entry").wait_for()
+        p.get_by_role("button", name="Export collection as Markdown").click()
         self.assertFalse(self.errors)
 
     def test_mobile_conversation_drawer_open_close_and_focus(self):
