@@ -49,6 +49,48 @@ def near_duplicate_domains(source, sources, threshold=0.85):
                 break
     return len(matches)
 
+def source_relationship_signals(source, sources):
+    """Describe visible cross-domain overlap; never infer publisher relationships."""
+    own_host = source_key(source["url"])[0]
+    own_title = browser_research.topic_terms(source.get("title", ""))
+    own_sentences = {
+        " ".join(sentence.casefold().split())
+        for sentence in browser_research.re.split(
+            r"(?<=[.!?])\s+", source.get("text", ""))
+        if len(browser_research.topic_terms(sentence)) >= 6
+    }
+    exact_excerpt_hosts = set()
+    similar_title_hosts = set()
+    for other in sources:
+        other_host = source_key(other["url"])[0]
+        if not other_host or other_host == own_host:
+            continue
+        other_title = browser_research.topic_terms(other.get("title", ""))
+        if len(own_title) >= 3 and len(other_title) >= 3:
+            union = own_title | other_title
+            if union and len(own_title & other_title) / len(union) >= 0.75:
+                similar_title_hosts.add(other_host)
+        other_sentences = {
+            " ".join(sentence.casefold().split())
+            for sentence in browser_research.re.split(
+                r"(?<=[.!?])\s+", other.get("text", ""))
+            if len(browser_research.topic_terms(sentence)) >= 6
+        }
+        if own_sentences & other_sentences:
+            exact_excerpt_hosts.add(other_host)
+    return {
+        "exact_excerpt_match_domains": sorted(exact_excerpt_hosts),
+        "exact_excerpt_match_domain_count": len(exact_excerpt_hosts),
+        "similar_title_domains": sorted(similar_title_hosts),
+        "similar_title_domain_count": len(similar_title_hosts),
+        "relationship_note": (
+            "Cross-domain excerpt and title overlaps are descriptive clues only. "
+            "They may reflect syndication, shared source material, common wording, "
+            "or coincidence; they do not establish copying, ownership, or independence."
+        ),
+    }
+
+
 def publication_date_signal(value, today=None):
     """Describe an ISO publication date without treating recency as credibility."""
     if not isinstance(value, str) or not value.strip():
@@ -187,6 +229,7 @@ def source_signals(sources, question):
             "publication_date_note": "Publication dates may be missing, unparseable, or supplied by search metadata; recency is not a measure of credibility or accuracy.",
             "matching_domains_in_results": len(matching_hosts),
             "near_duplicate_excerpt_domains": near_duplicate_domains(source, sources),
+            **source_relationship_signals(source, sources),
             "similarity_note": "Near-duplicate matches use token Jaccard similarity >= 0.85 across excerpts; this is a heuristic, not proof of copying or source independence.",
             "limitations": "Signals describe this search result, not source credibility or factual accuracy.",
         })
