@@ -126,3 +126,12 @@ Reproducible release verification commands are documented in README.md. The base
 - Added `/api/v1/*` aliases while retaining existing `/api/*` routes.
 - Added API tests for readiness, versioned conversation creation, requests and history retrieval.
 - CI status must be checked on the latest commit before treating these tests as verified.
+
+
+## Verified local database backups
+
+- Added `backup.py` using SQLite's online backup API for consistent snapshots.
+- Backup output is integrity-checked before an atomic destination replacement.
+- Temporary artifacts and database connections are cleaned up on success and failure.
+- Added tests for restore/readability, replacement, same-path rejection and missing paths.
+- Backup remains explicit and local; no automatic scheduling or remote upload was introduced.
