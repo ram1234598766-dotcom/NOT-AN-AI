@@ -1,0 +1,783 @@
+# **NOT-AN-AI — Comprehensive development plan**
+
+## **1. Project vision**
+
+Build **NOT-AN-AI** into a powerful, privacy-conscious, model-free personal computing assistant that combines rule-based reasoning, classical machine learning, information retrieval, deterministic programming, and intelligent workflow orchestration.
+
+The goal is not simply to create another chatbot. It is to build a complete assistant capable of:
+
+- Natural-language interaction
+- Internet research and source verification
+- Document analysis and knowledge management
+- Mathematical and logical problem-solving
+- Task planning and execution
+- Programming assistance
+- Persistent memory
+- Local automation
+- Extensible tools and plugins
+- Continuous improvement with user approval
+
+### **Core design principles**
+
+- **No pretrained generative AI model**
+- Local-first processing
+- Transparent decision-making
+- Modular architecture
+- User-controlled permissions
+- Deterministic execution where possible
+- Classical ML only where genuinely beneficial
+- Offline functionality
+- Extensible without rebuilding the core
+- Explicit safety and resource limits
+
+A system without generative models cannot fully reproduce ChatGPT or Claude's open-ended language generation, but it can become exceptionally capable in retrieval, computation, research, automation, and structured reasoning.
+
+# **2. Target system architecture**
+
+Proposed modular architecture. The existing Python agent and browser interface form the starting point.
+
+## **Recommended technology stack**
+
+| Layer                    | Technology                                                    |
+| ------------------------ | ------------------------------------------------------------- |
+| Core agent               | Python 3.12+                                                  |
+| Backend                  | FastAPI or existing Python server, evaluated during migration |
+| Frontend                 | TypeScript + React or progressive vanilla JavaScript          |
+| Desktop                  | Tauri                                                         |
+| Database                 | SQLite                                                        |
+| Full-text retrieval      | SQLite FTS5                                                   |
+| Classical ML             | scikit-learn                                                  |
+| Numerical computation    | NumPy, SciPy                                                  |
+| Document parsing         | PyMuPDF, python-docx, standard-library parsers                |
+| Browser automation       | Playwright, with permission controls                          |
+| Testing                  | pytest, Playwright                                            |
+| CI/CD                    | GitHub Actions                                                |
+| Packaging                | Docker and local desktop installers                           |
+| Optional synchronization | Cloudflare Workers and D1                                     |
+
+Cloud synchronization should remain optional so the local-first privacy model is not weakened.
+
+# **3. Development roadmap**
+
+01
+
+**Foundation and reliability**
+
+Repository audit, testing, architecture
+
+02
+
+**Professional interface**
+
+Responsive UI, accessibility, desktop shell
+
+03
+
+**Language understanding**
+
+Intent classification, entity extraction, rules
+
+04
+
+**Research engine**
+
+Search, crawling, ranking, citations
+
+05
+
+**Knowledge and memory**
+
+Documents, indexing, persistent memory
+
+06
+
+**Reasoning engine**
+
+Logic, planning, mathematics, verification
+
+07
+
+**Tools and automation**
+
+Plugins, permissions, task workflows
+
+08
+
+**Advanced classical ML**
+
+Ranking, classification, clustering
+
+09
+
+**Desktop and synchronization**
+
+Packaging, optional encrypted backup
+
+10
+
+**Quality and optimization**
+
+Benchmarks, security, performance
+
+# **4. Phase 1 — Rebuild the foundation**
+
+## **Objectives**
+
+Prevent regressions and make future upgrades maintainable.
+
+### **Repository restructuring**
+
+```plaintext
+NOT-AN-AI/
+├── agent/
+│   ├── core/
+│   │   ├── orchestrator.py
+│   │   ├── router.py
+│   │   ├── context.py
+│   │   └── response.py
+│   ├── reasoning/
+│   ├── research/
+│   ├── memory/
+│   ├── documents/
+│   ├── tools/
+│   ├── security/
+│   └── plugins/
+├── server/
+│   ├── routes/
+│   └── schemas/
+├── frontend/
+│   ├── components/
+│   ├── features/
+│   └── styles/
+├── tests/
+├── benchmarks/
+├── docs/
+├── migrations/
+└── .github/workflows/
+```
+
+This would be an incremental migration rather than a single destructive rewrite of the existing repository.
+
+### **Engineering upgrades**
+
+- Centralized configuration
+- Typed interfaces and validated request schemas
+- Consistent error handling
+- Database migrations
+- Dependency pinning
+- Structured logging
+- Graceful shutdown
+- Background task cancellation
+- API versioning
+- Automated formatting and linting
+- Browser syntax and interaction tests
+
+### **Definition of completion**
+
+- Every existing command continues working.
+- New modules have automated tests.
+- No browser-blocking syntax errors.
+- Clean installation from repository instructions.
+- Existing conversation databases remain usable.
+
+# **5. Phase 2 — High-quality UI and GUI**
+
+The current single-page interface should evolve into a complete workspace.
+
+## **Main interface concept**
+
+**NOT-AN-AI**
+
+Local intelligence workspace
+
+Chats
+
+Research
+
+Knowledge
+
+Tasks
+
+Tools
+
+## **What can I help you work on?**
+
+Local processing · Model-free
+
+Research
+
+Analyze document
+
+Calculate
+
+Create a plan
+
+Ask a question or choose a tool...
+
+Conceptual interface mockup, not the current deployed design.
+
+## **UI features**
+
+### **Conversation workspace**
+
+- Streaming progress for multi-step operations
+- Markdown rendering with sanitization
+- Syntax-highlighted code blocks
+- Tables and mathematical notation
+- Collapsible sources
+- Response copy and export
+- Message editing and resubmission
+- Conversation folders and pinning
+- Search within conversation
+- Draft recovery
+- Offline/online mode indicator
+- Stop-task button
+
+### **Research workspace**
+
+- Source cards
+- Search-query editor
+- Evidence table
+- Conflicting-source warnings
+- Research timeline
+- Source comparison
+- Export to Markdown, PDF and HTML
+
+### **Knowledge workspace**
+
+- Document library
+- Tags and folders
+- Duplicate detection
+- Full-text search
+- Document metadata
+- Related-document suggestions
+- Storage usage dashboard
+
+### **GUI quality standards**
+
+- Responsive mobile and desktop layouts
+- Full keyboard navigation
+- WCAG 2.2 AA target
+- Reduced-motion support
+- Light, dark and system themes
+- Adjustable typography and density
+- Clear loading, empty and failure states
+- Virtualized long conversations
+- No layout jumping during loading
+
+# **6. Phase 3 — Model-free language understanding**
+
+Instead of a generative language model, combine several deterministic and classical components.
+
+## **Processing pipeline**
+
+01
+
+Normalize input
+
+02
+
+Detect command or conversational request
+
+03
+
+Extract entities and constraints
+
+04
+
+Classify intent
+
+05
+
+Retrieve relevant context
+
+06
+
+Select tools or rules
+
+07
+
+Execute and verify
+
+08
+
+Format the response
+
+## **Language components**
+
+### **Tokenization and normalization**
+
+- Unicode-aware tokenization
+- Case normalization
+- Contraction handling
+- Spelling correction
+- Stop-word processing
+- Stemming or lemmatization
+- Sentence segmentation
+
+### **Intent classification**
+
+Initial intent categories:
+
+- Question answering
+- Calculation
+- Document analysis
+- Research
+- Planning
+- Search
+- Comparison
+- Summarization
+- File management
+- Settings
+- Automation
+
+Start with explicit rules and a small manually labeled dataset. Add TF-IDF and logistic regression only after collecting representative evaluation data.
+
+### **Entity extraction**
+
+Identify structured information such as:
+
+- Dates and time ranges
+- Quantities and units
+- Filenames
+- URLs
+- Mathematical expressions
+- Document titles
+- Task constraints
+
+### **Confidence handling**
+
+The agent should never silently treat an uncertain classification as certain.
+
+```plaintext
+High confidence    → execute low-risk local tool
+Medium confidence  → show interpretation or request clarification
+Low confidence     → ask a focused clarification
+External action    → require appropriate approval
+```
+
+Thresholds must be calibrated using real tests, not arbitrarily chosen and presented as reliable.
+
+# **7. Phase 4 — Advanced research engine**
+
+Build a research system that produces traceable answers rather than unverified summaries.
+
+## **Search capabilities**
+
+- Multiple search providers
+- Wikipedia retrieval
+- Local document search
+- RSS and public feeds
+- Direct URL reading
+- Search result deduplication
+- Domain filters
+- Date filters
+- Cached retrieval
+- Source ranking
+
+Google Search should use an authorized API rather than brittle or unauthorized scraping.
+
+## **Research pipeline**
+
+1. Parse the question.
+2. Extract key terms and constraints.
+3. Generate rule-based search variations.
+4. Retrieve results from permitted sources.
+5. Deduplicate by canonical URL and content similarity.
+6. Extract relevant passages.
+7. Rank evidence.
+8. Identify contradictions and missing evidence.
+9. Construct a structured answer.
+10. Attach source references.
+
+## **Evidence scoring**
+
+A configurable ranking model can combine:
+
+\\[ S = w_rR+w_qQ+w_fF+w_aA \\]
+
+Where:
+
+- \\(R\\): query relevance
+- \\(Q\\): source quality
+- \\(F\\): freshness, when relevant
+- \\(A\\): agreement with independent evidence
+
+The weights should be evaluated on a labeled benchmark set.
+
+### **Source verification features**
+
+- Distinguish primary and secondary sources.
+- Preserve publication and retrieval dates.
+- Display exact supporting passages.
+- Avoid treating repeated syndicated articles as independent confirmation.
+- Flag disagreements instead of inventing a resolution.
+- Separate retrieved evidence from calculated results.
+
+# **8. Phase 5 — Knowledge and persistent memory**
+
+## **Memory architecture**
+
+| Memory type         | Purpose                              |
+| ------------------- | ------------------------------------ |
+| Working memory      | Current request and task state       |
+| Conversation memory | Previous messages                    |
+| Document memory     | Imported files                       |
+| Preference memory   | Explicitly saved user preferences    |
+| Research memory     | Sources and completed reports        |
+| Procedural memory   | Approved workflows and tool settings |
+
+## **SQLite design**
+
+Proposed tables:
+
+```plaintext
+conversations
+messages
+documents
+document_chunks
+document_tags
+memories
+sources
+tasks
+task_steps
+tool_permissions
+audit_events
+```
+
+Use SQLite FTS5 for indexed full-text retrieval.
+
+### **Retrieval improvements**
+
+- BM25 ranking
+- Phrase search
+- Boolean filters
+- Metadata filtering
+- Recency weighting
+- Duplicate suppression
+- Related-document suggestions
+
+### **Memory controls**
+
+- View saved memories
+- Edit or delete individual entries
+- Disable preference memory
+- Export local data
+- Import backups
+- Separate temporary and persistent information
+- Require explicit consent before storing sensitive information
+
+# **9. Phase 6 — Reasoning and problem-solving engine**
+
+This is where the agent gains capabilities beyond ordinary keyword matching.
+
+## **Mathematics engine**
+
+- Arithmetic
+- Algebraic simplification
+- Equation solving
+- Unit conversion
+- Statistics
+- Matrix operations
+- Numerical methods
+- Probability calculations
+- Result verification
+
+Possible libraries include SymPy, NumPy and SciPy, with resource limits for expensive computations.
+
+## **Logic engine**
+
+- Boolean reasoning
+- Constraint satisfaction
+- Rule chaining
+- Dependency resolution
+- Decision trees
+- Fact consistency checks
+
+## **Planning engine**
+
+Represent tasks as directed graphs:
+
+```plaintext
+Research topic
+├── Identify required information
+├── Search sources
+├── Evaluate evidence
+├── Resolve gaps
+└── Produce report
+```
+
+Each task step should contain:
+
+- Objective
+- Inputs
+- Required tool
+- Dependencies
+- Expected output
+- Timeout
+- Failure strategy
+- Approval requirement
+
+### **Self-verification**
+
+For supported tasks, the agent can verify its own work using deterministic checks:
+
+- Recalculate arithmetic.
+- Validate extracted quotations.
+- Check source URLs.
+- Confirm required sections are present.
+- Check document lengths and constraints.
+- Validate generated code against syntax or tests.
+
+This is more dependable than pretending a rule-based system has unrestricted general reasoning.
+
+# **10. Phase 7 — Tool and automation framework**
+
+## **Plugin architecture**
+
+Each tool should declare:
+
+- Name and description
+- Input schema
+- Output schema
+- Required permissions
+- Resource limits
+- Timeout
+- Offline or network requirements
+
+Example manifest:
+
+```json
+{
+  "name": "document_statistics",
+  "version": "1.0.0",
+  "description": "Calculate document statistics",
+  "permissions": [],
+  "network": false,
+  "timeout_seconds": 5
+}
+```
+
+## **Tool categories**
+
+- Document readers and exporters
+- Search providers
+- Calculators
+- Code analyzers
+- Data analysis tools
+- Calendar and reminder integrations
+- Browser automation
+- Website accessibility and quality checks
+- Spreadsheet analysis
+- Knowledge management
+- Approved development workflows
+
+## **Permission system**
+
+| Operation                  | Default behavior                  |
+| -------------------------- | --------------------------------- |
+| Read imported document     | Allowed after import              |
+| Search public web          | Explicit online mode              |
+| Modify local file          | Ask permission                    |
+| Install dependency         | Ask permission                    |
+| Change repository          | Show changes and require approval |
+| Send message or email      | Require confirmation              |
+| Access private credentials | Denied by default                 |
+
+Plugins should not automatically inherit unrestricted operating-system access.
+
+# **11. Phase 8 — Advanced classical machine learning**
+
+This phase should improve specific capabilities rather than add ML merely to claim the system is intelligent.
+
+| Capability            | Technique                                |
+| --------------------- | ---------------------------------------- |
+| Intent classification | TF-IDF + logistic regression             |
+| Passage ranking       | BM25 and learned ranking                 |
+| Document clustering   | K-means or hierarchical clustering       |
+| Duplicate detection   | MinHash and cosine similarity            |
+| Recommendations       | Collaborative or content-based filtering |
+| Search relevance      | Pairwise ranking                         |
+| Anomaly detection     | Isolation Forest                         |
+| Task prediction       | Decision trees                           |
+| Topic extraction      | NMF or LDA                               |
+| Classification        | Linear SVM                               |
+
+### **ML development process**
+
+1. Collect representative data with consent.
+2. Label examples.
+3. Separate training, validation and test sets.
+4. Establish a rule-based baseline.
+5. Train the smallest useful model.
+6. Measure improvements.
+7. Inspect errors and biases.
+8. Deploy only if it improves the benchmark.
+9. Monitor regression.
+
+These classical models are still machine-learning models; they are not pretrained generative language models.
+
+# **12. Phase 9 — Desktop, offline and optional cloud**
+
+## **Desktop application**
+
+- Windows, Linux and macOS packaging
+- Local service lifecycle management
+- Native file picker
+- Local database storage
+- Automatic backup
+- Tray controls
+- Offline mode
+- Update notifications
+
+## **Optional synchronization**
+
+Cloud synchronization could use:
+
+- Cloudflare Workers for authenticated API requests
+- D1 for structured synchronization metadata
+- Object storage for encrypted backups
+- Explicit device authorization
+- Conflict detection and resolution
+
+Local data should remain usable when the network is unavailable. Encryption, key management and recovery need their own design before claiming end-to-end privacy.
+
+# **13. Phase 10 — Testing and performance**
+
+## **Testing pyramid**
+
+| Test category     | Coverage                             |
+| ----------------- | ------------------------------------ |
+| Unit tests        | Rules, parsers, calculations         |
+| Integration tests | Database and API workflows           |
+| Browser tests     | Chat, search, settings, documents    |
+| Regression tests  | Previously fixed failures            |
+| Security tests    | Input handling and permissions       |
+| Performance tests | Latency, memory, indexing            |
+| Usability tests   | Keyboard and screen-reader workflows |
+
+## **Initial performance targets**
+
+These are proposed targets, not measured results.
+
+| Operation               | Target                                |
+| ----------------------- | ------------------------------------- |
+| Basic local calculation | Under 100 ms                          |
+| Cached local lookup     | Under 300 ms                          |
+| Indexed document search | Under 1 second for a small library    |
+| First visible UI        | Under 2 seconds on reference hardware |
+| Conversation switching  | Under 500 ms for ordinary histories   |
+| Local tool startup      | Under 5 seconds                       |
+
+Measure p50 and p95 latency on a documented reference machine before claiming success.
+
+# **14. Benchmark suite**
+
+Create a permanent benchmark dataset with versioned expected results.
+
+| Benchmark       | Measures                       |
+| --------------- | ------------------------------ |
+| IntentBench     | Correct task classification    |
+| RetrievalBench  | Relevant passage retrieval     |
+| EvidenceBench   | Source-supported answers       |
+| MathBench       | Correct calculations           |
+| DocumentBench   | Extraction and analysis        |
+| PlanningBench   | Valid task sequences           |
+| OfflineBench    | Functionality without internet |
+| RegressionBench | Previously resolved defects    |
+
+Track:
+
+- Accuracy
+- Precision and recall
+- Mean reciprocal rank
+- Source attribution correctness
+- Task completion rate
+- Failure recovery rate
+- Memory consumption
+- Execution time
+
+Every upgrade should be compared against the previous version.
+
+# **15. Implementation schedule**
+
+A realistic initial schedule for one focused development team would be approximately six months.
+
+## **24-week implementation roadmap**
+
+Proposed sequence, not a completion guarantee.
+
+Foundation
+
+W1–2
+
+UI and GUI
+
+W3–5
+
+Language engine
+
+W5–8
+
+Research
+
+W7–11
+
+Knowledge
+
+W9–13
+
+Reasoning
+
+W12–16
+
+Tools and plugins
+
+W15–19
+
+Classical ML
+
+W18–21
+
+Desktop and sync
+
+W20–23
+
+Hardening
+
+W23–24
+
+Week 1Week 12Week 24
+
+# **16. Definition of a successful first major release**
+
+## **NOT-AN-AI v1.0**
+
+- Stable, accessible chat interface
+- Persistent conversation history
+- Reliable local knowledge search
+- Document import and analysis
+- Evidence-backed web research
+- Mathematical and logical tools
+- Structured task planning
+- Extensible plugin system
+- User-controlled permissions
+- Offline functionality
+- Automated regression testing
+- Installable desktop application
+- Transparent capability and uncertainty reporting
+
+# **17. Recommended immediate implementation order**
+
+Before adding more individual commands, the highest-value next steps are:
+
+1. Audit the existing repository and map dependencies.
+2. Create end-to-end browser tests for existing functionality.
+3. Extract the agent orchestrator from monolithic files.
+4. Introduce a typed tool registry.
+5. Build a consistent frontend state-management layer.
+6. Add the knowledge database schema and migration system.
+7. Create a permanent evaluation benchmark.
+8. Implement permission-aware task execution.
+
+**My architectural decision:** retain the current Python and SQLite foundation and migrate incrementally rather than immediately replacing everything with React, FastAPI, or cloud services. The exact migration choices, timeline, and performance targets are proposed and should be validated against the repository and available hardware. No implementation or testing was performed as part of this planning response.
