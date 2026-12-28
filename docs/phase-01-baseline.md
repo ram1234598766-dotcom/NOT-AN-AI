@@ -194,3 +194,14 @@ Reproducible release verification commands are documented in README.md. The base
 - Structured tool results are validated for answer, sources, mode and source field types.
 - Expanded `test_contracts.py` to cover malformed registrations, policy mutation, offline enforcement, request limits, unknown tools and invalid handler results.
 - Registry remains an explicit internal execution primitive; capability discovery metadata is not automatically executable.
+
+
+## Registry-backed tool execution
+
+- Replaced direct sequential handler calls in `answer()` with the validated `ToolRegistry`.
+- Registered the existing local handlers in their established precedence order: export, document tools, diagnostics, diff, replace, text tools, calculator/help, and local knowledge.
+- Registered explicit web search, research planning and Wikipedia research as network tools.
+- Kept the existing command syntax and offline response behavior; registry policy is checked before any network handler invocation.
+- Normalized external source records at the orchestration boundary to the typed `title` / `url` / `text` contract.
+- Added regression tests for registry wiring, forced command dispatch and offline local execution.
+- GitHub Actions validation is pending for this integration commit; do not treat it as verified until all workflows pass.
