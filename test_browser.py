@@ -50,8 +50,13 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 if payload.get("action") == "delete":
                     self.saved_sources = [item for item in self.saved_sources if item["id"] != payload.get("id")]
                     data = {"ok": True, "deleted": True}
+                elif payload.get("action") == "update":
+                    item = next(item for item in self.saved_sources if item["id"] == payload["id"])
+                    item["note"] = payload.get("note", "")
+                    item["read_at"] = 2 if payload.get("read") else None
+                    data = {"ok": True, "source": item}
                 else:
-                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1}
+                    item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
         elif "/api/ask" in url:
@@ -148,7 +153,15 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_role("heading", name="Saved research sources").wait_for()
         p.get_by_text("1 source saved locally.").wait_for()
         self.assertEqual(p.locator("#savedSourcesList a").inner_text(), "Zebra encyclopedia entry")
-        p.locator("#savedSourcesList button").click()
+        p.get_by_role("button", name="Open reader").click()
+        p.get_by_role("heading", name="Research reader").wait_for()
+        p.locator("#readerNote").fill("Compare this with another reference.")
+        p.locator("#readerSave").click()
+        p.get_by_text("Notes saved locally.").wait_for()
+        p.locator("#readerRead").click()
+        p.get_by_text("Marked as read.").wait_for()
+        p.locator("#readerClose").click()
+        p.locator("#savedSourcesList button", has_text="Remove").click()
         p.get_by_text("No saved sources yet. Save a source from a research reply.").wait_for()
         self.assertFalse(self.errors)
 
