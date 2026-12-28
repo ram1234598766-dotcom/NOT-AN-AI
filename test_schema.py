@@ -18,6 +18,19 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
         self.assertEqual(self.db.execute("SELECT count(*) FROM conversations").fetchone()[0], 1)
 
+    def test_version_one_database_migrates_saved_sources_without_losing_history(self):
+        self.db.execute("CREATE TABLE conversations(id INTEGER PRIMARY KEY,title TEXT NOT NULL,created REAL NOT NULL)")
+        self.db.execute("CREATE TABLE chat_messages(id INTEGER PRIMARY KEY,conversation INTEGER NOT NULL,role TEXT NOT NULL,content TEXT NOT NULL,mode TEXT,sources TEXT,created REAL NOT NULL)")
+        self.db.execute("CREATE TABLE cache_v2(q TEXT PRIMARY KEY,data TEXT,saved REAL)")
+        self.db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
+        self.db.execute("INSERT INTO conversations VALUES(1,'Existing',1)")
+        self.db.execute("INSERT INTO chat_messages(conversation,role,content,created) VALUES(1,'user','keep this',1)")
+        self.db.execute("PRAGMA user_version=1")
+        initialize(self.db)
+        self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
+        self.assertEqual(self.db.execute("SELECT content FROM chat_messages").fetchall(), [('keep this',)])
+        self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_sources'").fetchone())
+
     def test_legacy_history_is_preserved(self):
         self.db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
         self.db.execute("INSERT INTO messages VALUES('user','hello')")
