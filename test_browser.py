@@ -398,7 +398,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.wait_for_function("['Updated tags on 1 selected source.','Could not update selected tags. Check the tag and selection, then retry.'].includes(document.querySelector('#collectionBulkStatus').textContent)", timeout=3000)
         bulk_status = p.locator("#collectionBulkStatus").inner_text()
         self.assertEqual(bulk_status, "Updated tags on 1 selected source.", msg=bulk_status)
-        self.assertIn("no tags", p.locator("#collectionSources .saved-source small").inner_text().lower())
+        self.assertIn("no tags", p.locator("#collectionSources .saved-source small:not(.saved-source-provenance)").inner_text().lower())
         p.locator("#exportIncludeTags").uncheck()
         p.locator("#exportIncludeExcerpts").uncheck()
         p.locator("#exportIncludeNotes").check()
