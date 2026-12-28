@@ -177,6 +177,24 @@ class PdfExportTests(unittest.TestCase):
             offset = int(line[:10])
             self.assertTrue(pdf[offset:].startswith(("%d 0 obj" % number).encode("ascii")))
 
+    def test_link_rectangles_stay_within_page_bounds(self):
+        pdf = render("Link geometry", sources=[
+            {"title": "Source %d" % index,
+             "url": "https://example.org/source/%d" % index,
+             "text": "research " * 100}
+            for index in range(12)
+        ])
+        rects = re.findall(rb"/Rect [[]([^]]+)[]]", pdf)
+        self.assertEqual(len(rects), 12)
+        for raw in rects:
+            left, bottom, right, top = map(float, raw.split())
+            self.assertLessEqual(0, left)
+            self.assertLess(left, right)
+            self.assertLessEqual(right, 612)
+            self.assertLessEqual(0, bottom)
+            self.assertLess(bottom, top)
+            self.assertLessEqual(top, 792)
+
     def test_filename_is_safe(self):
         self.assertEqual(safe_filename("../../Physics: revision"), "Physics-revision.pdf")
         self.assertEqual(safe_filename("!!!"), "research-collection.pdf")
