@@ -183,6 +183,7 @@ def main():
  logging.basicConfig(level=getattr(logging,CONFIG.log_level),format='%(asctime)s %(levelname)s %(name)s %(message)s')
  with db():pass
  with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
+  server.daemon_threads=False
   print('Open http://127.0.0.1:'+str(server.server_port),flush=True)
   try:server.serve_forever()
   except KeyboardInterrupt:logging.info('Shutdown requested; closing server and waiting for active requests')
