@@ -213,6 +213,7 @@ def run(question, search=None):
             "publication_date_note": signal["publication_date_note"],
             "excerpt_assessment": signal["excerpt_assessment"],
         }
+        source["provenance"]["evidence_signal"] = source["evidence_signal"]
     distinct_hosts = set()
     category_counts = {}
     for source in sources:
