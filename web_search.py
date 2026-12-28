@@ -20,8 +20,10 @@ def fetch(url):
         return raw.decode('utf-8', errors='replace')
 
 def clean_url(url):
+    if url.startswith('//'):
+        url = 'https:' + url
     parsed = urllib.parse.urlsplit(url)
-    if parsed.path == '/l/' and 'uddg' in urllib.parse.parse_qs(parsed.query):
+    if parsed.hostname in ('duckduckgo.com', 'html.duckduckgo.com') and parsed.path == '/l/' and 'uddg' in urllib.parse.parse_qs(parsed.query):
         url = urllib.parse.parse_qs(parsed.query)['uddg'][0]
         parsed = urllib.parse.urlsplit(url)
     if parsed.scheme not in ('http', 'https') or not parsed.hostname:
