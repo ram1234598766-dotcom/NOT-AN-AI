@@ -3,6 +3,7 @@ from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from engine import respond,rank
 import update_api
+from text_tools import handle as text_handle
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'agent.db'
 def db():
@@ -57,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
   if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')):return self.json({'error':'Origin rejected'},403)
   try:
    n=int(self.headers.get('Content-Length','0'))
-   if not 0<n<=20000:raise ValueError('Invalid request size')
+   if not 0<n<=100000:raise ValueError('Invalid request size')
    data=json.loads(self.rfile.read(n))
    if not isinstance(data,dict):raise ValueError('Expected a JSON object')
    if path=='/api/update/apply':
@@ -78,8 +79,8 @@ class Handler(BaseHTTPRequestHandler):
      else:c.execute('DELETE FROM conversations WHERE id=?',(cid,))
      return self.json({'ok':True})
    q=data.get('q','')
-   if not isinstance(q,str) or not q.strip() or len(q)>500:raise ValueError('Enter a question of up to 500 characters')
-   q=q.strip();result=respond(q)
+   if not isinstance(q,str) or not q.strip() or len(q)>20000:raise ValueError('Enter a question of up to 20,000 characters')
+   q=q.strip();result=text_handle(q) or respond(q)
    if result is None:
     try:
      sources,cached=research(q)

@@ -20,3 +20,7 @@ python updater.py --help
 ```
 ## Limitations
 Research is Wikipedia-only; no original generative reasoning, image OCR, document ingestion, contextual follow-up resolution, or autonomous self-improvement. Search depends on internet availability and retrieved passages can be inaccurate or incomplete. Delete endpoint exists but no delete button is exposed yet. The updater performs syntax checks, not a full test suite. GitHub Actions runs unit tests and compilation on pushes and pull requests; check the Actions tab for actual results.
+
+
+## Offline text tools
+Use `/summarize`, `/keywords`, or `/outline` followed by pasted text (up to 20,000 characters). These explicit commands never call Wikipedia. Summaries select up to three original sentences using word-frequency scoring; outlines list opening words rather than inventing headings. Text is still stored in local conversation history. The tools do not upload files or use OCR.
