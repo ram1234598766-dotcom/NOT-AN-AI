@@ -25,6 +25,20 @@ def queries(question, limit=3):
         raise ValueError("Enter a question")
     return [question, question + " official sources", question + " explanation"][:limit]
 
+def read_sources(browser, results, max_pages=3):
+    for result in results[:max_pages]:
+        page = browser.new_page()
+        try:
+            page.goto(result["url"], wait_until="domcontentloaded", timeout=15000)
+            page.locator("body").wait_for(timeout=5000)
+            text = page.locator("body").inner_text(timeout=5000)
+            if text.strip():
+                result["snippet"] = text[:12000]
+        except Exception:
+            pass
+        finally:
+            page.close()
+
 def research(question, limit=3):
     from playwright.sync_api import sync_playwright
     results, seen = [], set()
@@ -47,6 +61,7 @@ def research(question, limit=3):
                             results.append({"title": title, "url": url, "query": query, "snippet": snippet})
                 finally:
                     page.close()
+            read_sources(browser, results)
         finally:
             browser.close()
     return results
