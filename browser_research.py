@@ -82,7 +82,7 @@ def summarize(results, question):
     words = topic_terms(question)
     # Require both a minimum overlap and proportional coverage for longer
     # questions; otherwise two incidental terms can admit a largely unrelated page.
-    required = min(len(words), max(2, (len(words) + 4) // 5))
+    required = min(len(words), max(2, (len(words) + 3) // 4))
     grouped = {}
     for result in results:
         text = result.get("snippet", "")
