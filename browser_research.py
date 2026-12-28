@@ -76,8 +76,8 @@ def source_category(raw_url):
 def summarize(results, question):
     """Extract relevant sentences and group exact matches across distinct hosts.
 
-    Cross-domain repetition is a corroboration signal only; it does not prove
-    that sources are independent or that a claim is true.
+    Exact excerpt repetition across domains is not independent corroboration; pages
+    may copy or syndicate the same text, and repetition does not establish truth.
     """
     words = topic_terms(question)
     grouped = {}
@@ -108,7 +108,7 @@ def summarize(results, question):
     for item in candidates[:5]:
         urls = list(item["hosts"].values())[:3]
         citations = "; ".join(urls)
-        note = (f" (seen on {len(item['hosts'])} distinct domains)"
+        note = (f" (identical excerpt found on {len(item['hosts'])} distinct domains)"
                 if len(item["hosts"]) > 1 else "")
         output.append(f"{item['sentence']} [{len(output)+1}] {citations}{note}")
     return "\n".join(output) or NO_EVIDENCE
