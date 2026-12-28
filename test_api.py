@@ -223,7 +223,7 @@ class ApiTests(unittest.TestCase):
    self.assertEqual(response.headers.get_content_type(),'application/pdf')
    self.assertIn('attachment;',response.headers.get('Content-Disposition',''))
   self.assertTrue(pdf.startswith(b'%PDF-1.4'))
-  self.assertTrue(pdf.endswith(b'%%EOF\\n'))
+  self.assertTrue(pdf.endswith(b'%%EOF\n'))
   self.assertIn(b'PDF collection',pdf)
   self.assertIn(b'PDF source',pdf)
   self.assertIn(b'Tags: science, revision',pdf)
