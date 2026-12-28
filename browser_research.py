@@ -3,6 +3,18 @@ import argparse
 import json
 from urllib.parse import quote, urlsplit, parse_qs, urljoin
 import re
+import ipaddress
+import socket
+
+def safe_host(url):
+    host = urlsplit(url).hostname
+    if not host or host.casefold() == "localhost":
+        return False
+    try:
+        addresses = {item[4][0] for item in socket.getaddrinfo(host, 443)}
+        return bool(addresses) and all(ipaddress.ip_address(a).is_global for a in addresses)
+    except (OSError, ValueError):
+        return False
 
 def source_url(raw):
     url = urljoin("https://www.google.com", raw)
@@ -10,7 +22,7 @@ def source_url(raw):
     if p.hostname in ("www.google.com", "google.com") and p.path == "/url":
         url = parse_qs(p.query).get("q", [""])[0]
         p = urlsplit(url)
-    if p.scheme != "https" or not p.hostname or p.hostname == "google.com" or p.hostname.endswith(".google.com"):
+    if p.scheme != "https" or p.username or p.password or not p.hostname or p.hostname == "google.com" or p.hostname.endswith(".google.com"):
         return ""
     return url
 
@@ -45,8 +57,11 @@ def queries(question, limit=3):
 
 def read_sources(browser, results, max_pages=3):
     for result in results[:max_pages]:
+        if not safe_host(result["url"]):
+            continue
         page = browser.new_page()
         try:
+            page.route("**/*", lambda route: route.continue_() if urlsplit(route.request.url).scheme == "https" and safe_host(route.request.url) else route.abort())
             page.goto(result["url"], wait_until="domcontentloaded", timeout=15000)
             page.locator("body").wait_for(timeout=5000)
             text = page.locator("body").inner_text(timeout=5000)
