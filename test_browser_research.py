@@ -64,6 +64,20 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertFalse(safe_host("https://example.com"))
         self.assertFalse(safe_host("https://localhost"))
 
+    def test_common_words_do_not_make_unrelated_passages_relevant(self):
+        rows = [{"url":"https://example.com","snippet":"This is the best way to grow flowers in a garden."}]
+        self.assertEqual(summarize(rows, "What is quantum physics?"), browser_research.NO_EVIDENCE)
+
+    def test_multi_term_queries_require_two_topic_terms(self):
+        rows = [{"url":"https://example.com","snippet":"Quantum theory has many applications in modern science."}]
+        self.assertEqual(summarize(rows, "quantum computing"), browser_research.NO_EVIDENCE)
+        rows[0]["snippet"] = "Quantum computing uses quantum mechanical principles."
+        self.assertIn("Quantum computing", summarize(rows, "quantum computing"))
+
+    def test_single_topic_term_remains_supported(self):
+        rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another."}]
+        self.assertIn("Gravity", summarize(rows, "gravity"))
+
     def test_summary(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another. Gravity attracts objects toward one another."}]
         self.assertEqual(summarize(rows,"gravity").count("https://example.com"), 1)
