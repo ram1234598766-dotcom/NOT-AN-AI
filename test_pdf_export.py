@@ -79,6 +79,11 @@ class PdfExportTests(unittest.TestCase):
             {"explicit_citation_references": [{"url": "https://example.org", "matched_search_results": [{"url": "https://example.org", "unexpected": "field"}]}]},
             {"explicit_citation_references_omitted": -1},
             {"explicit_citation_reference_count": True},
+            {"explicit_citation_references": [{"url": "https://example.org"}],
+             "explicit_citation_reference_count": 3,
+             "explicit_citation_references_omitted": 1},
+            {"explicit_citation_references": [{"url": "https://example.org"}],
+             "explicit_citation_reference_count": 0},
         )
         for signal in invalid_signals:
             with self.subTest(signal=signal):
