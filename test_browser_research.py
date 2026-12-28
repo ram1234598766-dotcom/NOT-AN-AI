@@ -189,6 +189,17 @@ class BrowserResearchTests(unittest.TestCase):
         self.assertEqual([batch[0]["url"] for batch in batches],
                          ["https://example.com/first", "https://example.com/second"])
 
+    def test_injected_runner_is_called_with_context_and_query(self):
+        import asyncio
+        context = object()
+        calls = []
+        async def fake(received_context, query):
+            calls.append((received_context, query))
+            return []
+        result = asyncio.run(browser_research.gather_searches(context, ["one", "two"], fake))
+        self.assertEqual(result, [[], []])
+        self.assertEqual(calls, [(context, "one"), (context, "two")])
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
