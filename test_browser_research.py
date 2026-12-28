@@ -420,6 +420,37 @@ class BrowserResearchTests(unittest.TestCase):
         ]
         self.assertEqual(browser_research.possible_disagreements(unrelated, "quantum computing"), [])
 
+    def test_coverage_report_describes_terms_origins_domains_and_domain_labels(self):
+        rows = [
+            {"url": "https://www.gov.in/report", "snippet": "Quantum computing uses quantum states.",
+             "snippet_origin": "page"},
+            {"url": "https://research.edu/paper", "snippet": "Quantum computing studies algorithms.",
+             "snippet_origin": "search"},
+            {"url": "https://example.com/guide", "snippet": "General computing overview."},
+        ]
+        profile = browser_research.coverage_report(rows, "quantum computing algorithms")
+        self.assertEqual(profile["topic_terms_found"], ["algorithms", "computing", "quantum"])
+        self.assertEqual(profile["topic_terms_total"], 3)
+        self.assertEqual(profile["result_excerpts"], 3)
+        self.assertEqual(profile["distinct_domains"], 3)
+        self.assertEqual(profile["excerpt_origins"], {"search": 1, "page": 1, "unknown": 1})
+        self.assertEqual(profile["domain_label_counts"], {
+            "government-domain": 1, "academic-domain": 1, "general": 1})
+
+    def test_summary_discloses_coverage_and_limits_without_quality_verdict(self):
+        rows = [
+            {"url": "https://example.gov.in/page", "snippet": "Quantum computing uses quantum states.",
+             "snippet_origin": "search"},
+            {"url": "https://research.edu/paper", "snippet": "Quantum computing uses quantum algorithms.",
+             "snippet_origin": "page"},
+        ]
+        result = summarize(rows, "quantum computing")
+        self.assertIn("Research coverage (descriptive, not a quality score)", result)
+        self.assertIn("2/2 query terms observed", result)
+        self.assertIn("2 distinct domains", result)
+        self.assertIn("Primary-source status is not assessed", result)
+        self.assertIn("do not establish authority or accuracy", result)
+
     def test_summary(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another. Gravity attracts objects toward one another."}]
         self.assertEqual(summarize(rows,"gravity").count("https://example.com"), 1)
