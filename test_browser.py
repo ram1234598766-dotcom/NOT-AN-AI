@@ -262,7 +262,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_text("Updated tags on 1 selected source.").wait_for()
         self.assertIn("no tags", p.locator("#collectionSources .saved-source small").inner_text().lower())
         p.get_by_role("button", name="Export collection as Markdown").click()
-        with p.expect_download() as download_info:
+        with p.expect_download(timeout=5000) as download_info:
             p.locator("#collectionExportPdf").click()
         self.assertEqual(download_info.value.suggested_filename, "physics-revision.pdf")
         p.get_by_text("PDF download prepared.").wait_for()
