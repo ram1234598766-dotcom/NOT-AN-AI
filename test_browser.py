@@ -33,7 +33,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
     def api(self, route):
         request = route.request
         url = request.url
-        if "/api/health" in url:\n            data = {"ok": True, "service": "not-an-ai", "database": "ok"}\n        elif "/api/update" in url:
+        if "/api/health" in url:
+            data = {"ok": True, "service": "not-an-ai", "database": "ok"}
+        elif "/api/update" in url:
             data = {"ok": False, "message": "No updates"}
         elif "/api/history" in url:
             data = []
