@@ -108,5 +108,15 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(registry.names(), ["local", "web", "planner"])
 
 
+    def test_metadata_exposes_policy_not_handlers(self):
+        registry = ToolRegistry()
+        registry.register({"name": "local-tool", "handler": lambda q: None, "network": False})
+        registry.register({"name": "remote-tool", "handler": lambda q: None, "network": True})
+        self.assertEqual(registry.metadata(), [
+            {"name": "local-tool", "network_required": False, "mode": "offline"},
+            {"name": "remote-tool", "network_required": True, "mode": "online"},
+        ])
+        self.assertNotIn("handler", registry.metadata()[0])
+
 if __name__ == "__main__":
     unittest.main()
