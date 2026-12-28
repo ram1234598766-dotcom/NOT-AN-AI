@@ -92,3 +92,12 @@ from backup import backup_database
 
 backup_database("agent.db", "backups/agent-backup.sqlite3")
 ```
+
+
+The command-line equivalent uses the configured database path:
+
+```sh
+python backup.py backups/agent-backup.sqlite3
+```
+
+Create the destination directory first. The command prints the verified backup path and exits with an error if the source or destination cannot be safely processed.
