@@ -107,10 +107,14 @@ def citation_target_matches(reference_url, identifier, sources, exclude_url=""):
         candidate_url = candidate.get("url", "")
         candidate_key = None
         if candidate_url:
+            safe_candidate_url = browser_research.source_url(candidate_url)
+            if not safe_candidate_url:
+                continue
+            candidate_url = safe_candidate_url
             try:
                 candidate_key = source_key(candidate_url)
-            except ValueError:
-                candidate_key = None
+            except (TypeError, ValueError):
+                continue
         if excluded_key and candidate_key == excluded_key:
             continue
         url_match = bool(target_key and candidate_key == target_key)
