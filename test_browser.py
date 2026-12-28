@@ -62,6 +62,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     item = {"id": 1, "title": payload["title"], "url": payload["url"], "text": payload.get("text", ""), "created": 1, "note": "", "read_at": None, "tags": []}
                     self.saved_sources = [item]
                     data = {"ok": True, "source": item}
+        elif "/api/collections/" in url and url.endswith("/export.pdf"):
+            route.fulfill(status=200, headers={"Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Physics-revision.pdf"'}, body=b"%PDF-1.4\\n%%EOF\\n")
+            return
         elif "/api/collections" in url:
             if request.method == "GET":
                 data = self.collections
@@ -253,6 +256,10 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_text("Updated tags on 1 selected source.").wait_for()
         self.assertIn("No tags", p.locator("#collectionSources .saved-source small").inner_text())
         p.get_by_role("button", name="Export collection as Markdown").click()
+        with p.expect_download() as download_info:
+            p.locator("#collectionExportPdf").click()
+        self.assertEqual(download_info.value.suggested_filename, "physics-revision.pdf")
+        p.get_by_text("PDF download prepared.").wait_for()
         self.assertFalse(self.errors)
 
     def test_mobile_conversation_drawer_open_close_and_focus(self):
