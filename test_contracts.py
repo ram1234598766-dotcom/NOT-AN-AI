@@ -94,6 +94,7 @@ class RegistryTests(unittest.TestCase):
             {"answer": "ok", "sources": [{"url": 7}], "mode": "local"},
             {"answer": "ok", "sources": [{"extra": "field"}], "mode": "local"},
             {"answer": "ok", "sources": [], "mode": ""},
+            {"answer": "ok", "sources": [], "mode": "local", "debug": "unexpected"},
         ]
         for result in invalid_results:
             registry = ToolRegistry()
