@@ -86,6 +86,30 @@ def original_record_locator_hint(title, url, text):
 
 
 
+
+def citation_target_match(reference_url, identifier, sources):
+    """Match an explicit identifier/URL against current results without topic inference."""
+    target_key = source_key(reference_url) if reference_url else None
+    normalized_identifier = (identifier or "").casefold().strip()
+    for candidate in sources:
+        candidate_url = candidate.get("url", "")
+        if target_key and candidate_url:
+            try:
+                if source_key(candidate_url) == target_key:
+                    return candidate
+            except ValueError:
+                pass
+        if not normalized_identifier:
+            continue
+        visible = " ".join((
+            candidate_url,
+            candidate.get("title", ""),
+            candidate.get("text", ""),
+        )).casefold()
+        if normalized_identifier in visible:
+            return candidate
+    return None
+
 def explicit_citation_trail(source, sources):
     """Extract only URLs/identifiers explicitly visible in an excerpt."""
     text = source.get("text", "") if isinstance(source.get("text", ""), str) else ""
@@ -96,10 +120,6 @@ def explicit_citation_trail(source, sources):
         flags=browser_research.re.I)
     references = []
     seen = set()
-    result_by_key = {
-        source_key(item.get("url", "")): item
-        for item in sources if item.get("url")
-    }
     for raw in url_candidates:
         cleaned = raw.rstrip(".,;:!?)\u005d}")
         safe_url = browser_research.source_url(cleaned)
@@ -109,12 +129,13 @@ def explicit_citation_trail(source, sources):
         if not key or key in seen or key == source_key(source.get("url", "")):
             continue
         seen.add(key)
-        matched = result_by_key.get(key)
+        matched = citation_target_match(safe_url, "", sources)
         references.append({
             "url": safe_url,
             "relationship": "explicit-url-in-excerpt",
             "matched_search_result": bool(matched),
             "matched_title": matched.get("title", "") if matched else "",
+            "matched_search_result_url": matched.get("url", "") if matched else "",
         })
     for raw in doi_candidates:
         identifier = raw.rstrip(".,;:)")
@@ -123,13 +144,14 @@ def explicit_citation_trail(source, sources):
         if key in seen:
             continue
         seen.add(key)
-        matched = result_by_key.get(key)
+        matched = citation_target_match(safe_url, identifier, sources)
         references.append({
             "url": safe_url,
             "relationship": "doi-identifier-in-excerpt",
             "identifier": identifier,
             "matched_search_result": bool(matched),
             "matched_title": matched.get("title", "") if matched else "",
+            "matched_search_result_url": matched.get("url", "") if matched else "",
         })
     return {
         "explicit_citation_references": references[:8],
