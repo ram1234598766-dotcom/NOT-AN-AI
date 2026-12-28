@@ -87,28 +87,44 @@ def original_record_locator_hint(title, url, text):
 
 
 
-def citation_target_match(reference_url, identifier, sources, exclude_url=""):
-    """Match an explicit identifier/URL against other current results only."""
+def citation_target_matches(reference_url, identifier, sources, exclude_url=""):
+    """Return distinct current results matching an explicit URL or identifier."""
     target_key = source_key(reference_url) if reference_url else None
     excluded_key = source_key(exclude_url) if exclude_url else None
     normalized_identifier = (identifier or "").casefold().strip()
+    matches = []
+    seen = set()
     for candidate in sources:
+        if not isinstance(candidate, dict):
+            continue
         candidate_url = candidate.get("url", "")
-        if excluded_key and candidate_url:
+        candidate_key = None
+        if candidate_url:
             try:
-                if source_key(candidate_url) == excluded_key:
-                    continue
+                candidate_key = source_key(candidate_url)
             except ValueError:
-                pass
-        if target_key and candidate_url:
-            try:
-                if source_key(candidate_url) == target_key:
-                    return candidate
-            except ValueError:
-                pass
-        if citation_identifier_visible(normalized_identifier, candidate):
-            return candidate
-    return None
+                candidate_key = None
+        if excluded_key and candidate_key == excluded_key:
+            continue
+        url_match = bool(target_key and candidate_key == target_key)
+        identifier_match = citation_identifier_visible(normalized_identifier, candidate)
+        if not url_match and not identifier_match:
+            continue
+        identity = candidate_key or (
+            candidate.get("title", ""),
+            candidate.get("text", ""),
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        matches.append(candidate)
+    return matches
+
+
+def citation_target_match(reference_url, identifier, sources, exclude_url=""):
+    """Return the first matching result for legacy single-result displays."""
+    matches = citation_target_matches(reference_url, identifier, sources, exclude_url)
+    return matches[0] if matches else None
 
 def citation_reference_context(text, start, end, max_chars=280):
     """Return bounded sentence context around a visible citation token."""
@@ -196,9 +212,17 @@ def explicit_citation_trail(source, sources):
         if not key or key in seen or key == source_key(source.get("url", "")):
             continue
         seen.add(key)
-        matched = citation_target_match(safe_url, "", sources, source.get("url", ""))
+        matched_candidates = citation_target_matches(
+            safe_url, "", sources, source.get("url", ""))
+        matched = matched_candidates[0] if matched_candidates else None
+        matched_domains = sorted({
+            source_key(item.get("url", ""))[0]
+            for item in matched_candidates if item.get("url")
+        })
         references.append({
             "url": safe_url,
+            "matched_search_result_count": len(matched_candidates),
+            "matched_search_result_domains": matched_domains[:5],
             "reference_context": citation_reference_context(
                 text, match.start(), match.start() + len(cleaned)),
             "relationship": "explicit-url-in-excerpt",
@@ -215,9 +239,17 @@ def explicit_citation_trail(source, sources):
         if key in seen:
             continue
         seen.add(key)
-        matched = citation_target_match(safe_url, identifier, sources, source.get("url", ""))
+        matched_candidates = citation_target_matches(
+            safe_url, identifier, sources, source.get("url", ""))
+        matched = matched_candidates[0] if matched_candidates else None
+        matched_domains = sorted({
+            source_key(item.get("url", ""))[0]
+            for item in matched_candidates if item.get("url")
+        })
         references.append({
             "url": safe_url,
+            "matched_search_result_count": len(matched_candidates),
+            "matched_search_result_domains": matched_domains[:5],
             "reference_context": citation_reference_context(
                 text, match.start(), match.start() + len(identifier)),
             "relationship": "doi-identifier-in-excerpt",
