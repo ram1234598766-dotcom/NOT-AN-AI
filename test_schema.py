@@ -30,6 +30,7 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(self.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
         self.assertEqual(self.db.execute("SELECT content FROM chat_messages").fetchall(), [('keep this',)])
         self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_sources'").fetchone())
+        self.assertIsNotNone(self.db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='saved_source_tags'").fetchone())
 
     def test_legacy_history_is_preserved(self):
         self.db.execute("CREATE TABLE messages(role TEXT,content TEXT)")
