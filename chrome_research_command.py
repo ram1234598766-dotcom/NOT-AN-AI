@@ -554,6 +554,7 @@ def run(question, search=None):
             "original_record_locator_note": signal["original_record_locator_note"],
             "explicit_citation_references": signal["explicit_citation_references"],
             "explicit_citation_reference_count": signal["explicit_citation_reference_count"],
+            "explicit_citation_references_omitted": max(0, int(signal["explicit_citation_reference_count"]) - len(signal["explicit_citation_references"])),
             "explicit_citation_trail_note": signal["explicit_citation_trail_note"],
             "exact_excerpt_match_domains": signal["exact_excerpt_match_domains"],
             "similar_title_domains": signal["similar_title_domains"],
