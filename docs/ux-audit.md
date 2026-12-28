@@ -73,4 +73,4 @@ Checked items are code-level affordances, not certification. Manual and automate
 5. Run axe-equivalent checks and manually verify contrast/screen-reader behavior.
 
 **Verification note:** this audit is based on source inspection. No live screenshot, screen-reader run, contrast measurement or formal WCAG audit was performed.
-- Added a mobile conversation drawer with a backdrop, Escape dismissal, focus transfer/return, background scroll lock, and desktop-resize cleanup.
+- Added a mobile conversation drawer with a backdrop, Escape dismissal, focus transfer/return and keyboard containment, background scroll lock, and desktop-resize cleanup.
