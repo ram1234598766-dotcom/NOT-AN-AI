@@ -19,6 +19,7 @@ from text_tools import handle as text_handle
 from text_diff import handle as diff_handle
 from text_replace import handle as replace_handle
 from report_export import handle as export_handle
+from pdf_export import render as render_pdf, safe_filename as pdf_safe_filename
 ROOT=Path(__file__).resolve().parent
 CONFIG=load_config()
 DB=CONFIG.database_path
@@ -181,6 +182,26 @@ class Handler(BaseHTTPRequestHandler):
        'sources':[{'id':i,'title':t,'url':u,'text':e,'created':created_at,'note':note,'read_at':read_at,'tags':_saved_source_tags(c,i)}
         for i,t,u,e,created_at,note,read_at in sources]})
    return self.json(collections)
+  elif route.startswith('/api/collections/') and route.endswith('/export.pdf'):
+   parts=route.strip('/').split('/')
+   if len(parts)!=4 or parts[0:2]!=['api','collections'] or parts[3]!='export.pdf':
+    return self.error('not_found','Not found',404)
+   try:collection_id=int(parts[2])
+   except ValueError:return self.error('invalid_collection','Invalid collection ID')
+   if collection_id<1:return self.error('invalid_collection','Invalid collection ID')
+   with db() as c:
+    collection=c.execute('SELECT name,description FROM research_collections WHERE id=?',(collection_id,)).fetchone()
+    if not collection:return self.error('collection_not_found','Collection not found',404)
+    rows=c.execute('''SELECT s.title,s.url,s.note,s.excerpt FROM collection_sources cs
+      JOIN saved_sources s ON s.id=cs.source_id
+      WHERE cs.collection_id=? ORDER BY cs.added,s.id''',(collection_id,)).fetchall()
+    sources=[]
+    for title,url,note,excerpt in rows:
+     sources.append({'title':title,'url':url,'note':note,'text':excerpt,'tags':_saved_source_tags(c, next(row[0] for row in c.execute('SELECT s.id FROM collection_sources cs JOIN saved_sources s ON s.id=cs.source_id WHERE cs.collection_id=? AND s.url=?',(collection_id,url)).fetchall()))})
+   try:raw=render_pdf(collection[0],collection[1],sources)
+   except ValueError as error:return self.error('pdf_export_invalid',str(error))
+   filename=pdf_safe_filename(collection[0])
+   self.send_response(200);self.send_header('Content-Type','application/pdf');self.send_header('Content-Length',str(len(raw)));self.send_header('Content-Disposition','attachment; filename="'+filename+'"');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
   elif route=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
    except ValueError:return self.error('invalid_conversation','Invalid conversation')
