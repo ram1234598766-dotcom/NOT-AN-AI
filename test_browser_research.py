@@ -34,6 +34,15 @@ class BrowserResearchTests(unittest.TestCase):
                 research("gravity")
         self.assertEqual(launch.call_count, 2)
 
+    def test_parallel_results_merge_in_query_order_and_deduplicate(self):
+        first = {"url":"https://example.com/a","query":"first"}
+        duplicate = {"url":"https://example.com/a","query":"second"}
+        second = {"url":"https://example.com/b","query":"second"}
+        self.assertEqual(browser_research.merge_results([[first],[duplicate,second],[]]), [first,second])
+
+    def test_empty_parallel_batches(self):
+        self.assertEqual(browser_research.merge_results([[],[],[]]), [])
+
     def test_empty_summary(self):
         self.assertIn("No relevant", summarize([], "question"))
     def test_invalid_limits(self):
