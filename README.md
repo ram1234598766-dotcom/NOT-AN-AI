@@ -153,3 +153,12 @@ The internal `ToolRegistry` is an explicit allow-list, not an automatic plugin l
 ## Runtime tool discovery API
 
 `GET /api/tools` (also `/api/v1/tools`) returns the statically registered runtime tool IDs and their offline/online network requirement. The endpoint exposes no handler objects, code, credentials or dynamic invocation surface. It complements `/api/capabilities`: the latter describes user-facing capability areas, while this endpoint reports the actual dispatcher registry.
+
+## Runtime tool registry
+
+The assistant dispatches through a static, explicit allow-list in `agent.py`. The registry validates tool names, request sizes, network policy and response shape before returning results. Online tools are blocked when a request uses `/offline`; explicit `/web`, `/research` and `/plan` commands select their corresponding registered handlers. This is internal routing, not arbitrary plugin loading or autonomous code execution.
+
+- `GET /api/tools` (also `GET /api/v1/tools`) reports registered tool names and whether network access is required.
+- Handler functions are never exposed in the discovery response.
+- Tool results must contain exactly `answer`, `sources` and `mode`; source objects accept only `title`, `url` and `text` string fields.
+- `GET /api/capabilities` is a separate descriptive feature manifest; it is not a promise that every listed item is a separately registered runtime tool.
