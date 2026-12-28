@@ -23,6 +23,13 @@ class Tests(unittest.TestCase):
    self.assertIn('Physics',knowledge(c,'/knowledge')['answer'])
    self.assertIn('Deleted',knowledge(c,'/forget Physics')['answer'])
    self.assertIn('No local',knowledge(c,'/find gravity')['answer'])
+ def test_knowledge_bounds(self):
+  with sqlite3.connect(':memory:') as c:
+   knowledge(c,'/learn X\nfirst gravity passage.')
+   knowledge(c,'/learn X\nreplacement gravity passage.')
+   self.assertNotIn('first',knowledge(c,'/find gravity')['answer'])
+   with self.assertRaises(ValueError):knowledge(c,'/learn Y\n'+'x'*18001)
+   with self.assertRaises(ValueError):knowledge(c,'/find ')
  def test_help(self):self.assertEqual(respond('hello')['sources'],[])
  def test_rank(self):
   p=[{'title':'Gravity','extract':'Gravity attracts objects. Light travels fast.','fullurl':'https://en.wikipedia.org/wiki/Gravity'}]
