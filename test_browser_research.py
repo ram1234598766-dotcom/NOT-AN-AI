@@ -123,6 +123,12 @@ class BrowserResearchTests(unittest.TestCase):
                          'Gravity attracts all objects.')
         link.evaluate.assert_awaited_once()
 
+    def test_parallel_merge_preserves_successful_batches(self):
+        good = [{"url": "https://example.com/a"}]
+        batches = [RuntimeError("tab failed"), good, []]
+        self.assertEqual(browser_research.merge_results(
+            [batch for batch in batches if isinstance(batch, list)]), good)
+
     def test_empty_parallel_batches(self):
         self.assertEqual(browser_research.merge_results([[],[],[]]), [])
 
