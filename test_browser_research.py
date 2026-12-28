@@ -283,6 +283,26 @@ class BrowserResearchTests(unittest.TestCase):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another."}]
         self.assertIn("Gravity", summarize(rows, "gravity"))
 
+    def test_matching_evidence_from_distinct_domains_is_grouped(self):
+        sentence = "Quantum computing uses quantum mechanical principles."
+        rows = [
+            {"url": "https://example.com/a", "snippet": sentence},
+            {"url": "https://research.edu/paper", "snippet": sentence},
+        ]
+        result = summarize(rows, "quantum computing")
+        self.assertIn("seen on 2 distinct domains", result)
+        self.assertIn("https://example.com/a", result)
+        self.assertIn("https://research.edu/paper", result)
+
+    def test_same_domain_does_not_count_as_independent_corroboration(self):
+        sentence = "Quantum computing uses quantum mechanical principles."
+        rows = [
+            {"url": "https://example.com/a", "snippet": sentence},
+            {"url": "https://www.example.com/b", "snippet": sentence},
+        ]
+        result = summarize(rows, "quantum computing")
+        self.assertNotIn("seen on 2 distinct domains", result)
+
     def test_summary(self):
         rows = [{"url":"https://example.com","snippet":"Gravity attracts objects toward one another. Gravity attracts objects toward one another."}]
         self.assertEqual(summarize(rows,"gravity").count("https://example.com"), 1)
