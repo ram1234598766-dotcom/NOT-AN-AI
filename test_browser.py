@@ -253,6 +253,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertIn("research query: example topic", p.locator("#savedSourcesList .saved-source-provenance").inner_text().lower())
         self.assertIn("excerpt origin: page", p.locator("#savedSourcesList .saved-source-provenance").inner_text().lower())
         self.assertIn("language signal: explanatory or supporting detail", p.locator("#savedSourcesList .saved-source-provenance").inner_text().lower())
+        self.assertIn("citation 1 excerpt context: the report cites doi 10.1234/example.2026", p.locator("#savedSourcesList .saved-source-provenance").inner_text().lower())
         self.assertEqual(p.locator("#savedSourcesList a").inner_text(), "Zebra encyclopedia entry")
         p.locator("#savedSourceSearch").fill("wikipedia")
         self.assertTrue(p.locator("#savedSourcesList .saved-source").is_visible())
