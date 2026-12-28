@@ -14,14 +14,16 @@ BASE = "http://127.0.0.1:8765"
 class WorkspaceBrowserTests(unittest.TestCase):
     def setUp(self):
         self.p = sync_playwright().start()
+        self.addCleanup(self.p.stop)
         self.browser = self.p.chromium.launch()
+        self.addCleanup(self.browser.close)
         self.page = self.browser.new_page()
         self.errors = []
         self.asks = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.route("**/api/**", self.api)
         self.page.goto(BASE, wait_until="domcontentloaded")
-        self.page.locator("#chats button").wait_for()
+        self.page.locator("#chats button").first.wait_for()
         self.page.locator("#messages h1").wait_for()
 
     def api(self, route):
@@ -42,10 +44,6 @@ class WorkspaceBrowserTests(unittest.TestCase):
             route.fulfill(status=404, json={"error": "Unexpected request"})
             return
         route.fulfill(json=data)
-
-    def tearDown(self):
-        self.browser.close()
-        self.p.stop()
 
     def test_offline_submission_and_reuse(self):
         p = self.page
