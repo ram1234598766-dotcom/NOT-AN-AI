@@ -97,6 +97,24 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.get_by_text("Browser network: Online").wait_for()
         self.assertFalse(self.errors)
 
+    def test_mobile_conversation_drawer_open_close_and_focus(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
+        toggle = p.locator("#toggle")
+        toggle.click()
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        self.assertTrue(p.locator("#sidebarScrim").is_visible())
+        self.assertTrue(p.locator("#sidebar").is_visible())
+        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
+        p.keyboard.press("Escape")
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        self.assertFalse(p.locator("#sidebarScrim").is_visible())
+        self.assertEqual(p.evaluate("document.activeElement.id"), "toggle")
+        toggle.click()
+        p.locator("#sidebarScrim").click(position={"x": 350, "y": 300})
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        self.assertFalse(self.errors)
+
     def test_command_palette_keyboard_search_and_selection(self):
         p = self.page
         p.keyboard.press("Control+k")
