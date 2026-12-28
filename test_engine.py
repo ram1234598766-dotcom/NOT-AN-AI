@@ -62,6 +62,13 @@ class Tests(unittest.TestCase):
    self.assertEqual(answer('/research gravity')['mode'],'Wikipedia research')
    lookup.assert_called_once_with('gravity')
  def test_help(self):self.assertEqual(respond('hello')['sources'],[])
+ def test_unicode_retrieval_normalization(self):
+  from engine import normalize_text, terms
+  self.assertEqual(normalize_text('  ＰＨＹＳＩＣＳ  '),'physics')
+  self.assertEqual(terms('Straße'),terms('STRASSE'))
+  self.assertEqual(terms('Cafe\u0301'),terms('Café'))
+  with self.assertRaises(TypeError):normalize_text(None)
+
  def test_rank(self):
   p=[{'title':'Gravity','extract':'Gravity attracts objects. Light travels fast.','fullurl':'https://en.wikipedia.org/wiki/Gravity'}]
   self.assertEqual(rank('what is gravity',p)[0]['text'],'Gravity attracts objects.')
