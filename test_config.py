@@ -18,6 +18,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(settings.request_max_bytes, 100000)
         self.assertEqual(settings.research_timeout_seconds, 10)
         self.assertEqual(settings.log_level, "INFO")
+        self.assertEqual(settings.max_concurrent_requests, 8)
 
     def test_environment_overrides(self):
         values = {
@@ -26,6 +27,7 @@ class ConfigTests(unittest.TestCase):
             "NOT_AN_AI_MAX_REQUEST_BYTES": "50000",
             "NOT_AN_AI_RESEARCH_TIMEOUT": "5",
             "NOT_AN_AI_LOG_LEVEL": "debug",
+            "NOT_AN_AI_MAX_CONCURRENT_REQUESTS": "12",
         }
         with patch.dict(os.environ, values, clear=True):
             settings = config.load_config()
@@ -34,6 +36,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(settings.request_max_bytes, 50000)
         self.assertEqual(settings.research_timeout_seconds, 5)
         self.assertEqual(settings.log_level, "DEBUG")
+        self.assertEqual(settings.max_concurrent_requests, 12)
 
     def test_json_log_formatter_emits_structured_fields(self):
         record = logging.LogRecord("agent.http", logging.WARNING, "", 0, "request failed: %s", ("timeout",), None)
@@ -49,6 +52,8 @@ class ConfigTests(unittest.TestCase):
             ({"NOT_AN_AI_MAX_REQUEST_BYTES": "0"}, "NOT_AN_AI_MAX_REQUEST_BYTES"),
             ({"NOT_AN_AI_RESEARCH_TIMEOUT": "61"}, "NOT_AN_AI_RESEARCH_TIMEOUT"),
             ({"NOT_AN_AI_LOG_LEVEL": "VERBOSE"}, "NOT_AN_AI_LOG_LEVEL"),
+            ({"NOT_AN_AI_MAX_CONCURRENT_REQUESTS": "0"}, "NOT_AN_AI_MAX_CONCURRENT_REQUESTS"),
+            ({"NOT_AN_AI_MAX_CONCURRENT_REQUESTS": "65"}, "NOT_AN_AI_MAX_CONCURRENT_REQUESTS"),
         )
         for values, expected in cases:
             with self.subTest(values=values), patch.dict(os.environ, values, clear=True):
