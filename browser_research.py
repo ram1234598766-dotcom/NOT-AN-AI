@@ -7,10 +7,11 @@ import ipaddress
 import socket
 
 def safe_host(url):
-    host = urlsplit(url).hostname
-    if not host or host.casefold() == "localhost":
-        return False
     try:
+        parsed = urlsplit(url)
+        host = parsed.hostname
+        if parsed.scheme != "https" or parsed.port not in (None, 443) or not host or host.casefold() == "localhost":
+            return False
         addresses = {item[4][0] for item in socket.getaddrinfo(host, 443)}
         return bool(addresses) and all(ipaddress.ip_address(a).is_global for a in addresses)
     except (OSError, ValueError):
@@ -79,9 +80,10 @@ def research(question, limit=3, read_pages=False):
     results, seen = [], set()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=False)
+        context = browser.new_context(service_workers="block")
         try:
             for query in queries(question, limit):
-                page = browser.new_page()
+                page = context.new_page()
                 try:
                     page.goto("https://www.google.com/search?q=" + quote(query), wait_until="domcontentloaded", timeout=20000)
                     page.wait_for_timeout(1500)
@@ -97,7 +99,7 @@ def research(question, limit=3, read_pages=False):
                 finally:
                     page.close()
             if read_pages:
-                read_sources(browser, results)
+                read_sources(context, results)
         finally:
             browser.close()
     return results
