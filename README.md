@@ -24,3 +24,6 @@ Research is Wikipedia-only; no original generative reasoning, image OCR, documen
 
 ## Offline text tools
 Use `/summarize`, `/keywords`, or `/outline` followed by pasted text (up to 20,000 characters). These explicit commands never call Wikipedia. Summaries select up to three original sentences using word-frequency scoring; outlines list opening words rather than inventing headings. Text is still stored in local conversation history. The tools do not upload files or use OCR.
+
+## Local conversation search
+Search saved user and assistant messages from the sidebar. Matching is a case-insensitive literal substring for ordinary ASCII text, capped at 30 recent messages. Search runs against the local SQLite database and does not call Wikipedia.

@@ -18,6 +18,13 @@ def db():
   c.execute('INSERT INTO conversations VALUES(1,?,?)',('New conversation',time.time()))
   c.execute('INSERT INTO chat_messages(conversation,role,content,created) SELECT 1,role,content,? FROM messages ORDER BY rowid',(time.time(),))
  return c
+def search_history(c,q):
+ q=q.strip()
+ if not q or len(q)>100: raise ValueError('Enter 1 to 100 search characters')
+ pattern='%'+q.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
+ rows=c.execute("""SELECT conversation,content FROM chat_messages
+ WHERE content LIKE ? ESCAPE '\\' ORDER BY id DESC LIMIT 30""",(pattern,)).fetchall()
+ return [{'conversation':cid,'snippet':content[:240]} for cid,content in rows]
 def research(q):
  with db() as c:
   row=c.execute('SELECT data FROM cache_v2 WHERE q=? AND saved>?',(q,time.time()-86400)).fetchone()
@@ -44,6 +51,12 @@ class Handler(BaseHTTPRequestHandler):
   elif path.path=='/api/conversations':
    with db() as c:rows=c.execute('SELECT id,title FROM conversations ORDER BY id DESC').fetchall()
    self.json([{'id':i,'title':t} for i,t in rows])
+  elif path.path=='/api/search':
+   q=urllib.parse.parse_qs(path.query).get('q',[''])[0]
+   try:
+    with db() as c: results=search_history(c,q)
+   except ValueError as e:return self.json({'error':str(e)},400)
+   return self.json(results)
   elif path.path=='/api/history':
    try:cid=int(urllib.parse.parse_qs(path.query).get('conversation',['1'])[0])
    except ValueError:return self.json({'error':'Invalid conversation'},400)
