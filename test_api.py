@@ -6,7 +6,7 @@ class ApiTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.patch=patch.object(agent,'DB',Path(self.tmp.name)/'test.db');self.patch.start()
   with agent.db():pass
-  self.server=agent.ThreadingHTTPServer(('127.0.0.1',0),agent.Handler)
+  self.server=agent.BoundedThreadingHTTPServer(('127.0.0.1',0),agent.Handler,agent.CONFIG.max_concurrent_requests)
   self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
   self.base='http://127.0.0.1:'+str(self.server.server_port)
  def tearDown(self):
