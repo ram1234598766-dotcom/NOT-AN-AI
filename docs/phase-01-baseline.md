@@ -135,3 +135,5 @@ Reproducible release verification commands are documented in README.md. The base
 - Temporary artifacts and database connections are cleaned up on success and failure.
 - Added tests for restore/readability, replacement, same-path rejection and missing paths.
 - Backup remains explicit and local; no automatic scheduling or remote upload was introduced.
+
+- Added `python backup.py backups/agent-backup.sqlite3` as an explicit local backup command using the validated configured database path.
