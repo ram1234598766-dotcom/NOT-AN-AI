@@ -30,7 +30,7 @@ def _validate_response(result: object) -> Optional[Response]:
         return None
     if not isinstance(result, dict):
         raise TypeError("Tool result must be an object or None")
-    if set(result) < {"answer", "sources", "mode"}:
+    if not {"answer", "sources", "mode"} <= set(result):
         raise ValueError("Tool result is missing required fields")
     if not isinstance(result["answer"], str) or not result["answer"].strip():
         raise ValueError("Tool answer must be a nonempty string")
