@@ -93,3 +93,6 @@ Checked items are code-level affordances, not certification. Manual and automate
 
 
 - Collection detail supports selecting source cards and applying a tag addition or removal in one scoped operation. Selection count and action availability are exposed in the UI; the API validates collection membership, unique IDs, a 100-source batch ceiling, tag length and the per-source 12-tag limit before committing all changes atomically.
+
+
+- Added a direct collection PDF download backed by a dependency-free local PDF generator. It paginates selectable text, includes collection metadata and source URLs/tags/notes/excerpts, returns a real `application/pdf` attachment, and imposes explicit input/source limits. Built-in Helvetica uses WinAnsi; unsupported Unicode is replaced, and the Markdown export remains available for full-text preservation.
