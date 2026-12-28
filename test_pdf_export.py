@@ -1,6 +1,6 @@
 import unittest
 
-from pdf_export import render, safe_filename
+from pdf_export import _safe_link_url, render, safe_filename
 
 
 class PdfExportTests(unittest.TestCase):
@@ -97,6 +97,19 @@ class PdfExportTests(unittest.TestCase):
         for number, line in enumerate(lines[3:3 + count - 1], 1):
             offset = int(line[:10])
             self.assertTrue(pdf[offset:].startswith(("%d 0 obj" % number).encode("ascii")))
+
+    def test_pdf_link_url_rejects_unsafe_destinations(self):
+        for value in ("http://example.org", "javascript:alert(1)",
+                      "https://user:pass@example.org/path",
+                      "https://example.org:8443/path", "https://[invalid",
+                      "https:///missing-host", "https://example.org/" + "x" * 2048,
+                      None, 42):
+            with self.subTest(value=value):
+                self.assertEqual(_safe_link_url(value), "")
+        for value in ("https://example.org/path",
+                      "https://example.org:443/path?q=1"):
+            with self.subTest(value=value):
+                self.assertEqual(_safe_link_url(value), value)
 
     def test_rejects_malformed_citation_trail_metadata(self):
         invalid_signals = (
