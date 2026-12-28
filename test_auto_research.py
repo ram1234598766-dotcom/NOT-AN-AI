@@ -27,6 +27,21 @@ class AutomaticResearchTests(unittest.TestCase):
             self.assertEqual(agent.answer("quantum physics")["answer"], "Fallback")
             fallback.assert_called_once_with("wikipedia-research", "quantum physics", False)
 
+
+    def test_chrome_sources_without_explicit_evidence_fall_back(self):
+        chrome = {"answer": "Possibly relevant", "sources": [{"title": "T", "url": "https://example.com", "text": "Text"}]}
+        with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", return_value=chrome), patch.object(agent.TOOL_REGISTRY, "run", return_value={"answer": "Fallback", "sources": []}) as fallback:
+            self.assertEqual(agent.answer("unknown topic")["answer"], "Fallback")
+            fallback.assert_called_once_with("wikipedia-research", "unknown topic", False)
+
+    def test_chrome_evidence_flag_must_be_true(self):
+        for evidence in (False, None, 1, "true"):
+            with self.subTest(evidence=evidence):
+                chrome = {"answer": "Maybe", "sources": [{"url": "https://example.com"}], "evidence": evidence}
+                with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", return_value=chrome), patch.object(agent.TOOL_REGISTRY, "run", return_value={"answer": "Fallback", "sources": []}) as fallback:
+                    self.assertEqual(agent.answer("unknown topic")["answer"], "Fallback")
+                    fallback.assert_called_once_with("wikipedia-research", "unknown topic", False)
+
     def test_chrome_failure_falls_back(self):
         with patch.object(agent.TOOL_REGISTRY, "run_first", return_value=None), patch.object(chrome_research_command, "run", side_effect=RuntimeError("blocked")), patch.object(agent.TOOL_REGISTRY, "run", return_value={"answer":"Fallback","sources":[]}):
             self.assertEqual(agent.answer("unknown topic")["answer"], "Fallback")
