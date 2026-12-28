@@ -86,20 +86,27 @@ async def read_sources(browser, results, max_pages=3):
         allowed = urlsplit(url).scheme == "https" and await asyncio.to_thread(safe_host, url)
         await (route.continue_() if allowed else route.abort())
 
-    for result in results[:max_pages]:
+    async def read_one(result):
         if not await asyncio.to_thread(safe_host, result["url"]):
-            continue
-        page = await browser.new_page()
+            return
+        page = None
         try:
+            page = await browser.new_page()
             await page.route("**/*", route_request)
             await page.goto(result["url"], wait_until="domcontentloaded", timeout=15000)
             text = await page.locator("body").inner_text(timeout=5000)
             if text.strip():
                 result["snippet"] = text[:12000]
+                result["snippet_origin"] = "page"
         except Exception:
-            pass
+            # Keep the original search excerpt when a page cannot be read.
+            return
         finally:
-            await page.close()
+            if page is not None:
+                await page.close()
+
+    # The caller bounds this optional work; preserve result order in-place.
+    await asyncio.gather(*(read_one(result) for result in results[:max_pages]))
 
 async def has_challenge(page):
     """Detect known verification pages without attempting to bypass them."""
