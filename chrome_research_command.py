@@ -10,7 +10,7 @@ def source_signals(sources, question):
     sentence_hosts = {}
     for source in sources:
         for sentence in browser_research.re.split(
-                r"(?<=[.!?])\\s+", source.get("text", "")):
+                r"(?<=[.!?])\s+", source.get("text", "")):
             normalized = " ".join(sentence.casefold().split())
             if normalized:
                 host = browser_research.urlsplit(source["url"]).hostname or ""
@@ -25,7 +25,7 @@ def source_signals(sources, question):
         host = host[4:] if host.startswith("www.") else host
         matching_hosts = set()
         for sentence in browser_research.re.split(
-                r"(?<=[.!?])\\s+", source.get("text", "")):
+                r"(?<=[.!?])\s+", source.get("text", "")):
             normalized = " ".join(sentence.casefold().split())
             if normalized and terms & browser_research.topic_terms(sentence):
                 matching_hosts.update(sentence_hosts.get(normalized, set()))
