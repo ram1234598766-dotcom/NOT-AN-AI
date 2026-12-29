@@ -7,6 +7,17 @@ class Tests(unittest.TestCase):
  def test_arithmetic(self):
   self.assertEqual(calculate('(2+3)*4'),20)
   self.assertEqual(calculate('2**10'),1024)
+ def test_intent_dispatch_matches_existing_arithmetic_boundary(self):
+  from engine import classify_local_intent
+  for query in ('2+2',' CALCULATE 6*7 ','= 8/2','2**1000'):
+   self.assertEqual(classify_local_intent(query),'calculator')
+   self.assertEqual(respond(query)['mode'],'local calculator')
+  for query in ('2+2?','calculate 2+2!','calculate gravity','...'):
+   self.assertIsNone(classify_local_intent(query))
+   self.assertIsNone(respond(query))
+  self.assertEqual(respond('2+2')['answer'],'4')
+  self.assertIn('Cannot calculate',respond('2**1000')['answer'])
+
  def test_reject(self):
   for x in ['2**1000','__import__("os")','1/0']:
    with self.assertRaises((ValueError,SyntaxError,ArithmeticError)):calculate(x)
