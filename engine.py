@@ -25,7 +25,8 @@ def terms(s): return set(re.findall(r'[^\W_]+',normalize_text(s)))-STOP
 def classify_local_intent(text):
  normalized=normalize_text(text).strip(' ?!.')
  if normalized in {'hello','hi','help','what can you do'}: return 'help'
- if re.fullmatch(r'(?:calculate\s+|=\s*)?[\d\s.+*/%()\-]+',normalized) and any(c.isdigit() for c in normalized): return 'calculator'
+ match=re.fullmatch(r'\s*(?:calculate\s+|=\s*)?([\d\s.+*/%()\-]+)\s*',text,re.I)
+ if match and any(c.isdigit() for c in match[1]): return 'calculator'
  return None
 def rank(q,pages):
  words=terms(q); out=[]
@@ -35,10 +36,12 @@ def rank(q,pages):
    if score and sentence: out.append({'title':p['title'],'url':p.get('fullurl',''),'text':sentence,'score':score})
  return sorted(out,key=lambda x:-x['score'])[:8]
 def respond(q):
- m=re.fullmatch(r'\s*(?:calculate\s+|=\s*)?([\d\s.+*/%()\-]+)\s*',q,re.I)
- if m and any(c.isdigit() for c in m[1]):
+ intent=classify_local_intent(q)
+ if intent=='calculator':
+  m=re.fullmatch(r'\s*(?:calculate\s+|=\s*)?([\d\s.+*/%()\-]+)\s*',q,re.I)
+
   try: return {'answer':str(calculate(m[1])),'sources':[],'mode':'local calculator'}
   except (ValueError,SyntaxError,ArithmeticError) as e: return {'answer':'Cannot calculate: '+str(e),'sources':[],'mode':'local calculator'}
- if classify_local_intent(q)=='help':
+ if intent=='help':
   return {'answer':'I can calculate arithmetic locally and look up encyclopedia passages online. I do not use a pretrained model or generate original research answers.','sources':[],'mode':'local help'}
  return None
