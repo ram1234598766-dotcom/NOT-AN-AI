@@ -719,6 +719,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
             filler.style.height = '3000px';
             m.append(filler);
             m.scrollTop = 0;
+            m.dispatchEvent(new Event('scroll'));
         }""")
         jump = p.locator('#jump')
         jump.wait_for(state="visible")
