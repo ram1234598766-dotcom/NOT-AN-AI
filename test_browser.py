@@ -579,6 +579,32 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(messages.get_attribute('aria-live'), 'polite')
         self.assertFalse(self.errors)
 
+    def test_failed_request_clears_live_region_busy_after_error_rendered(self):
+        p = self.page
+        messages = p.locator("#messages")
+        p.evaluate("""() => {
+            const messages = document.querySelector('#messages');
+            window.busyStates = [];
+            new MutationObserver(records => {
+                for (const record of records) {
+                    window.busyStates.push({
+                        value: record.target.getAttribute('aria-busy'),
+                        error: record.target.textContent.includes('temporarily unavailable')
+                    });
+                }
+            }).observe(messages, {attributes: true, attributeFilter: ['aria-busy']});
+        }""")
+        self.fail_next_ask = True
+        p.locator("#input").fill("Explain 2+3")
+        p.locator("#form button").click()
+        p.get_by_role("button", name="Retry last request").wait_for(state="visible")
+        p.wait_for_function("document.querySelector('#messages').getAttribute('aria-busy') === 'false'")
+        states = p.evaluate("window.busyStates")
+        self.assertEqual([state["value"] for state in states], ["true", "false"])
+        self.assertTrue(states[-1]["error"], "busy must clear after the error is rendered")
+        self.assertEqual(messages.get_attribute("aria-live"), "polite")
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
