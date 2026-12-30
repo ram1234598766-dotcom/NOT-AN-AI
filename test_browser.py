@@ -710,6 +710,24 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(messages.evaluate("(el) => getComputedStyle(el).transitionDuration"), "0s")
         self.assertFalse(self.errors)
 
+    def test_latest_control_returns_focus_before_hiding(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.evaluate("""() => {
+            const m = document.querySelector('#messages');
+            const filler = document.createElement('div');
+            filler.style.height = '3000px';
+            m.append(filler);
+            m.scrollTop = 0;
+        }""")
+        jump = p.locator('#jump')
+        jump.wait_for(state="visible")
+        jump.focus()
+        p.keyboard.press("Enter")
+        jump.wait_for(state="hidden")
+        self.assertEqual(p.evaluate("document.activeElement.id"), "messages")
+        self.assertFalse(self.errors)
+
     def test_conversation_is_exposed_as_a_polite_live_region(self):
         p = self.page
         messages = p.locator("#messages")
