@@ -208,6 +208,15 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.locator("#input").input_value(), "First chat unsaved draft")
         self.assertFalse(self.errors)
 
+    def test_switching_conversations_preserves_whitespace_draft(self):
+        p = self.page
+        p.locator("#input").fill("   ")
+        p.evaluate("persistComposerDraft()")
+        p.locator("#input").fill("")
+        p.evaluate("input.value = restoreComposerDraft(active)")
+        self.assertEqual(p.locator("#input").input_value(), "   ")
+        self.assertFalse(self.errors)
+
     def test_new_conversation_and_toolbar(self):
         p = self.page
         p.locator("#new").click()
