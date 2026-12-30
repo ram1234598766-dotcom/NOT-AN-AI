@@ -579,7 +579,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.keyboard.press("Enter")
         p.get_by_text("Local result").wait_for()
         self.assertTrue(retry.is_hidden())
-        self.assertEqual(self.asks, ["Explain 2+3", "Explain 2+3"])
+        self.assertEqual(self.asks, [{"q": "Explain 2+3", "conversation": 1}] * 2)
         self.assertFalse(self.errors)
 
     def test_failed_request_can_be_retried_without_losing_mode_or_draft(self):
