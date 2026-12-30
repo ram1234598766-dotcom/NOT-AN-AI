@@ -308,6 +308,21 @@ Run against a clean local installation and record browser, viewport, date and pa
 
 Automated CI is not a substitute for these manual checks. Do not mark Phase 2 complete until results are recorded.
 
+#### Manual audit evidence record
+
+Record each audit independently using the following fields. Do not infer a manual pass from an automated browser test.
+
+- Commit and date:
+- Browser, operating system and assistive technology version:
+- Viewport, zoom and theme (where applicable):
+- Procedure executed:
+- Observed result and pass/fail:
+- Reproduction steps and issue reference for any failure:
+- Auditor:
+
+**Current manual audit status:** not performed. Keyboard-only, screen-reader, zoom, contrast and service recovery results remain outstanding.
+
+
 ### **GUI quality standards**
 
 - Responsive mobile and desktop layouts
