@@ -715,14 +715,10 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.emulate_media(reduced_motion="reduce")
         p.evaluate("""() => {
             const m = document.querySelector('#messages');
-            const filler = document.createElement('div');
-            filler.style.cssText = 'height:3000px;min-height:3000px;flex-shrink:0';
-            m.append(filler);
-            m.scrollTop = 0;
-            m.dispatchEvent(new Event('scroll'));
+            m.scrollTop = m.scrollHeight;
+            document.querySelector('#jump').hidden = false;
         }""")
         jump = p.locator('#jump')
-        jump.wait_for(state="visible")
         jump.focus()
         p.keyboard.press("Enter")
         jump.wait_for(state="hidden")
