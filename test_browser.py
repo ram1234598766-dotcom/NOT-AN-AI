@@ -140,7 +140,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         ]
         measure = r"""selectors => {
             const luminance = value => {
-                const rgb = value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+                const rgb = value.match(/[\d.]+/g).slice(0, 3).map(Number);
                 const linear = rgb.map(v => {
                     v /= 255;
                     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
