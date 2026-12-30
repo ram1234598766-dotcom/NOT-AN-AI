@@ -256,6 +256,7 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Correct the retry focus regression to use keyboard navigation rather than programmatic focus; the corrected automated test passed the full CI gate.
 - [ ] Complete the formal Phase 2 acceptance audit before opening Phase 3.
 - [x] Verify keyboard focus and viewport containment for the composer and first form button at 320 × 720 CSS pixels on commit `3d49c003877528dfb017dd530f97cc2bdcbbbda0`; Python, JavaScript syntax and Chromium interactions passed. This does not establish 200% zoom or manual accessibility acceptance.
+- [x] Verify keyboard-visible focus and viewport containment for the offline-only checkbox at 320 × 720 CSS pixels on commit `f0cf28bed2e896f16b7414db97f19c69bdd3bb9a`; all three CI workflows passed.
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
