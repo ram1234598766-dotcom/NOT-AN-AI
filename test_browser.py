@@ -886,6 +886,18 @@ class WorkspaceBrowserTests(unittest.TestCase):
         )
         first, last = controls.first, controls.last
         self.assertGreater(controls.count(), 1)
+        # Explicitly disabled and hidden controls must not become trap boundaries.
+        p.locator("#sidebar").evaluate("""el => {
+            for (const attrs of [{disabled: true}, {style: 'visibility:hidden'}]) {
+                const button = document.createElement('button');
+                button.tabIndex = 0;
+                for (const [key, value] of Object.entries(attrs)) {
+                    if (key === 'disabled') button.disabled = value;
+                    else button.setAttribute(key, value);
+                }
+                el.append(button);
+            }
+        }""")
         last.focus()
         p.keyboard.press("Tab")
         self.assertTrue(first.evaluate("(el) => el === document.activeElement"))
