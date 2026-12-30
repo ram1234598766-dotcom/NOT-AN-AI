@@ -537,6 +537,23 @@ class WorkspaceBrowserTests(unittest.TestCase):
         outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
         self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
 
+    def test_forced_colors_retry_button_has_visible_keyboard_focus(self):
+        p = self.page
+        p.emulate_media(forced_colors="active")
+        p.locator("#input").fill("Explain 2+3")
+        self.fail_next_ask = True
+        p.locator("#form button").click()
+        retry = p.get_by_role("button", name="Retry last request")
+        retry.wait_for(state="visible")
+        retry.focus()
+        self.assertTrue(retry.evaluate("(el) => el.matches(':focus')"))
+        outline = retry.evaluate("(el) => getComputedStyle(el).outlineStyle")
+        self.assertNotEqual(outline, "none")
+        retry.press("Enter")
+        p.get_by_text("Local result").wait_for()
+        self.assertTrue(retry.is_hidden())
+        self.assertFalse(self.errors)
+
     def test_failed_request_can_be_retried_without_losing_mode_or_draft(self):
         p = self.page
         p.locator('#offlineOnly').check()
