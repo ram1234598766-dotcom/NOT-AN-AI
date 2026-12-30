@@ -902,3 +902,12 @@ Before adding more individual commands, the highest-value next steps are:
 - The Send button remains disabled during initial history hydration, avoiding submission against a partially loaded conversation.
 - Added a browser regression for restoring both persisted history and an unsent draft. Existing live calculator persistence test remains unchanged.
 - CI and manual accessibility verification remain required before Phase 2 can be marked complete.
+
+
+### Narrow-screen multiline draft regression — 30 December 2026
+
+- [x] Verify that Shift+Enter inserts and retains an actual newline in the composer at 320 CSS pixels, without submitting a request or creating a user message.
+- The first assertion exposed a test-fixture mistake: Chromium returned a real newline while the test expected the literal backslash-plus-`n` characters. The assertion was corrected; no application change was needed.
+- Corrected regression commit: `d669cf5728894b6c412adaff6540a12bda94461c`.
+- [x] Python checks, browser JavaScript syntax and Chromium browser interactions all passed on the corrected commit (workflow runs `52725103753`, `52725103801`, `52725103784`).
+- This is automated narrow-viewport coverage only; manual keyboard, screen-reader, zoom and contrast acceptance remains outstanding.
