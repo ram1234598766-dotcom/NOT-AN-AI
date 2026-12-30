@@ -257,6 +257,7 @@ Conceptual interface mockup, not the current deployed design.
 - [ ] Complete the formal Phase 2 acceptance audit before opening Phase 3.
 - [x] Verify keyboard focus and viewport containment for the composer and first form button at 320 × 720 CSS pixels on commit `3d49c003877528dfb017dd530f97cc2bdcbbbda0`; Python, JavaScript syntax and Chromium interactions passed. This does not establish 200% zoom or manual accessibility acceptance.
 - [x] Verify keyboard-visible focus and viewport containment for the offline-only checkbox at 320 × 720 CSS pixels on commit `f0cf28bed2e896f16b7414db97f19c69bdd3bb9a`; all three CI workflows passed.
+- [x] Verify Space toggles the offline-only checkbox on and off at 320 × 720 CSS pixels on commit `a14525147811fdc22f2669f78438a876639a1bc4`; all three CI workflows passed. This is automated keyboard coverage, not manual acceptance.
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
