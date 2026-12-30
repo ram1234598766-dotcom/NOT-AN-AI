@@ -170,7 +170,14 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p = self.page
         measure = r"""() => {
             const luminance = value => {
-                const rgb = value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+                let rgb;
+                if (value.startsWith("#")) {
+                    let hex = value.slice(1);
+                    if (hex.length === 3) hex = [...hex].map(v => v + v).join("");
+                    rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+                } else {
+                    rgb = value.match(/[0-9.]+/g).slice(0, 3).map(Number);
+                }
                 const linear = rgb.map(v => {
                     v /= 255;
                     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -185,9 +192,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
             const muted = root.getPropertyValue("--muted").trim();
             const focus = root.getPropertyValue("--focus").trim();
             const panel = root.getPropertyValue("--panel").trim();
-            const background = root.backgroundColor === "rgba(0, 0, 0, 0)"
-                ? getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()
-                : root.backgroundColor;
+            const background = root.getPropertyValue("--bg").trim();
             return {
                 mutedPanel: ratio(muted, panel),
                 mutedBackground: ratio(muted, background),
@@ -196,8 +201,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 labels: ["#counter", "#privacy", "#connectionStatus"].map(selector => {
                     const el = document.querySelector(selector);
                     return el ? getComputedStyle(el).color : null;
-                }),
-                focusColor: focus
+                })
             };
         }"""
         for light in (False, True):
