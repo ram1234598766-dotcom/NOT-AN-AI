@@ -565,6 +565,17 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertGreaterEqual(send_rect["y"], 0)
         self.assertLessEqual(send_rect["x"] + send_rect["width"], 320)
         self.assertLessEqual(send_rect["y"] + send_rect["height"], 720)
+        p.keyboard.press("Tab")
+        offline = p.locator("#offlineOnly")
+        self.assertTrue(offline.evaluate("(el) => el.matches(':focus-visible')"))
+        offline_rect = offline.bounding_box()
+        self.assertIsNotNone(offline_rect)
+        self.assertGreater(offline_rect["width"], 0)
+        self.assertGreater(offline_rect["height"], 0)
+        self.assertGreaterEqual(offline_rect["x"], 0)
+        self.assertGreaterEqual(offline_rect["y"], 0)
+        self.assertLessEqual(offline_rect["x"] + offline_rect["width"], 320)
+        self.assertLessEqual(offline_rect["y"] + offline_rect["height"], 720)
         self.assertFalse(self.errors)
 
     def test_reduced_motion_disables_conversation_smooth_scrolling(self):
