@@ -725,6 +725,30 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.evaluate("document.activeElement.id"), "messages")
         self.assertFalse(self.errors)
 
+    def test_latest_control_tracks_real_scroll_geometry(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.evaluate("""() => {
+            const m = document.querySelector('#messages');
+            m.style.cssText = 'height:160px;max-height:160px;flex:0 0 160px;overflow:auto';
+            for (let i = 0; i < 12; i++) {
+                const article = document.createElement('article');
+                article.textContent = 'Conversation message ' + i;
+                article.style.cssText = 'height:80px;min-height:80px';
+                m.append(article);
+            }
+            m.scrollTop = 0;
+            m.dispatchEvent(new Event('scroll'));
+        }""")
+        p.locator('#jump').wait_for(state="visible")
+        p.evaluate("""() => {
+            const m = document.querySelector('#messages');
+            m.scrollTop = m.scrollHeight;
+            m.dispatchEvent(new Event('scroll'));
+        }""")
+        p.locator('#jump').wait_for(state="hidden")
+        self.assertFalse(self.errors)
+
     def test_conversation_is_exposed_as_a_polite_live_region(self):
         p = self.page
         messages = p.locator("#messages")
