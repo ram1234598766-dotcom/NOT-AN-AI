@@ -165,6 +165,60 @@ class WorkspaceBrowserTests(unittest.TestCase):
             p.reload()
             self.assertTrue(p.evaluate("document.body.classList.contains('light')"))
     
+    def test_muted_text_and_focus_tokens_meet_contrast_targets(self):
+        """Muted text reaches 4.5:1 and focus indicators reach 3:1 in both themes."""
+        p = self.page
+        measure = r"""() => {
+            const luminance = value => {
+                const rgb = value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+                const linear = rgb.map(v => {
+                    v /= 255;
+                    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+            };
+            const ratio = (a, b) => {
+                const x = luminance(a), y = luminance(b);
+                return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+            };
+            const root = getComputedStyle(document.body);
+            const muted = root.getPropertyValue("--muted").trim();
+            const focus = root.getPropertyValue("--focus").trim();
+            const panel = root.getPropertyValue("--panel").trim();
+            const background = root.backgroundColor === "rgba(0, 0, 0, 0)"
+                ? getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()
+                : root.backgroundColor;
+            return {
+                mutedPanel: ratio(muted, panel),
+                mutedBackground: ratio(muted, background),
+                focusPanel: ratio(focus, panel),
+                focusBackground: ratio(focus, background),
+                labels: ["#counter", "#privacy", "#connectionStatus"].map(selector => {
+                    const el = document.querySelector(selector);
+                    return el ? getComputedStyle(el).color : null;
+                }),
+                focusColor: focus
+            };
+        }"""
+        for light in (False, True):
+            if p.evaluate("document.body.classList.contains('light')") != light:
+                p.locator("#theme").click()
+            result = p.evaluate(measure)
+            theme = "light" if light else "dark"
+            self.assertGreaterEqual(result["mutedPanel"], 4.5,
+                                    f"muted text on panel in {theme} theme")
+            self.assertGreaterEqual(result["mutedBackground"], 4.5,
+                                    f"muted text on page in {theme} theme")
+            self.assertGreaterEqual(result["focusPanel"], 3,
+                                    f"focus indicator on panel in {theme} theme")
+            self.assertGreaterEqual(result["focusBackground"], 3,
+                                    f"focus indicator on page in {theme} theme")
+            self.assertTrue(all(result["labels"]),
+                            f"representative muted labels must exist in {theme} theme")
+            self.assertTrue(all(color == result["labels"][0] for color in result["labels"]),
+                            f"representative labels must use a consistent muted color in {theme} theme")
+        self.assertFalse(self.errors)
+
     def test_offline_submission_and_reuse(self):
         p = self.page
         p.locator("#offlineOnly").check()
