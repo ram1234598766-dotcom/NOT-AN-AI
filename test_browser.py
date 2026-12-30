@@ -150,15 +150,15 @@ class WorkspaceBrowserTests(unittest.TestCase):
             return selectors.map(selector => {
                 const style = getComputedStyle(document.querySelector(selector));
                 const a = luminance(style.color), b = luminance(style.backgroundColor);
-                return [selector, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)];
+                return [selector, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), style.color, style.backgroundColor];
             });
         }"""
         for light in (False, True):
             if p.evaluate("document.body.classList.contains('light')") != light:
                 p.locator("#theme").click()
             self.assertEqual(p.evaluate("document.body.classList.contains('light')"), light)
-            for selector, ratio in p.evaluate(measure, selectors):
-                self.assertGreaterEqual(ratio, 4.5, f"{selector} in {'light' if light else 'dark'} theme: {ratio:.2f}")
+            for selector, ratio, color, background in p.evaluate(measure, selectors):
+                self.assertGreaterEqual(ratio, 4.5, f"{selector} in {'light' if light else 'dark'} theme: {ratio:.2f} ({color} on {background})")
         p.reload()
         self.assertTrue(p.evaluate("document.body.classList.contains('light')"))
 
