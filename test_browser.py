@@ -537,6 +537,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
         outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
         self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
 
+    def test_skip_link_moves_keyboard_focus_to_conversation(self):
+        p = self.page
+        p.keyboard.press("Tab")
+        skip = p.get_by_role("link", name="Skip to conversation")
+        self.assertTrue(skip.evaluate("(el) => el === document.activeElement"),
+                        "skip link should be the first keyboard stop")
+        p.keyboard.press("Enter")
+        messages = p.locator("#messages")
+        self.assertTrue(messages.evaluate("(el) => el === document.activeElement"),
+                        "skip activation should focus the conversation destination")
+        self.assertEqual(messages.get_attribute("tabindex"), "-1")
+        self.assertTrue(messages.evaluate("(el) => el.matches(':focus-visible')"))
+        self.assertFalse(self.errors)
+
     def test_forced_colors_retry_button_has_visible_keyboard_focus(self):
         p = self.page
         p.emulate_media(forced_colors="active")
