@@ -589,7 +589,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 for (const record of records) {
                     window.busyStates.push({
                         value: record.target.getAttribute('aria-busy'),
-                        error: record.target.textContent.includes('temporarily unavailable')
+                        error: record.target.textContent.includes('temporary_unavailable')
                     });
                 }
             }).observe(messages, {attributes: true, attributeFilter: ['aria-busy']});
