@@ -888,7 +888,7 @@ Before adding more individual commands, the highest-value next steps are:
 - [x] Preserve the user's draft when a request fails.
 - [x] Provide a direct retry action that restores the original offline-only mode.
 - [x] Add a browser regression test for transient request failure, retry, and busy-state reset.
-- [ ] Verify Python, browser syntax, and browser interaction workflows on the final request-recovery commit.
+- [x] Verify Python, browser syntax, and browser interaction workflows on request-recovery commit `c269e1f0fa6f9347986a6c6d1e55636a6bd49bb2` (runs `52714428782`, `52714428807`, `52714428827`) and follow-up commit `d7dd740d2f900b7684065bce64bbd71ad1b8d97b` (runs `52715284148`, `52715284188`, `52715284180`). Manual recovery acceptance remains outstanding.
 
 
 ### Conversation history state clarity — 28 December 2026
