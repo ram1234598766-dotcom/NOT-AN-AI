@@ -326,6 +326,21 @@ Record each audit independently using the following fields. Do not infer a manua
 
 **Current manual audit status:** not performed. Keyboard-only, screen-reader, zoom, contrast and service recovery results remain outstanding.
 
+#### Manual execution checklist (not yet run)
+
+Use a single recorded repository revision for each audit session. Repeat affected scenarios after any fix and record the new revision.
+
+| Audit | Execution steps | Pass evidence |
+|---|---|---|
+| Keyboard only | Start with no pointer use; Tab through navigation, composer, settings and recovery controls. Open the mobile drawer, wrap focus in both directions, dismiss with Escape, and verify focus returns to its trigger. Submit and retry a failed request. | Visible focus throughout; logical order; no keyboard trap; actions and recovery reachable. |
+| Screen reader | With a recorded screen reader and browser, navigate landmarks, inspect control names and states, send a message, and trigger an error and retry. | Landmarks and controls identifiable; status and errors announced understandably without disruptive repetition. |
+| Zoom and reflow | Test 200% browser zoom and a separate 320 CSS-pixel viewport; repeat with long messages and the mobile drawer open. | Essential controls remain visible and operable; no unintended page-level horizontal scrolling. |
+| Contrast | Measure rendered text, muted labels, disabled states and keyboard focus indicators in both themes; record tool and ratios. | Ratios meet applicable WCAG 2.2 AA criteria; record any exceptions for review. |
+| Local service recovery | Stop the local service, attempt a request, restart it, and retry using keyboard only. | Failure is understandable, retry is reachable, and recovery does not duplicate submitted content. |
+
+Record failures as failures rather than blocking the entire record; attach reproduction steps and verify fixes independently.
+
+
 Automated reduced-motion coverage is tracked separately: commit `c98d5a336bb985c714a170faa6f4fe27084b1159` adds a Chromium check for immediate conversation scrolling and disabled transitions under `prefers-reduced-motion: reduce`. This is regression coverage, not manual accessibility acceptance. All three GitHub Actions workflows passed on `c98d5a336bb985c714a170faa6f4fe27084b1159` and documentation follow-up `f0515b64a83519cc8fe142c014a6b7e9e01cf6a5`.
 
 Automated live-region coverage: commit `fc123a3736fe4439260a451676e7953c09a6ba55` initializes the polite conversation region as not busy. Commit `22adccdefc7f8f2794537a9fb2008bbbe03d4608` verifies Chromium changes the busy state during submission and clears it after rendering the response. Python, browser JavaScript syntax and Chromium workflows passed on both commits. This does not establish manual screen-reader acceptance. Follow-up commits `60dcb87f` and `59ed0f18` verified that request failures render readable server messages before clearing the busy state, with fallbacks for missing or malformed error fields and unreadable gateway responses. All three CI workflows passed on the corresponding regression commits.
