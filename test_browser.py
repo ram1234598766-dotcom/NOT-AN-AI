@@ -545,8 +545,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#form button").click()
         retry = p.get_by_role("button", name="Retry last request")
         retry.wait_for(state="visible")
-        retry.focus()
-        self.assertTrue(retry.evaluate("(el) => el.matches(':focus')"))
+        p.locator("#input").press("Shift+Tab")
+        self.assertTrue(retry.evaluate("(el) => el.matches(':focus-visible')"),
+                        "reverse Tab from the composer should reach the retry control")
         outline = retry.evaluate("(el) => getComputedStyle(el).outlineStyle")
         self.assertNotEqual(outline, "none")
         retry.press("Enter")
