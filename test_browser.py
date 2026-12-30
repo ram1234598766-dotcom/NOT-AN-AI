@@ -546,6 +546,14 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(messages.evaluate("(el) => getComputedStyle(el).transitionDuration"), "0s")
         self.assertFalse(self.errors)
 
+    def test_conversation_is_exposed_as_a_polite_live_region(self):
+        p = self.page
+        messages = p.locator("#messages")
+        self.assertEqual(messages.get_attribute("aria-live"), "polite")
+        self.assertEqual(messages.get_attribute("tabindex"), "-1")
+        self.assertEqual(messages.get_attribute("aria-busy"), "false")
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
