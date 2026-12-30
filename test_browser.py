@@ -631,6 +631,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
         ])
         self.assertFalse(self.errors)
 
+    def test_api_reports_unreadable_server_response_without_crashing(self):
+        self.page.route(
+            "**/api/ask",
+            lambda route: route.fulfill(
+                status=502, content_type="text/html", body="<html>Bad gateway</html>"
+            ),
+        )
+        message = self.page.evaluate("""async () => {
+            try { await api('/api/ask', {q: 'test'}); }
+            catch (error) { return error.message; }
+        }""")
+        self.assertEqual(message, "Server returned an unreadable response (HTTP 502).")
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
