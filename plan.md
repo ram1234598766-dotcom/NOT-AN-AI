@@ -985,3 +985,10 @@ Before adding more individual commands, the highest-value next steps are:
 - Verification commit: `02ce20a66664c5acc92fabe6a22ed2f3fcb1846b`.
 - All three GitHub Actions workflows passed on that exact commit: browser JavaScript syntax (`52778294779`), Python checks (`52778294895`), and Chromium browser interactions (`52778294746`).
 - This automated keyboard regression does not replace the manual keyboard-only, screen-reader, zoom, contrast and local-service recovery audits. Phase 2 remains open; Phase 3 remains blocked.
+
+### Keyboard retry focus restoration — 30 December 2026
+
+- Application commit `102a7666a20c012cf9e0a4c80b99750a645a2077` moves focus to the composer before hiding the activated retry button, preventing a temporary loss of keyboard focus.
+- Regression commit `e5c13562d09c3c22ad35a095d2c77ebc37a57a3c` verifies focus immediately during keyboard retry, before the request completes.
+- All three workflows passed on the regression commit: Python `52789801044`, browser JavaScript syntax `52789801112`, and Chromium interactions `52789801037`.
+- Automated evidence only; manual Phase 2 accessibility acceptance remains outstanding and Phase 3 remains blocked.
