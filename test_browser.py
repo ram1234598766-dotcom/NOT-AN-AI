@@ -211,9 +211,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
     def test_switching_conversations_preserves_whitespace_draft(self):
         p = self.page
         p.locator("#input").fill("   ")
-        p.evaluate("persistComposerDraft()")
-        p.locator("#input").fill("")
-        p.evaluate("input.value = restoreComposerDraft(active)")
+        p.get_by_role("button", name="Second chat").click()
+        p.wait_for_function("localStorage.getItem('draft:1') === '   '")
+        self.assertEqual(p.locator("#input").input_value(), "")
+        p.get_by_role("button", name="First chat").click()
+        p.wait_for_function("document.querySelector('#input').value === '   '")
         self.assertEqual(p.locator("#input").input_value(), "   ")
         self.assertFalse(self.errors)
 
