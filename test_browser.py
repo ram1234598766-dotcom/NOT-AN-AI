@@ -537,6 +537,15 @@ class WorkspaceBrowserTests(unittest.TestCase):
         outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
         self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
 
+    def test_reduced_motion_disables_conversation_smooth_scrolling(self):
+        p = self.page
+        messages = p.locator("#messages")
+        self.assertEqual(messages.evaluate("(el) => getComputedStyle(el).scrollBehavior"), "smooth")
+        p.emulate_media(reduced_motion="reduce")
+        self.assertEqual(messages.evaluate("(el) => getComputedStyle(el).scrollBehavior"), "auto")
+        self.assertEqual(messages.evaluate("(el) => getComputedStyle(el).transitionDuration"), "0s")
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
