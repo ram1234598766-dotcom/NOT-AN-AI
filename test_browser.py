@@ -716,7 +716,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.evaluate("""() => {
             const m = document.querySelector('#messages');
             const filler = document.createElement('div');
-            filler.style.height = '3000px';
+            filler.style.cssText = 'height:3000px;min-height:3000px;flex-shrink:0';
             m.append(filler);
             m.scrollTop = 0;
             m.dispatchEvent(new Event('scroll'));
