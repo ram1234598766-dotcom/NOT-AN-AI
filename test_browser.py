@@ -874,18 +874,26 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p = self.page
         p.set_viewport_size({"width": 390, "height": 844})
         toggle = p.locator("#toggle")
-        search = p.locator("#search")
         p.get_by_role("button", name="Toggle conversations").click()
         self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
         self.assertTrue(p.locator("body").evaluate("(el) => el.classList.contains('sidebar-open')"))
-        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
+        p.wait_for_function("document.activeElement.id === 'search'")
 
-        # The drawer keeps keyboard focus within its visible controls.
-        p.locator("#new").focus()
-        p.keyboard.press("Shift+Tab")
-        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
+        # Tab and Shift+Tab wrap between the drawer's actual first and last controls.
+        first_last = p.locator("#sidebar").evaluate("""el => {
+            const controls = [...el.querySelectorAll(
+                'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+            )].filter(node => node.getClientRects().length);
+            return [controls[0]?.id, controls[controls.length - 1]?.id];
+        }""")
+        first_id, last_id = first_last
+        self.assertTrue(first_id)
+        self.assertTrue(last_id)
+        p.locator("#" + last_id).focus()
         p.keyboard.press("Tab")
-        self.assertEqual(p.evaluate("document.activeElement.id"), "new")
+        self.assertEqual(p.evaluate("document.activeElement.id"), first_id)
+        p.keyboard.press("Shift+Tab")
+        self.assertEqual(p.evaluate("document.activeElement.id"), last_id)
 
         p.keyboard.press("Escape")
         self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
@@ -893,9 +901,6 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.evaluate("document.activeElement.id"), "toggle")
         self.assertFalse(self.errors)
 
-
-@unittest.skipIf(sync_playwright is None, "Install Playwright to run browser tests")
-class LiveBackendBrowserTests(unittest.TestCase):
     def test_conversation_rename_persists_and_cancel_preserves_title(self):
         import agent
         with tempfile.TemporaryDirectory() as tmp, patch.object(agent, "DB", Path(tmp) / "browser.db"):
