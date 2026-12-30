@@ -956,3 +956,10 @@ Before adding more individual commands, the highest-value next steps are:
 - Commit `e8770f1a2f1e0d59f5c9e426f7fea5cf6e21a4de` verifies settled accent-control contrast in Chromium under normal and reduced-motion preferences. Python (`52739190111`), JavaScript syntax (`52739190160`) and browser interactions (`52739190126`) all passed. Manual accessibility acceptance remains outstanding.
 
 - Draft persistence fix `afa8b7644f614e2bf305541952c688c102766956` preserves a new composer draft when a pending request succeeds. Regression commit `d6a078ad1b63a473b41dffdc50520cb23f9dfdc6` passed Python (`52743412083`), JavaScript syntax (`52743412219`), and Chromium interactions (`52743412195`). Manual accessibility acceptance remains outstanding; Phase 2 stays open.
+
+### Verified draft persistence follow-up — 30 December 2026
+
+- [x] Preserve whitespace-only composer drafts after successful requests and when switching conversations.
+- [x] Verify request-pending whitespace draft regression on commit `0aeb537bf022e7708a4fc1e9eb4dd3ffb0c92998`: Python `52744688425`, JavaScript syntax `52744688289`, Chromium `52744688434`.
+- [x] Verify conversation-switching regression on commit `801549b44f1a31c898bbf22c5fbed4dd273e8dfd`: Python `52746226240`, JavaScript syntax `52746226132`, Chromium `52746226121`.
+- Manual keyboard, screen-reader, zoom and contrast acceptance remains outstanding. These automated checks do not close Phase 2; Phase 3 remains blocked.
