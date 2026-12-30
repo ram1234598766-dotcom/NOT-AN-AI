@@ -1168,5 +1168,69 @@ class WorkspaceBrowserTests(unittest.TestCase):
                     thread.join()
 
 
+    def test_keyboard_focus_indicator_is_rendered_and_contrasting(self):
+        """The real keyboard-visible skip-link outline must be visible in both themes."""
+        p = self.page
+        measure = r"""() => {
+            const link = document.querySelector(".skip-link");
+            const style = getComputedStyle(link);
+            const root = getComputedStyle(document.body);
+            const luminance = value => {
+                let rgb;
+                if (value.startsWith("#")) {
+                    let hex = value.slice(1);
+                    if (hex.length === 3) hex = [...hex].map(v => v + v).join("");
+                    rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+                } else {
+                    rgb = value.match(/[0-9.]+/g).slice(0, 3).map(Number);
+                }
+                const linear = rgb.map(v => {
+                    v /= 255;
+                    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+            };
+            const contrast = (a, b) => {
+                const x = luminance(a), y = luminance(b);
+                return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+            };
+            return {
+                outlineStyle: style.outlineStyle,
+                outlineWidth: parseFloat(style.outlineWidth),
+                outlineColor: style.outlineColor,
+                pageBackground: root.getPropertyValue("--bg").trim(),
+                linkBackground: style.backgroundColor
+            };
+        }""";
+        for light in (False, True):
+            if p.evaluate("document.body.classList.contains('light')") != light:
+                p.locator("#theme").click()
+            p.evaluate("document.activeElement.blur()")
+            p.keyboard.press("Tab")
+            self.assertTrue(p.locator(".skip-link").evaluate("(el) => el === document.activeElement"))
+            result = p.evaluate(measure)
+            theme = "light" if light else "dark"
+            self.assertEqual(result["outlineStyle"], "solid", f"missing keyboard outline in {theme} theme")
+            self.assertGreaterEqual(result["outlineWidth"], 3, f"outline too thin in {theme} theme")
+            self.assertGreaterEqual(
+                self.page.evaluate("""([a,b]) => {
+                    const lum = value => {
+                        let rgb;
+                        if (value.startsWith("#")) {
+                            let hex = value.slice(1);
+                            if (hex.length === 3) hex = [...hex].map(v => v + v).join("");
+                            rgb = [0,2,4].map(i => parseInt(hex.slice(i,i+2),16));
+                        } else rgb = value.match(/[0-9.]+/g).slice(0,3).map(Number);
+                        const v = rgb.map(n => { n /= 255; return n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4; });
+                        return .2126*v[0]+.7152*v[1]+.0722*v[2];
+                    };
+                    const x=lum(a), y=lum(b);
+                    return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+                }""", [result["outlineColor"], result["pageBackground"]]),
+                3, f"focus outline contrast against page in {theme} theme"
+            )
+            self.assertFalse(self.errors)
+
+
 if __name__ == "__main__":
     unittest.main()
