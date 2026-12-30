@@ -666,6 +666,30 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(messages.get_attribute('aria-live'), 'polite')
         self.assertFalse(self.errors)
 
+    def test_success_preserves_new_draft_typed_while_request_is_pending(self):
+        p = self.page
+        p.evaluate("""() => {
+            const originalFetch = window.fetch;
+            window.fetch = function(url, options) {
+                if (url === '/api/ask') {
+                    return new Promise((resolve, reject) => {
+                        window.releaseAsk = () => originalFetch.call(window, url, options).then(resolve, reject);
+                    });
+                }
+                return originalFetch.call(window, url, options);
+            };
+        }""")
+        p.locator("#input").fill("First request")
+        p.locator("#form button").click()
+        p.wait_for_function("typeof window.releaseAsk === 'function'")
+        p.locator("#input").fill("New draft while waiting")
+        p.locator("#saveDraft").click()
+        p.evaluate("window.releaseAsk()")
+        p.wait_for_function("document.querySelector('#messages').getAttribute('aria-busy') === 'false'")
+        self.assertEqual(p.locator("#input").input_value(), "New draft while waiting")
+        self.assertEqual(p.evaluate("localStorage.getItem('draft:1')"), "New draft while waiting")
+        self.assertFalse(self.errors)
+
     def test_failed_request_clears_live_region_busy_after_error_rendered(self):
         p = self.page
         messages = p.locator("#messages")
