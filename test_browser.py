@@ -606,6 +606,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.fail_next_ask = True
         p.locator('#form button').click()
         p.get_by_role('button', name='Retry last request').wait_for(state='visible')
+        self.assertEqual(p.locator('#messages').get_attribute('aria-busy'), 'false')
         self.assertEqual(p.locator('#input').input_value(), 'Explain 2+3')
         p.get_by_role('button', name='Retry last request').click()
         p.get_by_text('Local result').wait_for()
