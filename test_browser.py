@@ -138,7 +138,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
             "#new", '#toolbar button[data-tool="/research "]', "#form button",
             "#approveUpdate", ".skip-link",
         ]
-        measure = """selectors => {
+        measure = r"""selectors => {
             const luminance = value => {
                 const rgb = value.match(/[\\d.]+/g).slice(0, 3).map(Number);
                 const linear = rgb.map(v => {
