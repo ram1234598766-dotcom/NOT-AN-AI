@@ -255,6 +255,7 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Verify skip-link keyboard navigation, visible conversation focus and retry request payload on commit `5d6aae54745ea2a399a9b5cda4332d339416e9fb`; all three CI workflows passed.
 - [x] Correct the retry focus regression to use keyboard navigation rather than programmatic focus; the corrected automated test passed the full CI gate.
 - [ ] Complete the formal Phase 2 acceptance audit before opening Phase 3.
+- [x] Verify keyboard focus and viewport containment for the composer and first form button at 320 × 720 CSS pixels on commit `3d49c003877528dfb017dd530f97cc2bdcbbbda0`; Python, JavaScript syntax and Chromium interactions passed. This does not establish 200% zoom or manual accessibility acceptance.
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
