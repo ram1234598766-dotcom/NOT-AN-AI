@@ -917,7 +917,12 @@ class WorkspaceBrowserTests(unittest.TestCase):
         composer.focus()
         p.keyboard.press("Shift+Tab")
         self.assertTrue(retry.evaluate("(el) => el.matches(':focus-visible')"))
+        retry.evaluate("""el => el.addEventListener('click', () => {
+            window.retryStartFocus = document.activeElement.id;
+        }, {once: true})""")
         p.keyboard.press("Enter")
+        self.assertEqual(p.evaluate("window.retryStartFocus"), "input",
+                         "retry must move focus before its button is hidden")
         p.get_by_text("Local result").wait_for()
         p.wait_for_function("document.activeElement.id === 'input'")
         self.assertEqual(composer.input_value(), "")
