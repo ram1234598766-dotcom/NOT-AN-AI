@@ -738,6 +738,8 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.keyboard.press("Enter")
         p.get_by_text("Local result").wait_for()
         self.assertTrue(retry.is_hidden())
+        self.assertTrue(p.locator("#input").evaluate("(el) => el === document.activeElement"),
+                        "successful keyboard retry should return focus to the composer")
         self.assertEqual(self.asks, [{"q": "Explain 2+3", "conversation": 1}] * 2)
         self.assertFalse(self.errors)
 
