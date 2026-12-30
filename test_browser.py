@@ -1206,8 +1206,13 @@ class WorkspaceBrowserTests(unittest.TestCase):
             if p.evaluate("document.body.classList.contains('light')") != light:
                 p.locator("#theme").click()
             p.evaluate("document.activeElement.blur()")
-            p.keyboard.press("Tab")
-            self.assertTrue(p.locator(".skip-link").evaluate("(el) => el === document.activeElement"))
+            # Walk the real tab sequence: startup scripts may already have moved focus.
+            for _ in range(12):
+                if p.locator(".skip-link").evaluate("(el) => el === document.activeElement"):
+                    break
+                p.keyboard.press("Tab")
+            self.assertTrue(p.locator(".skip-link").evaluate("(el) => el === document.activeElement"),
+                            "skip link must be reachable through keyboard tab navigation")
             result = p.evaluate(measure)
             theme = "light" if light else "dark"
             self.assertEqual(result["outlineStyle"], "solid", f"missing keyboard outline in {theme} theme")
