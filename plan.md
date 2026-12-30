@@ -906,7 +906,7 @@ Before adding more individual commands, the highest-value next steps are:
 - The conversation list now renders a clear first-use empty state instead of a blank navigation area.
 - If the conversation-list request fails, the sidebar displays a recovery message and a working **Retry loading history** action.
 - Search with no matches now explains how to recover by changing or clearing the query.
-- Added browser regression coverage for the no-match search state; final CI verification is pending.
+- Added browser regression coverage for the no-match search state. Python, JavaScript syntax and Chromium workflows passed on commits `7f118675bb14883fe3e88ac50ae704b7074a5542`, `a5acbe22e61ceee969b636b1c55e904a1870832c` and `bd08aea8d4e549866baba8d6aab017459edec48d`.
 
 
 ### Per-conversation composer draft protection — 28 December 2026
@@ -922,7 +922,7 @@ Before adding more individual commands, the highest-value next steps are:
 - Moved the narrow-screen and failed-request recovery tests into the browser test class, before the unittest entry point, so CI discovery can actually execute them.
 - The live calculator test now checks the HTTP status and exact JSON answer before checking rendered and persisted output. Failure diagnostics include the server response and browser errors.
 - The temporary live server now shuts down before its temporary database directory is removed.
-- These changes restore missing regression coverage and improve diagnosis; they do not establish the cause of the earlier calculator failure or certify the interface. Final CI and manual accessibility walkthroughs remain outstanding.
+- These changes restore missing regression coverage and improve diagnosis; they do not establish the cause of the earlier calculator failure or certify the interface. The conversation-history implementation CI passed; manual accessibility walkthroughs remain outstanding.
 
 
 ## Active conversation startup recovery — 28 December 2026
