@@ -327,7 +327,7 @@ Automated reduced-motion coverage is tracked separately: commit `c98d5a336bb985c
 Automated live-region coverage: commit `fc123a3736fe4439260a451676e7953c09a6ba55` initializes the polite conversation region as not busy. Commit `22adccdefc7f8f2794537a9fb2008bbbe03d4608` verifies Chromium changes the busy state during submission and clears it after rendering the response. Python, browser JavaScript syntax and Chromium workflows passed on both commits. This does not establish manual screen-reader acceptance. Follow-up commits `60dcb87f` and `59ed0f18` verified that request failures render readable server messages before clearing the busy state, with fallbacks for missing or malformed error fields and unreadable gateway responses. All three CI workflows passed on the corresponding regression commits.
 
 
-Automated retry regression: commit `c269e1f0fa6f9347986a6c6d1e55636a6bd49bb2` fixes duplicate user messages after repeated network failures. Python, JavaScript syntax and Chromium checks passed. Manual accessibility acceptance remains outstanding.
+Automated retry regression: commit `c269e1f0fa6f9347986a6c6d1e55636a6bd49bb2` fixes duplicate user messages after repeated network failures. Python, JavaScript syntax and Chromium checks passed. Manual accessibility acceptance remains outstanding. Chromium regression commit `d7dd740d2f900b7684065bce64bbd71ad1b8d97b` additionally verifies that editing a restored draft and submitting it creates a separate user message, while ordinary retries retain a single copy. All three CI workflows passed.
 
 
 ### **GUI quality standards**
