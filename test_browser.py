@@ -870,6 +870,30 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertFalse(self.errors)
 
 
+    def test_mobile_sidebar_keyboard_trap_and_escape_return_focus(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
+        toggle = p.locator("#toggle")
+        search = p.locator("#search")
+        p.get_by_role("button", name="Toggle conversations").click()
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        self.assertTrue(p.locator("body").evaluate("(el) => el.classList.contains('sidebar-open')"))
+        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
+
+        # The drawer keeps keyboard focus within its visible controls.
+        p.locator("#new").focus()
+        p.keyboard.press("Shift+Tab")
+        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
+        p.keyboard.press("Tab")
+        self.assertEqual(p.evaluate("document.activeElement.id"), "new")
+
+        p.keyboard.press("Escape")
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        self.assertFalse(p.locator("body").evaluate("(el) => el.classList.contains('sidebar-open')"))
+        self.assertEqual(p.evaluate("document.activeElement.id"), "toggle")
+        self.assertFalse(self.errors)
+
+
 @unittest.skipIf(sync_playwright is None, "Install Playwright to run browser tests")
 class LiveBackendBrowserTests(unittest.TestCase):
     def test_conversation_rename_persists_and_cancel_preserves_title(self):
@@ -905,29 +929,6 @@ class LiveBackendBrowserTests(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join()
-
-    def test_mobile_sidebar_keyboard_trap_and_escape_return_focus(self):
-        p = self.page
-        p.set_viewport_size({"width": 390, "height": 844})
-        toggle = p.locator("#toggle")
-        search = p.locator("#search")
-        p.get_by_role("button", name="Toggle conversations").click()
-        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
-        self.assertTrue(p.locator("body").evaluate("(el) => el.classList.contains('sidebar-open')"))
-        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
-
-        # The drawer keeps keyboard focus within its visible controls.
-        p.locator("#new").focus()
-        p.keyboard.press("Shift+Tab")
-        self.assertEqual(p.evaluate("document.activeElement.id"), "search")
-        p.keyboard.press("Tab")
-        self.assertEqual(p.evaluate("document.activeElement.id"), "new")
-
-        p.keyboard.press("Escape")
-        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
-        self.assertFalse(p.locator("body").evaluate("(el) => el.classList.contains('sidebar-open')"))
-        self.assertEqual(p.evaluate("document.activeElement.id"), "toggle")
-        self.assertFalse(self.errors)
 
     def test_calculation_persists_after_reload(self):
         import agent
