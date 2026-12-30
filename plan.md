@@ -957,7 +957,7 @@ Before adding more individual commands, the highest-value next steps are:
 - Chromium now verifies forward and reverse keyboard wrapping using actual focusable drawer elements, including elements without IDs, and Escape focus restoration.
 - The conversation rename and calculator persistence tests reuse the fixture-managed Playwright session instead of starting a nested synchronous session.
 - All three workflows passed on that commit: Python checks (`52730244687`), JavaScript syntax (`52730244536`), and Chromium interactions (`52730244576`).
-- A follow-up test cleanup removes temporary wrapper blocks; its CI must be verified separately. Manual screen-reader, contrast, 200% zoom and keyboard accessibility acceptance remains outstanding. Phase 3 remains blocked on Phase 2 acceptance.
+- The follow-up test cleanup commit `10f10e1a5e52375ce0b34ad89f68ca382078fdd8` also passed Python checks (`52730451106`), JavaScript syntax (`52730451099`) and Chromium interactions (`52730451081`). Manual screen-reader, contrast, 200% zoom and keyboard accessibility acceptance remains outstanding. Phase 3 remains blocked on Phase 2 acceptance.
 
 ### Mobile drawer focus eligibility — 30 December 2026
 
