@@ -556,6 +556,8 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertLessEqual(rect["y"] + rect["height"], 720)
         p.keyboard.press("Shift+Enter")
         self.assertEqual(composer.input_value(), "\n")
+        self.assertEqual(len(self.asks), 0)
+        self.assertEqual(p.locator("#messages article.user").count(), 0)
         composer.fill("")
         p.keyboard.press("Tab")
         send = p.locator("#form button").first
