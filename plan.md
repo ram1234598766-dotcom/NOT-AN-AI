@@ -345,6 +345,16 @@ Use a single recorded repository revision for each audit session. Repeat affecte
 
 Record failures as failures rather than blocking the entire record; attach reproduction steps and verify fixes independently.
 
+#### Acceptance decision rules
+
+- Record each of the five audits as `PASS`, `FAIL`, or `NOT RUN`; missing evidence is `NOT RUN`, not a pass.
+- For keyboard testing, record the starting focus and every unexpected focus jump, including after closing the mobile drawer or retrying a request.
+- For screen-reader testing, record the exact browser/screen-reader pair and observed announcement sequence for loading, success, failure, and retry. Automated ARIA assertions do not establish announcement quality.
+- For reflow, record the actual browser zoom and viewport dimensions separately. Check that essential controls and long content remain usable without two-dimensional page scrolling.
+- For contrast, record foreground/background pairs and measured ratios. Use at least 4.5:1 for normal text, 3:1 for large text, and 3:1 for visual information needed to identify active controls and focus indicators against adjacent colors. Inactive controls are exempt from the WCAG contrast minimum, but should still be reviewed for clarity.
+- For service recovery, record the original draft, observed error, retry action, and final message count. Verify that the retry does not duplicate the user's message.
+- Phase 2 may close only when every required audit has a recorded pass on a documented revision, or an explicitly approved exception with rationale and follow-up. Otherwise Phase 3 remains blocked.
+
 
 Automated reduced-motion coverage is tracked separately: commit `c98d5a336bb985c714a170faa6f4fe27084b1159` adds a Chromium check for immediate conversation scrolling and disabled transitions under `prefers-reduced-motion: reduce`. This is regression coverage, not manual accessibility acceptance. All three GitHub Actions workflows passed on `c98d5a336bb985c714a170faa6f4fe27084b1159` and documentation follow-up `f0515b64a83519cc8fe142c014a6b7e9e01cf6a5`.
 
