@@ -157,7 +157,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
             if p.evaluate("document.body.classList.contains('light')") != light:
                 p.locator("#theme").click()
             self.assertEqual(p.evaluate("document.body.classList.contains('light')"), light)
-            p.evaluate("Promise.all(document.querySelectorAll('button').values().map(el => el.getAnimations()).flat().map(a => a.finished))")
+            p.evaluate("Promise.all(Array.from(document.querySelectorAll('button')).map(el => el.getAnimations()).flat().map(a => a.finished))")
             for selector, ratio, color, background in p.evaluate(measure, selectors):
                 self.assertGreaterEqual(ratio, 4.5, f"{selector} in {'light' if light else 'dark'} theme: {ratio:.2f} ({color} on {background})")
         p.reload()
