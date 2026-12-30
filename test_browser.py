@@ -201,7 +201,15 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 labels: ["#counter", "#privacy", "#connectionStatus"].map(selector => {
                     const el = document.querySelector(selector);
                     return el ? getComputedStyle(el).color : null;
-                })
+                }),
+                expectedMuted: (() => {
+                    const probe = document.createElement("span");
+                    probe.style.color = muted;
+                    document.body.append(probe);
+                    const color = getComputedStyle(probe).color;
+                    probe.remove();
+                    return color;
+                })()
             };
         }"""
         for light in (False, True):
@@ -219,8 +227,8 @@ class WorkspaceBrowserTests(unittest.TestCase):
                                     f"focus indicator on page in {theme} theme")
             self.assertTrue(all(result["labels"]),
                             f"representative muted labels must exist in {theme} theme")
-            self.assertTrue(all(color == result["labels"][0] for color in result["labels"]),
-                            f"representative labels must use a consistent muted color in {theme} theme")
+            self.assertTrue(all(color == result["expectedMuted"] for color in result["labels"]),
+                            f"representative labels must use the muted theme token in {theme} theme")
         self.assertFalse(self.errors)
 
     def test_offline_submission_and_reuse(self):
