@@ -153,16 +153,18 @@ class WorkspaceBrowserTests(unittest.TestCase):
                 return [selector, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), style.color, style.backgroundColor];
             });
         }"""
-        for light in (False, True):
-            if p.evaluate("document.body.classList.contains('light')") != light:
-                p.locator("#theme").click()
-            self.assertEqual(p.evaluate("document.body.classList.contains('light')"), light)
-            p.evaluate("Promise.all(Array.from(document.querySelectorAll('button, .skip-link')).flatMap(el => el.getAnimations()).map(a => a.finished))")
-            for selector, ratio, color, background in p.evaluate(measure, selectors):
-                self.assertGreaterEqual(ratio, 4.5, f"{selector} in {'light' if light else 'dark'} theme: {ratio:.2f} ({color} on {background})")
-        p.reload()
-        self.assertTrue(p.evaluate("document.body.classList.contains('light')"))
-
+        for motion in ("no-preference", "reduce"):
+            p.emulate_media(reduced_motion=motion)
+            for light in (False, True):
+                if p.evaluate("document.body.classList.contains('light')") != light:
+                    p.locator("#theme").click()
+                self.assertEqual(p.evaluate("document.body.classList.contains('light')"), light)
+                p.evaluate("Promise.all(Array.from(document.querySelectorAll('button, .skip-link')).flatMap(el => el.getAnimations()).map(a => a.finished))")
+                for selector, ratio, color, background in p.evaluate(measure, selectors):
+                    self.assertGreaterEqual(ratio, 4.5, f"{selector} in {'light' if light else 'dark'} theme: {ratio:.2f} ({color} on {background})")
+            p.reload()
+            self.assertTrue(p.evaluate("document.body.classList.contains('light')"))
+    
     def test_offline_submission_and_reuse(self):
         p = self.page
         p.locator("#offlineOnly").check()
