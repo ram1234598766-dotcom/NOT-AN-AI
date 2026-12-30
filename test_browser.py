@@ -131,6 +131,37 @@ class WorkspaceBrowserTests(unittest.TestCase):
             return
         route.fulfill(json=data)
 
+    def test_accent_control_contrast_in_both_themes(self):
+        """Computed text/background contrast must meet WCAG AA for normal text."""
+        p = self.page
+        selectors = [
+            "#new", '#toolbar button[data-tool="/research "]', "#form button",
+            "#approveUpdate", ".skip-link",
+        ]
+        measure = """selectors => {
+            const luminance = value => {
+                const rgb = value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+                const linear = rgb.map(v => {
+                    v /= 255;
+                    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+            };
+            return selectors.map(selector => {
+                const style = getComputedStyle(document.querySelector(selector));
+                const a = luminance(style.color), b = luminance(style.backgroundColor);
+                return [selector, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)];
+            });
+        }"""
+        for light in (False, True):
+            if p.evaluate("document.body.classList.contains('light')") != light:
+                p.locator("#theme").click()
+            self.assertEqual(p.evaluate("document.body.classList.contains('light')"), light)
+            for selector, ratio in p.evaluate(measure, selectors):
+                self.assertGreaterEqual(ratio, 4.5, f"{selector} in {'light' if light else 'dark'} theme: {ratio:.2f}")
+        p.reload()
+        self.assertTrue(p.evaluate("document.body.classList.contains('light')"))
+
     def test_offline_submission_and_reuse(self):
         p = self.page
         p.locator("#offlineOnly").check()
