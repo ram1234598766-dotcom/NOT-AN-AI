@@ -537,6 +537,25 @@ class WorkspaceBrowserTests(unittest.TestCase):
         outline = focus.evaluate("(el) => getComputedStyle(el).outlineStyle")
         self.assertNotEqual(outline, "none", "keyboard focus must remain visible in forced-colors mode")
 
+    def test_narrow_viewport_keyboard_focus_remains_visible(self):
+        p = self.page
+        p.set_viewport_size({"width": 320, "height": 720})
+        p.locator("#input").wait_for(state="visible")
+        p.locator("#input").focus()
+        p.keyboard.press("Shift+Tab")
+        p.keyboard.press("Tab")
+        composer = p.locator("#input")
+        self.assertTrue(composer.evaluate("(el) => el.matches(':focus-visible')"))
+        rect = composer.bounding_box()
+        self.assertIsNotNone(rect)
+        self.assertGreater(rect["width"], 0)
+        self.assertGreater(rect["height"], 0)
+        self.assertGreaterEqual(rect["x"], 0)
+        self.assertGreaterEqual(rect["y"], 0)
+        self.assertLessEqual(rect["x"] + rect["width"], 320)
+        self.assertLessEqual(rect["y"] + rect["height"], 720)
+        self.assertFalse(self.errors)
+
     def test_reduced_motion_disables_conversation_smooth_scrolling(self):
         p = self.page
         messages = p.locator("#messages")
