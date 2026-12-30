@@ -660,6 +660,27 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.locator("#messages").get_attribute("aria-busy"), "false")
         self.assertFalse(self.errors)
 
+    def test_keyboard_only_network_failure_recovery(self):
+        p = self.page
+        composer = p.locator("#input")
+        p.route("**/api/ask", lambda route: route.abort("connectionfailed"), times=1)
+        composer.focus()
+        composer.fill("Explain 2+3")
+        composer.press("Enter")
+        retry = p.get_by_role("button", name="Retry last request")
+        retry.wait_for(state="visible")
+        self.assertEqual(composer.input_value(), "Explain 2+3")
+        composer.focus()
+        p.keyboard.press("Shift+Tab")
+        self.assertTrue(retry.evaluate("(el) => el.matches(':focus-visible')"))
+        p.keyboard.press("Enter")
+        p.get_by_text("Local result").wait_for()
+        p.wait_for_function("document.activeElement.id === 'input'")
+        self.assertTrue(retry.is_hidden())
+        self.assertEqual(composer.input_value(), "")
+        self.assertEqual(p.locator("#messages").get_attribute("aria-busy"), "false")
+        self.assertFalse(self.errors)
+
     def test_repeated_network_failures_do_not_duplicate_user_messages(self):
         p = self.page
         p.route("**/api/ask", lambda route: route.abort("connectionfailed"), times=2)
