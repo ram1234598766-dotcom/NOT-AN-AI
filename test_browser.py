@@ -897,6 +897,35 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertTrue(retry.is_hidden())
         self.assertFalse(self.errors)
 
+    def test_reflow_at_200_percent_equivalent_viewport(self):
+        p = self.page
+        # A 640 CSS-pixel viewport approximates a 1280px desktop at 200% zoom.
+        p.set_viewport_size({"width": 640, "height": 900})
+        p.locator("#messages").evaluate("""el => {
+            const article = document.createElement("article");
+            article.className = "user";
+            article.textContent = "Long content ".repeat(120) + "https://example.invalid/" + "segment".repeat(80);
+            el.append(article);
+        }""")
+        p.wait_for_timeout(50)
+        metrics = p.evaluate("""() => ({
+            viewport: document.documentElement.clientWidth,
+            page: document.documentElement.scrollWidth,
+            composer: document.querySelector("#form").getBoundingClientRect().toJSON(),
+            input: document.querySelector("#input").getBoundingClientRect().toJSON(),
+            submit: document.querySelector("#form button").getBoundingClientRect().toJSON()
+        })""")
+        self.assertLessEqual(metrics["page"], metrics["viewport"],
+                             "200%-equivalent reflow must not create page-level horizontal scrolling")
+        for control in ("composer", "input", "submit"):
+            rect = metrics[control]
+            self.assertGreaterEqual(rect["left"], 0, f"{control} should not be clipped on the left")
+            self.assertLessEqual(rect["right"], metrics["viewport"],
+                                 f"{control} should remain within the viewport")
+        self.assertTrue(p.locator("#input").is_visible())
+        self.assertTrue(p.locator("#form button").is_visible())
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
