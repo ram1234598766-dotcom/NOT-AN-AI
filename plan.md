@@ -920,3 +920,11 @@ Before adding more individual commands, the highest-value next steps are:
 - All three required GitHub Actions workflows passed on that exact commit: Python checks (`52725103753`), browser JavaScript syntax (`52725103801`) and Chromium browser interactions (`52725103784`).
 - The initial failed run was caused by an incorrect expected string in the test, not by the application; the corrected test expects an actual newline.
 - This evidence does not replace the outstanding manual keyboard, screen-reader, 200% zoom, contrast and service-recovery audit.
+
+### Mobile drawer and persistence regression verification — 30 December 2026
+
+- Verified commit: `b1b4a74dd5c74f2b7b6dab9b2d32373210665cff`.
+- Chromium now verifies forward and reverse keyboard wrapping using actual focusable drawer elements, including elements without IDs, and Escape focus restoration.
+- The conversation rename and calculator persistence tests reuse the fixture-managed Playwright session instead of starting a nested synchronous session.
+- All three workflows passed on that commit: Python checks (`52730244687`), JavaScript syntax (`52730244536`), and Chromium interactions (`52730244576`).
+- A follow-up test cleanup removes temporary wrapper blocks; its CI must be verified separately. Manual screen-reader, contrast, 200% zoom and keyboard accessibility acceptance remains outstanding. Phase 3 remains blocked on Phase 2 acceptance.
