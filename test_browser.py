@@ -557,7 +557,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         composer.fill("first line")
         p.keyboard.press("Shift+Enter")
         p.keyboard.insert_text("second line")
-        self.assertEqual(composer.input_value(), "first line\\nsecond line")
+        self.assertEqual(composer.input_value(), "first line\nsecond line")
         self.assertEqual(len(self.asks), 0)
         self.assertEqual(p.locator("#messages article.user").count(), 0)
         composer.fill("")
