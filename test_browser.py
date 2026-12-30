@@ -548,11 +548,20 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.locator("#input").press("Shift+Tab")
         self.assertTrue(retry.evaluate("(el) => el.matches(':focus-visible')"),
                         "reverse Tab from the composer should reach the retry control")
-        outline = retry.evaluate("(el) => getComputedStyle(el).outlineStyle")
-        self.assertNotEqual(outline, "none")
-        retry.press("Enter")
+        outline = retry.evaluate("""(el) => {
+            const style = getComputedStyle(el);
+            return [style.outlineStyle, style.outlineWidth, style.outlineOffset];
+        }""")
+        self.assertEqual(outline, ["solid", "2px", "3px"])
+        p.keyboard.press("Tab")
+        self.assertTrue(p.locator("#input").evaluate("(el) => el === document.activeElement"),
+                        "forward Tab from retry should return to the composer")
+        p.keyboard.press("Shift+Tab")
+        self.assertTrue(retry.evaluate("(el) => el.matches(':focus-visible')"))
+        p.keyboard.press("Enter")
         p.get_by_text("Local result").wait_for()
         self.assertTrue(retry.is_hidden())
+        self.assertEqual(self.asks, ["Explain 2+3", "Explain 2+3"])
         self.assertFalse(self.errors)
 
     def test_failed_request_can_be_retried_without_losing_mode_or_draft(self):
