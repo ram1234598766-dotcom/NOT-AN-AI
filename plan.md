@@ -943,3 +943,10 @@ Before adding more individual commands, the highest-value next steps are:
 - The conversation rename and calculator persistence tests reuse the fixture-managed Playwright session instead of starting a nested synchronous session.
 - All three workflows passed on that commit: Python checks (`52730244687`), JavaScript syntax (`52730244536`), and Chromium interactions (`52730244576`).
 - A follow-up test cleanup removes temporary wrapper blocks; its CI must be verified separately. Manual screen-reader, contrast, 200% zoom and keyboard accessibility acceptance remains outstanding. Phase 3 remains blocked on Phase 2 acceptance.
+
+### Mobile drawer focus eligibility — 30 December 2026
+
+- Commit `d47495fcae57f219f6d0a122e1bb1d5cd918dce9` excludes disabled, non-tabbable and CSS-invisible controls from the mobile drawer focus trap.
+- Chromium regression coverage inserts disabled and invisible controls and verifies keyboard wrapping still uses eligible controls.
+- All three workflows passed on this commit: Python (`52731157433`), JavaScript syntax (`52731157608`) and Chromium (`52731157445`).
+- This is automated regression evidence, not manual keyboard or screen-reader acceptance. Phase 2 remains open.
