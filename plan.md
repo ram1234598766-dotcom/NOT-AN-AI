@@ -260,6 +260,7 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Verify Space toggles the offline-only checkbox on and off at 320 × 720 CSS pixels on commit `a14525147811fdc22f2669f78438a876639a1bc4`; all three CI workflows passed. This is automated keyboard coverage, not manual acceptance.
 - [x] Verify Shift+Enter inserts a newline in the narrow-screen composer on commit `ed5e22d070377fa962e24a74d5cee8a45ac3210c`; all three CI workflows passed.
 - [x] Add and verify a Chromium reflow regression with long conversation content at a 640 CSS-pixel viewport (200%-equivalent desktop width) on commit `8ab52dbe18ce57a02ecf23577e6c4627e6f60b52`; JavaScript syntax, Python 3.10, Python 3.12 and Chromium workflows passed. This is an automated viewport approximation, not a manual browser-zoom audit.
+- [x] Verify the documentation follow-up for the reflow regression on commit `6ef7377a2369702ceed68a532a9990b5ebd87298`; Python 3.10, Python 3.12, browser JavaScript syntax and Chromium interaction workflows all passed (runs `52758733944`, `52758733932` and `52758733941`).
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
 ## **UI features**
