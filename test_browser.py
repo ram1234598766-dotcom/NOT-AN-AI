@@ -554,6 +554,9 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertGreaterEqual(rect["y"], 0)
         self.assertLessEqual(rect["x"] + rect["width"], 320)
         self.assertLessEqual(rect["y"] + rect["height"], 720)
+        p.keyboard.press("Shift+Enter")
+        self.assertEqual(composer.input_value(), "\n")
+        composer.fill("")
         p.keyboard.press("Tab")
         send = p.locator("#form button").first
         self.assertTrue(send.evaluate("(el) => el.matches(':focus-visible')"))
