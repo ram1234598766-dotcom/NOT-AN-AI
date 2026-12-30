@@ -324,7 +324,7 @@ Record each audit independently using the following fields. Do not infer a manua
 
 Automated reduced-motion coverage is tracked separately: commit `c98d5a336bb985c714a170faa6f4fe27084b1159` adds a Chromium check for immediate conversation scrolling and disabled transitions under `prefers-reduced-motion: reduce`. This is regression coverage, not manual accessibility acceptance. All three GitHub Actions workflows passed on `c98d5a336bb985c714a170faa6f4fe27084b1159` and documentation follow-up `f0515b64a83519cc8fe142c014a6b7e9e01cf6a5`.
 
-Automated live-region coverage: commit `fc123a3736fe4439260a451676e7953c09a6ba55` initializes the polite conversation region as not busy. Commit `22adccdefc7f8f2794537a9fb2008bbbe03d4608` verifies Chromium changes the busy state during submission and clears it after rendering the response. Python, browser JavaScript syntax and Chromium workflows passed on both commits. This does not establish manual screen-reader acceptance.
+Automated live-region coverage: commit `fc123a3736fe4439260a451676e7953c09a6ba55` initializes the polite conversation region as not busy. Commit `22adccdefc7f8f2794537a9fb2008bbbe03d4608` verifies Chromium changes the busy state during submission and clears it after rendering the response. Python, browser JavaScript syntax and Chromium workflows passed on both commits. This does not establish manual screen-reader acceptance. Follow-up commits `60dcb87f` and `59ed0f18` verified that request failures render readable server messages before clearing the busy state, with fallbacks for missing or malformed error fields and unreadable gateway responses. All three CI workflows passed on the corresponding regression commits.
 
 
 ### **GUI quality standards**
