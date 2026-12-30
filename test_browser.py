@@ -905,28 +905,27 @@ class WorkspaceBrowserTests(unittest.TestCase):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
-                if True:
-                    browser = self.p.chromium.launch()
-                    try:
-                        page = browser.new_page()
-                        page.goto("http://127.0.0.1:" + str(server.server_port))
-                        page.locator("#chats button").first.wait_for()
-                        rename = page.get_by_role("button", name="Rename current conversation")
-                        rename.click()
-                        field = page.get_by_role("textbox", name="Conversation title")
-                        field.fill("Physics notes")
-                        page.get_by_role("button", name="Save title").click()
-                        page.get_by_text("Conversation renamed.").wait_for()
-                        self.assertTrue(rename.evaluate("(el) => el === document.activeElement"))
-                        page.reload()
-                        page.get_by_role("button", name="Physics notes").wait_for()
-                        rename.click()
-                        field.fill("Discarded title")
-                        page.get_by_role("button", name="Cancel").click()
-                        self.assertTrue(page.get_by_role("button", name="Physics notes").is_visible())
-                        self.assertEqual(page.get_by_role("button", name="Discarded title").count(), 0)
-                    finally:
-                        browser.close()
+                browser = self.p.chromium.launch()
+                try:
+                    page = browser.new_page()
+                    page.goto("http://127.0.0.1:" + str(server.server_port))
+                    page.locator("#chats button").first.wait_for()
+                    rename = page.get_by_role("button", name="Rename current conversation")
+                    rename.click()
+                    field = page.get_by_role("textbox", name="Conversation title")
+                    field.fill("Physics notes")
+                    page.get_by_role("button", name="Save title").click()
+                    page.get_by_text("Conversation renamed.").wait_for()
+                    self.assertTrue(rename.evaluate("(el) => el === document.activeElement"))
+                    page.reload()
+                    page.get_by_role("button", name="Physics notes").wait_for()
+                    rename.click()
+                    field.fill("Discarded title")
+                    page.get_by_role("button", name="Cancel").click()
+                    self.assertTrue(page.get_by_role("button", name="Physics notes").is_visible())
+                    self.assertEqual(page.get_by_role("button", name="Discarded title").count(), 0)
+                finally:
+                    browser.close()
             finally:
                 server.shutdown()
                 server.server_close()
@@ -938,33 +937,32 @@ class WorkspaceBrowserTests(unittest.TestCase):
             server = agent.BoundedThreadingHTTPServer(("127.0.0.1", 0), agent.Handler, agent.CONFIG.max_concurrent_requests)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            if True:
-                browser = self.p.chromium.launch()
+            browser = self.p.chromium.launch()
+            try:
+                page = browser.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto("http://127.0.0.1:" + str(server.server_port))
+                page.locator("#chats button").first.wait_for()
+                page.locator("#messages h1").wait_for()
+                page.locator("#offlineOnly").check()
+                page.locator("#input").fill("7*8")
+                with page.expect_response(lambda response: "/api/ask" in response.url) as response_info:
+                    page.locator("#form button").click()
+                response = response_info.value
+                self.assertEqual(response.status, 200, f"Calculator request failed: {response.text()}; page errors: {errors}")
+                self.assertEqual(response.json()["answer"], "56")
+                page.get_by_text("56", exact=True).wait_for()
+                page.reload()
+                page.get_by_text("56", exact=True).wait_for()
+                self.assertEqual(errors, [])
+            finally:
                 try:
-                    page = browser.new_page()
-                    errors = []
-                    page.on("pageerror", lambda error: errors.append(str(error)))
-                    page.goto("http://127.0.0.1:" + str(server.server_port))
-                    page.locator("#chats button").first.wait_for()
-                    page.locator("#messages h1").wait_for()
-                    page.locator("#offlineOnly").check()
-                    page.locator("#input").fill("7*8")
-                    with page.expect_response(lambda response: "/api/ask" in response.url) as response_info:
-                        page.locator("#form button").click()
-                    response = response_info.value
-                    self.assertEqual(response.status, 200, f"Calculator request failed: {response.text()}; page errors: {errors}")
-                    self.assertEqual(response.json()["answer"], "56")
-                    page.get_by_text("56", exact=True).wait_for()
-                    page.reload()
-                    page.get_by_text("56", exact=True).wait_for()
-                    self.assertEqual(errors, [])
+                    browser.close()
                 finally:
-                    try:
-                        browser.close()
-                    finally:
-                        server.shutdown()
-                        server.server_close()
-                        thread.join()
+                    server.shutdown()
+                    server.server_close()
+                    thread.join()
 
 
 if __name__ == "__main__":
