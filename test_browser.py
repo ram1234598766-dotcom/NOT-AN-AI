@@ -554,6 +554,31 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(messages.get_attribute("aria-busy"), "false")
         self.assertFalse(self.errors)
 
+    def test_live_region_marks_request_busy_until_response_is_rendered(self):
+        p = self.page
+        messages = p.locator('#messages')
+        p.evaluate('''() => {
+            const messages = document.querySelector('#messages');
+            window.busyStates = [];
+            new MutationObserver(records => {
+                for (const record of records) {
+                    window.busyStates.push({
+                        value: record.target.getAttribute('aria-busy'),
+                        answer: record.target.textContent.includes('Local result')
+                    });
+                }
+            }).observe(messages, {attributes: true, attributeFilter: ['aria-busy']});
+        }''')
+        p.locator('#input').fill('Explain 2+3')
+        p.locator('#form button').click()
+        p.get_by_text('Local result').wait_for()
+        p.wait_for_function("document.querySelector('#messages').getAttribute('aria-busy') === 'false'")
+        states = p.evaluate('window.busyStates')
+        self.assertEqual([state['value'] for state in states], ['true', 'false'])
+        self.assertTrue(states[-1]['answer'], 'busy must clear after the answer is rendered')
+        self.assertEqual(messages.get_attribute('aria-live'), 'polite')
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
