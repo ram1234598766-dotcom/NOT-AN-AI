@@ -263,6 +263,9 @@ Conceptual interface mockup, not the current deployed design.
 - [x] Verify the documentation follow-up for the reflow regression on commit `6ef7377a2369702ceed68a532a9990b5ebd87298`; Python 3.10, Python 3.12, browser JavaScript syntax and Chromium interaction workflows all passed (runs `52758733944`, `52758733932` and `52758733941`).
 - [ ] Complete manual keyboard-only, screen-reader, contrast, zoom and local-service recovery walkthroughs.
 
+
+- [x] Verify muted-text and keyboard-focus token contrast thresholds in both light and dark themes with Chromium-computed colours on commit `1b40b204009bfa92bc811a66f848f5017863a06b`; muted text is checked at 4.5:1 against panel and page backgrounds, and focus tokens at 3:1. Browser JavaScript syntax run `52773198667`, Python 3.10/3.12 run `52773198965`, and Chromium browser interactions run `52773198757` all passed. This is automated token-level coverage, not a manual rendered-state audit.
+
 ## **UI features**
 
 ### **Conversation workspace**
