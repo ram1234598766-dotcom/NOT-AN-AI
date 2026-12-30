@@ -695,10 +695,12 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.wait_for_function("typeof window.releaseAsk === 'function'")
         p.locator("#input").fill("New draft while waiting")
         p.locator("#saveDraft").click()
+        self.assertTrue(p.locator("#saveDraft").evaluate("(element) => element === document.activeElement"))
         p.evaluate("window.releaseAsk()")
         p.wait_for_function("document.querySelector('#messages').getAttribute('aria-busy') === 'false'")
         self.assertEqual(p.locator("#input").input_value(), "New draft while waiting")
         self.assertEqual(p.evaluate("localStorage.getItem('draft:1')"), "New draft while waiting")
+        self.assertTrue(p.locator("#saveDraft").evaluate("(element) => element === document.activeElement"))
         self.assertFalse(self.errors)
 
     def test_success_preserves_whitespace_draft_typed_while_request_is_pending(self):
@@ -723,6 +725,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.wait_for_function("document.querySelector('#messages').getAttribute('aria-busy') === 'false'")
         self.assertEqual(p.locator("#input").input_value(), "   ")
         self.assertEqual(p.evaluate("localStorage.getItem('draft:1')"), "   ")
+        self.assertTrue(p.locator("#saveDraft").evaluate("(element) => element === document.activeElement"))
         self.assertFalse(self.errors)
 
     def test_failed_request_clears_live_region_busy_after_error_rendered(self):
