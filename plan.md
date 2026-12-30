@@ -992,3 +992,10 @@ Before adding more individual commands, the highest-value next steps are:
 - Regression commit `e5c13562d09c3c22ad35a095d2c77ebc37a57a3c` verifies focus immediately during keyboard retry, before the request completes.
 - All three workflows passed on the regression commit: Python `52789801044`, browser JavaScript syntax `52789801112`, and Chromium interactions `52789801037`.
 - Automated evidence only; manual Phase 2 accessibility acceptance remains outstanding and Phase 3 remains blocked.
+
+### Latest-message focus and scrolling regression — 30 December 2026
+
+- Application change restores focus to the message region before hiding the Latest control, including when scrolling reaches the bottom.
+- Chromium verifies keyboard activation returns focus and hides the control. A separate regression verifies visibility changes against a constrained, genuinely scrollable message region.
+- Both regressions passed on commit `ec7266d66cc4281141a4bb71fc170f09ec3c60b4`: Python `52797334394`, JavaScript syntax `52797334417`, Chromium interactions `52797334382`.
+- These automated checks do not replace manual keyboard, screen-reader, zoom or contrast acceptance. Phase 2 remains open; Phase 3 remains blocked.
