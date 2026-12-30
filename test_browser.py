@@ -677,6 +677,25 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertTrue(retry.is_hidden())
         self.assertFalse(self.errors)
 
+    def test_edited_draft_after_failure_creates_new_message(self):
+        p = self.page
+        p.route("**/api/ask", lambda route: route.abort("connectionfailed"), times=1)
+        composer = p.locator("#input")
+        composer.fill("Explain 2+3")
+        p.locator("#form button").click()
+        retry = p.get_by_role("button", name="Retry last request")
+        retry.wait_for(state="visible")
+        self.assertEqual(composer.input_value(), "Explain 2+3")
+        composer.fill("Explain 3+4")
+        p.locator("#form button").click()
+        p.get_by_text("Local result").wait_for()
+        messages = p.locator("#messages article.user")
+        self.assertEqual(messages.count(), 2)
+        self.assertEqual(messages.get_by_text("Explain 2+3", exact=True).count(), 1)
+        self.assertEqual(messages.get_by_text("Explain 3+4", exact=True).count(), 1)
+        self.assertTrue(retry.is_hidden())
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
