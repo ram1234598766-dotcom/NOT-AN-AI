@@ -880,20 +880,17 @@ class WorkspaceBrowserTests(unittest.TestCase):
         p.wait_for_function("document.activeElement.id === 'search'")
 
         # Tab and Shift+Tab wrap between the drawer's actual first and last controls.
-        first_last = p.locator("#sidebar").evaluate("""el => {
-            const controls = [...el.querySelectorAll(
-                'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
-            )].filter(node => node.getClientRects().length);
-            return [controls[0]?.id, controls[controls.length - 1]?.id];
-        }""")
-        first_id, last_id = first_last
-        self.assertTrue(first_id)
-        self.assertTrue(last_id)
-        p.locator("#" + last_id).focus()
+        controls = p.locator("#sidebar").locator(
+            'a[href]:visible, button:enabled:visible, input:enabled:visible, '
+            'select:enabled:visible, textarea:enabled:visible, [tabindex]:not([tabindex="-1"]):visible'
+        )
+        first, last = controls.first, controls.last
+        self.assertGreater(controls.count(), 1)
+        last.focus()
         p.keyboard.press("Tab")
-        self.assertEqual(p.evaluate("document.activeElement.id"), first_id)
+        self.assertTrue(first.evaluate("(el) => el === document.activeElement"))
         p.keyboard.press("Shift+Tab")
-        self.assertEqual(p.evaluate("document.activeElement.id"), last_id)
+        self.assertTrue(last.evaluate("(el) => el === document.activeElement"))
 
         p.keyboard.press("Escape")
         self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
@@ -908,8 +905,8 @@ class WorkspaceBrowserTests(unittest.TestCase):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
-                with sync_playwright() as playwright:
-                    browser = playwright.chromium.launch()
+                if True:
+                    browser = self.p.chromium.launch()
                     try:
                         page = browser.new_page()
                         page.goto("http://127.0.0.1:" + str(server.server_port))
@@ -941,8 +938,8 @@ class WorkspaceBrowserTests(unittest.TestCase):
             server = agent.BoundedThreadingHTTPServer(("127.0.0.1", 0), agent.Handler, agent.CONFIG.max_concurrent_requests)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.launch()
+            if True:
+                browser = self.p.chromium.launch()
                 try:
                     page = browser.new_page()
                     errors = []
