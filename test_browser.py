@@ -660,6 +660,23 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(p.locator("#messages").get_attribute("aria-busy"), "false")
         self.assertFalse(self.errors)
 
+    def test_repeated_network_failures_do_not_duplicate_user_messages(self):
+        p = self.page
+        p.route("**/api/ask", lambda route: route.abort("connectionfailed"), times=2)
+        p.locator("#input").fill("Explain 2+3")
+        p.locator("#form button").click()
+        retry = p.get_by_role("button", name="Retry last request")
+        retry.wait_for(state="visible")
+        retry.click()
+        retry.wait_for(state="visible")
+        self.assertEqual(p.get_by_text("Explain 2+3", exact=True).count(), 1)
+        self.assertEqual(p.locator("#input").input_value(), "Explain 2+3")
+        retry.click()
+        p.get_by_text("Local result").wait_for()
+        self.assertEqual(p.get_by_text("Explain 2+3", exact=True).count(), 1)
+        self.assertTrue(retry.is_hidden())
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
