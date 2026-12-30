@@ -322,6 +322,8 @@ Record each audit independently using the following fields. Do not infer a manua
 
 **Current manual audit status:** not performed. Keyboard-only, screen-reader, zoom, contrast and service recovery results remain outstanding.
 
+Automated reduced-motion coverage is tracked separately: commit `c98d5a336bb985c714a170faa6f4fe27084b1159` adds a Chromium check for immediate conversation scrolling and disabled transitions under `prefers-reduced-motion: reduce`. This is regression coverage, not manual accessibility acceptance.
+
 
 ### **GUI quality standards**
 
