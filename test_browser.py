@@ -549,6 +549,10 @@ class WorkspaceBrowserTests(unittest.TestCase):
                         "skip activation should focus the conversation destination")
         self.assertEqual(messages.get_attribute("tabindex"), "-1")
         self.assertTrue(messages.evaluate("(el) => el.matches(':focus-visible')"))
+        self.assertEqual(messages.evaluate("""(el) => {
+            const style = getComputedStyle(el);
+            return [style.outlineStyle, style.outlineWidth, style.outlineOffset];
+        }"""), ["solid", "3px", "-3px"])
         self.assertFalse(self.errors)
 
     def test_forced_colors_retry_button_has_visible_keyboard_focus(self):
