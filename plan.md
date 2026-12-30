@@ -950,3 +950,5 @@ Before adding more individual commands, the highest-value next steps are:
 - Chromium regression coverage inserts disabled and invisible controls and verifies keyboard wrapping still uses eligible controls.
 - All three workflows passed on this commit: Python (`52731157433`), JavaScript syntax (`52731157608`) and Chromium (`52731157445`).
 - This is automated regression evidence, not manual keyboard or screen-reader acceptance. Phase 2 remains open.
+
+- All three GitHub Actions workflows passed on commit `2c651b880944cb4075033407736e144dcb15e04e`: Python `52738607181`, browser JavaScript syntax `52738607071`, and Chromium interactions `52738607129`. The contrast regression now waits for theme transitions to settle before measuring. This is automated evidence only; manual accessibility acceptance remains outstanding and Phase 2 remains open.
