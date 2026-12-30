@@ -576,6 +576,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertGreaterEqual(offline_rect["y"], 0)
         self.assertLessEqual(offline_rect["x"] + offline_rect["width"], 320)
         self.assertLessEqual(offline_rect["y"] + offline_rect["height"], 720)
+        self.assertFalse(offline.is_checked())
+        p.keyboard.press("Space")
+        self.assertTrue(offline.is_checked())
+        p.keyboard.press("Space")
+        self.assertFalse(offline.is_checked())
         self.assertFalse(self.errors)
 
     def test_reduced_motion_disables_conversation_smooth_scrolling(self):
