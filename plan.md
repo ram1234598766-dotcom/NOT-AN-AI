@@ -914,7 +914,7 @@ Before adding more individual commands, the highest-value next steps are:
 - Switching conversations saves non-empty composer text under the outgoing conversation ID and restores the destination conversation's local draft.
 - A successful submission clears the saved draft for that conversation; request failures preserve the draft and the existing retry flow.
 - Added a browser regression test that switches between two conversations and verifies both drafts survive.
-- The history-state and draft-protection implementation commits have passed all three CI workflows through commit `452b1833901c39d3d45f3e9ff8dd683437f02e07`; the new draft-protection change is awaiting its own CI gate.
+- All three CI workflows passed on commit `452b1833901c39d3d45f3e9ff8dd683437f02e07`: browser JavaScript syntax `52277422467`, Python checks `52277422433`, and Chromium browser interactions `52277422446`. Subsequent draft changes are tracked separately in the verification entries below.
 
 
 ## Browser regression integrity — 28 December 2026
