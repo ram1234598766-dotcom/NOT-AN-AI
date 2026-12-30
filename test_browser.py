@@ -605,6 +605,32 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(messages.get_attribute("aria-live"), "polite")
         self.assertFalse(self.errors)
 
+    def test_api_error_falls_back_when_readable_message_is_missing(self):
+        responses = iter([
+            {"message": "   ", "error": "temporary_unavailable"},
+            {"message": {"unexpected": True}, "error": 42},
+            {},
+        ])
+
+        def reject(route):
+            route.fulfill(status=503, json=next(responses))
+
+        self.page.route("**/api/ask", reject)
+        messages = self.page.evaluate("""async () => {
+            const result = [];
+            for (let i = 0; i < 3; i++) {
+                try { await api('/api/ask', {q: 'test'}); }
+                catch (error) { result.push(error.message); }
+            }
+            return result;
+        }""")
+        self.assertEqual(messages, [
+            "temporary_unavailable",
+            "Request failed (HTTP 503).",
+            "Request failed (HTTP 503).",
+        ])
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
