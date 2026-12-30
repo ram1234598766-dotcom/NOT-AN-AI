@@ -669,11 +669,11 @@ class WorkspaceBrowserTests(unittest.TestCase):
         retry.wait_for(state="visible")
         retry.click()
         retry.wait_for(state="visible")
-        self.assertEqual(p.get_by_text("Explain 2+3", exact=True).count(), 1)
+        self.assertEqual(p.locator("#messages article.user").get_by_text("Explain 2+3", exact=True).count(), 1)
         self.assertEqual(p.locator("#input").input_value(), "Explain 2+3")
         retry.click()
         p.get_by_text("Local result").wait_for()
-        self.assertEqual(p.get_by_text("Explain 2+3", exact=True).count(), 1)
+        self.assertEqual(p.locator("#messages article.user").get_by_text("Explain 2+3", exact=True).count(), 1)
         self.assertTrue(retry.is_hidden())
         self.assertFalse(self.errors)
 
