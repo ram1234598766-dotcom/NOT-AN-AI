@@ -645,6 +645,21 @@ class WorkspaceBrowserTests(unittest.TestCase):
         self.assertEqual(message, "Server returned an unreadable response (HTTP 502).")
         self.assertFalse(self.errors)
 
+    def test_network_failure_preserves_draft_and_allows_retry(self):
+        p = self.page
+        p.route("**/api/ask", lambda route: route.abort("connectionfailed"), times=1)
+        p.locator("#input").fill("Explain 2+3")
+        p.locator("#form button").click()
+        retry = p.get_by_role("button", name="Retry last request")
+        retry.wait_for(state="visible")
+        self.assertEqual(p.locator("#input").input_value(), "Explain 2+3")
+        self.assertEqual(p.locator("#messages").get_attribute("aria-busy"), "false")
+        retry.click()
+        p.get_by_text("Local result").wait_for()
+        self.assertTrue(retry.is_hidden())
+        self.assertEqual(p.locator("#messages").get_attribute("aria-busy"), "false")
+        self.assertFalse(self.errors)
+
     def test_skip_link_moves_keyboard_focus_to_conversation(self):
         p = self.page
         p.keyboard.press("Tab")
