@@ -911,3 +911,12 @@ Before adding more individual commands, the highest-value next steps are:
 - Corrected regression commit: `d669cf5728894b6c412adaff6540a12bda94461c`.
 - [x] Python checks, browser JavaScript syntax and Chromium browser interactions all passed on the corrected commit (workflow runs `52725103753`, `52725103801`, `52725103784`).
 - This is automated narrow-viewport coverage only; manual keyboard, screen-reader, zoom and contrast acceptance remains outstanding.
+
+
+### Verified narrow-screen multiline composer — 30 December 2026
+
+- The corrected Shift+Enter regression now verifies that the composer retains two lines at a 320 CSS-pixel viewport and does not submit or append a user message.
+- Verification commit: `d669cf5728894b6c412adaff6540a12bda94461c`.
+- All three required GitHub Actions workflows passed on that exact commit: Python checks (`52725103753`), browser JavaScript syntax (`52725103801`) and Chromium browser interactions (`52725103784`).
+- The initial failed run was caused by an incorrect expected string in the test, not by the application; the corrected test expects an actual newline.
+- This evidence does not replace the outstanding manual keyboard, screen-reader, 200% zoom, contrast and service-recovery audit.
