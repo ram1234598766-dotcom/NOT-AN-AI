@@ -66,6 +66,8 @@ body.large article,body.large textarea{font-size:1.05em}
 @media(max-width:420px){header strong{font-size:.86rem}header button{font-size:.78rem}#counter{font-size:.72rem}#messages h1{margin-top:34px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .skip-link{position:fixed;left:12px;top:8px;z-index:20;padding:10px 14px;background:var(--accent);color:var(--accent-text);border-radius:8px;transform:translateY(-160%);font-weight:700}.skip-link:focus{transform:translateY(0)}
+/* Keep primary-action foreground and surface paired in light mode. */
+body.light aside #new,body.light #toolbar button[data-tool="/research "],body.light #form button,body.light #approveUpdate,body.light .skip-link{background-color:#155d96;color:#fff}
 #commandPalette{width:min(620px,calc(100vw - 28px));padding:20px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 90px #0009}
 #commandPalette::backdrop{background:#050a12bb;backdrop-filter:blur(3px)}
 #commandPalette h2{margin:0 0 4px}
