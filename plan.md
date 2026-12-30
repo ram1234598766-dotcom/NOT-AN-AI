@@ -968,3 +968,10 @@ Before adding more individual commands, the highest-value next steps are:
 - [x] Verify request-pending whitespace draft regression on commit `0aeb537bf022e7708a4fc1e9eb4dd3ffb0c92998`: Python `52744688425`, JavaScript syntax `52744688289`, Chromium `52744688434`.
 - [x] Verify conversation-switching regression on commit `801549b44f1a31c898bbf22c5fbed4dd273e8dfd`: Python `52746226240`, JavaScript syntax `52746226132`, Chromium `52746226121`.
 - Manual keyboard, screen-reader, zoom and contrast acceptance remains outstanding. These automated checks do not close Phase 2; Phase 3 remains blocked.
+
+### Skip-link keyboard focus regression — 30 December 2026
+
+- [x] Verify the skip link is reached through actual Tab navigation from a deterministic document-body focus state, and that its visible outline is at least 3 CSS pixels with the required contrast in both themes.
+- Verification commit: `02ce20a66664c5acc92fabe6a22ed2f3fcb1846b`.
+- All three GitHub Actions workflows passed on that exact commit: browser JavaScript syntax (`52778294779`), Python checks (`52778294895`), and Chromium browser interactions (`52778294746`).
+- This automated keyboard regression does not replace the manual keyboard-only, screen-reader, zoom, contrast and local-service recovery audits. Phase 2 remains open; Phase 3 remains blocked.
