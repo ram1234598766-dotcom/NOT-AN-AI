@@ -882,7 +882,7 @@ class WorkspaceBrowserTests(unittest.TestCase):
         # Tab and Shift+Tab wrap between the drawer's actual first and last controls.
         controls = p.locator("#sidebar").locator(
             'a[href]:visible, button:enabled:visible, input:enabled:visible, '
-            'select:enabled:visible, textarea:enabled:visible, [tabindex]:not([tabindex="-1"]):visible'
+            'select:enabled:visible, textarea:enabled:visible, [tabindex]:not([tabindex="-1"]):not(:disabled):visible'
         )
         first, last = controls.first, controls.last
         self.assertGreater(controls.count(), 1)
